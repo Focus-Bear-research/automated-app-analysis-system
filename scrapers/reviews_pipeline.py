@@ -331,9 +331,18 @@ def fetch_ios_reviews(app_id: str, country: str, lang: str, max_per_app: int) ->
         params = {"l": lang}
         resp = requests.get(url, params=params, timeout=20)
         if resp.status_code != 200:
-            if page == 1:
-                return rows
-            break
+            # 404 means this app has no review feed for this country, or we
+            # have walked past the last page. That is a real answer.
+            if resp.status_code == 404:
+                break
+            # Anything else - 429 and 503 especially - is the App Store
+            # pushing back. Returning an empty list here would be read as
+            # "this app has no reviews", which is exactly the silent-loss bug
+            # this module fixes for Play. Raise so fetch_reviews_with_retry()
+            # retries it and, failing that, records it as skipped.
+            resp.raise_for_status()
+            raise RuntimeError(f"App Store returned HTTP {resp.status_code} for "
+                               f"{app_id_num} ({country}/{lang}) page {page}")
         data = resp.json()
         feed = data.get("feed", {})
         entries = feed.get("entry", [])
@@ -415,7 +424,10 @@ def fetch_reviews_with_retry(store: str, app_id: str, country: str, lang: str, m
                 return rows, None
             # An empty response is ambiguous. On Play it almost always means
             # throttling, so it is worth waiting and asking again. On the App
-            # Store an app genuinely can have no reviews in a given country.
+            # Store an app genuinely can have no reviews in a given country -
+            # and because fetch_ios_reviews() now raises on a throttled
+            # response instead of returning [], an empty list here really is
+            # empty rather than a fetch we lost.
             if store != "PlayStore":
                 return [], None
             reason = "empty response (likely rate limited)"
@@ -559,19 +571,26 @@ def run_reviews_to_csv(dump_path: str, out_csv: str, stores: List[str], countrie
     # when most of the apps had been skipped.
     print(f"[DONE] appended reviews -> {out}")
     print(f"[SUMMARY] {completed}/{attempted} app/country/language fetches completed")
+    # Write the report on every run, even a clean one. It used to be written
+    # only when something was skipped, so after a clean re-run the previous
+    # run's file was still sitting there saying the data was incomplete.
+    if skip_report:
+        rp = Path(skip_report)
+        rp.parent.mkdir(parents=True, exist_ok=True)
+        with rp.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=["store", "app_id", "country", "lang", "reason"])
+            w.writeheader()
+            w.writerows(skipped)
+
     if skipped:
         print(f"[SUMMARY] {len(skipped)} fetches returned nothing after {retries} tries "
               f"- THIS SCRAPE IS INCOMPLETE")
         if skip_report:
-            rp = Path(skip_report)
-            rp.parent.mkdir(parents=True, exist_ok=True)
-            with rp.open("w", newline="", encoding="utf-8") as fh:
-                w = csv.DictWriter(fh, fieldnames=["store", "app_id", "country", "lang", "reason"])
-                w.writeheader()
-                w.writerows(skipped)
-            print(f"[SUMMARY] skipped apps listed in {rp} - re-run those before using the data")
+            print(f"[SUMMARY] skipped apps listed in {skip_report} - re-run those before using the data")
     else:
         print("[SUMMARY] no apps were skipped")
+        if skip_report:
+            print(f"[SUMMARY] {skip_report} rewritten with no rows")
 
 def main():
     ap = argparse.ArgumentParser(description="Review scraper pipeline (global de-dup by ID+TEXT)")
