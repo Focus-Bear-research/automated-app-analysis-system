@@ -1,163 +1,241 @@
-# etl/build_feature_matrix.py
+"""Combine regex flags (and LLM labels, when present) into the feature matrix.
+
+Inputs, read from ``--in-dir`` by their registry file names only:
+    features_heuristic.csv   required, from ``llm.feature_flags``
+    features_llm.csv         optional, from ``llm.feature_llm``
+
+Outputs, written to ``--out-dir``:
+    features_long.csv                 one row per (app, feature) with its source
+    features_matrix_flags.csv         apps x features: 1 present, 0 no evidence found, blank unknown
+    features_matrix_confidence.csv    apps x features
+    features_matrix_review_hits.csv   apps x features
+    features_bundle.csv               the long table + app metadata + sentiment (needs --apps-csv)
+
+A blank cell means "not evaluated" (no listing text, or the LLM call failed).
+It is not the same as 0, and consumers must not fill it with 0.
+
+Example:
+    python -m etl.build_feature_matrix --in-dir data/curated --out-dir data/curated \
+        --apps-csv data/curated/apps_all_clean.csv --sent-csv data/curated/app_sentiment.csv
+"""
 from __future__ import annotations
+
 import argparse
 from pathlib import Path
-import re
+
 import pandas as pd
 
-FEATURE_PREFIX = "features_"
-FEATURE_EXCLUDES = {
-    "features_matrix_flags.csv",
-    "features_matrix_confidence.csv",
-    "features_matrix_review_hits.csv",
-    "features_long.csv",
-    "features_bundle.csv",
-}
+from llm.feature_llm import load_llm_features
+from llm.feature_registry import (
+    ALL_FEATURES,
+    COL_APP_KEY,
+    COL_CONFIDENCE,
+    COL_FEATURE,
+    COL_FLAG,
+    COL_LLM_CONFIDENCE,
+    COL_LLM_FLAG,
+    COL_LLM_STATUS,
+    COL_REVIEW_HITS,
+    COL_SOURCE,
+    FEATURES_BUNDLE_CSV,
+    FEATURES_HEURISTIC_CSV,
+    FEATURES_LLM_CSV,
+    FEATURES_LONG_CSV,
+    FEATURES_MATRIX_CONFIDENCE_CSV,
+    FEATURES_MATRIX_FLAGS_CSV,
+    FEATURES_MATRIX_REVIEW_HITS_CSV,
+    FLAG_ABSENT,
+    FLAG_PRESENT,
+    HEURISTIC_FEATURES,
+    HEURISTIC_TO_LYNGS,
+    LLM_JUDGEMENT_STATUSES,
+    FlagSource,
+)
 
-SAFE_FEATURE_COLS = {"app_key", "flag", "confidence", "review_hits"}
+LONG_COLUMNS: tuple[str, ...] = (COL_APP_KEY, COL_FEATURE, COL_FLAG, COL_CONFIDENCE, COL_REVIEW_HITS, COL_SOURCE)
+FEATURE_KEY: list[str] = [COL_APP_KEY, COL_FEATURE]
 
-def find_feature_files(in_dir: Path) -> list[Path]:
-    files = []
-    for p in sorted(in_dir.glob(f"{FEATURE_PREFIX}*.csv")):
-        if p.name in FEATURE_EXCLUDES:
-            continue
-        files.append(p)
-    return files
+BUNDLE_APP_COLUMNS: tuple[str, ...] = (
+    "store",
+    "title",
+    "rating_avg",
+    "rating_count",
+    "installs_or_users",
+    "relevance_score",
+)
 
-def feature_name_from_filename(name: str) -> str:
-    # features_blocking.csv -> blocking
-    base = name.rsplit(".", 1)[0]
-    return re.sub(r"^features_", "", base)
+COL_SENTIMENT_WEIGHT = "n_reviews"
+SENTIMENT_COUNT_COLUMNS: tuple[str, ...] = ("n_reviews", "n_nd")
+SENTIMENT_MEAN_COLUMNS: tuple[str, ...] = ("avg_rating", "mean_compound", "pct_positive", "pct_negative")
 
-def load_feature_long(in_dir: Path, min_conf: float, min_hits: int) -> pd.DataFrame:
-    rows = []
-    files = find_feature_files(in_dir)
-    if not files:
-        raise SystemExit(f"No feature files found under {in_dir}")
+DEFAULT_MIN_CONFIDENCE = 0.0
 
-    for p in files:
-        f = feature_name_from_filename(p.name)
-        df = pd.read_csv(p)
-        # standardize expected cols if present
-        cols = {c.lower(): c for c in df.columns}
-        # Project onto safe cols (ignore title/store/etc to avoid collisions later)
-        use = {}
-        if "app_key" in df.columns:
-            use["app_key"] = df["app_key"].astype(str)
-        else:
-            # try to synthesize from store/id if present (rare)
-            if {"store", "id"}.issubset(df.columns):
-                use["app_key"] = (df["store"].fillna("").str.lower().str.replace("appstore", "ios", regex=False).str.replace("playstore", "play", regex=False).str.replace("chromews", "cws", regex=False)
-                                  + ":" + df["id"].astype(str))
-            else:
-                continue
 
-        # flag/confidence/review_hits with defaults
-        use["confidence"]   = pd.to_numeric(df.get("confidence"), errors="coerce").fillna(0.0)
-        use["review_hits"]  = pd.to_numeric(df.get("review_hits"), errors="coerce").fillna(0).astype(int)
-        # flag present? otherwise compute from thresholds
-        if "flag" in df.columns:
-            use["flag"] = pd.to_numeric(df["flag"], errors="coerce").fillna(0).astype(int)
-        else:
-            use["flag"] = ((use["confidence"] >= min_conf) & (use["review_hits"] >= min_hits)).astype(int)
+def load_heuristic_long(in_dir: Path, min_confidence: float) -> pd.DataFrame:
+    """Regex rows in the long schema. A present flag whose confidence is under
+    the threshold is downgraded to 0; unknown stays unknown."""
+    path = in_dir / FEATURES_HEURISTIC_CSV
+    if not path.exists():
+        raise SystemExit(f"{path} not found: run `python -m llm.feature_flags` first")
+    table = pd.read_csv(path, dtype={COL_FLAG: "Int64"})
+    table = table[table[COL_FEATURE].isin(HEURISTIC_FEATURES)].copy()
+    below_threshold = (table[COL_FLAG] == FLAG_PRESENT) & (table[COL_CONFIDENCE] < min_confidence)
+    table.loc[below_threshold, COL_FLAG] = FLAG_ABSENT
+    table[COL_SOURCE] = FlagSource.HEURISTIC.value
+    return table[list(LONG_COLUMNS)]
 
-        tmp = pd.DataFrame(use)
-        tmp["feature"] = f
-        rows.append(tmp[["app_key", "feature", "flag", "confidence", "review_hits"]])
 
-    long_df = pd.concat(rows, ignore_index=True).drop_duplicates(["app_key", "feature"], keep="last")
-    return long_df
+def derive_lyngs_clusters(heuristic: pd.DataFrame) -> pd.DataFrame:
+    """Lyngs cluster rows as the OR of their mapped regex features.
 
-def write_matrices(long_df: pd.DataFrame, out_dir: Path):
-    out_dir.mkdir(parents=True, exist_ok=True)
+    ``max`` over nullable flags gives 1 if any mapped feature is present, 0 if
+    all were evaluated and absent, and <NA> if none could be evaluated.
+    """
+    derived: list[pd.DataFrame] = []
+    for cluster, features in HEURISTIC_TO_LYNGS.items():
+        mapped = heuristic[heuristic[COL_FEATURE].isin([feature.value for feature in features])]
+        cluster_rows = mapped.groupby(COL_APP_KEY, as_index=False).agg(
+            {COL_FLAG: "max", COL_CONFIDENCE: "max", COL_REVIEW_HITS: "max"}
+        )
+        cluster_rows[COL_FEATURE] = cluster.value
+        cluster_rows[COL_SOURCE] = FlagSource.HEURISTIC_DERIVED.value
+        derived.append(cluster_rows[list(LONG_COLUMNS)])
+    return pd.concat(derived, ignore_index=True)
 
-    flags = long_df.pivot_table(index="app_key", columns="feature", values="flag", aggfunc="max", fill_value=0).sort_index(axis=1)
-    conf  = long_df.pivot_table(index="app_key", columns="feature", values="confidence", aggfunc="max", fill_value=0.0).sort_index(axis=1)
-    hits  = long_df.pivot_table(index="app_key", columns="feature", values="review_hits", aggfunc="sum", fill_value=0).sort_index(axis=1)
 
-    flags.to_csv(out_dir / "features_matrix_flags.csv")
-    conf.to_csv(out_dir / "features_matrix_confidence.csv")
-    hits.to_csv(out_dir / "features_matrix_review_hits.csv")
-    long_df.to_csv(out_dir / "features_long.csv", index=False)
-
-    print("[features-matrix] wrote: features_matrix_flags.csv, features_matrix_confidence.csv, features_matrix_review_hits.csv, features_long.csv")
-
-def maybe_bundle(out_dir: Path, long_df: pd.DataFrame,
-                 bundle_apps: bool, apps_csv: str | None,
-                 bundle_sent: bool, sent_csv: str | None):
-    if not (bundle_apps or bundle_sent):
-        return
-
-    bundle = long_df.copy()
-
-    # Add app metadata (safe selection) if requested
-    if bundle_apps:
-        apps_path = Path(apps_csv) if apps_csv else None
-        if not apps_path or not apps_path.exists():
-            # try defaults
-            for cand in (out_dir / "apps_clean.csv", out_dir / "apps_all.csv"):
-                if cand.exists():
-                    apps_path = cand
-                    break
-        if apps_path and apps_path.exists():
-            apps = pd.read_csv(apps_path, dtype=str)
-            keep_cols = [c for c in ["app_key", "store", "title", "rating_avg", "rating_count", "installs_or_users", "relevance_score"] if c in apps.columns]
-            apps = apps[keep_cols].drop_duplicates("app_key")
-            # Avoid duplicate columns by suffixing app metadata if clashes ever appear
-            bundle = bundle.merge(apps, on="app_key", how="left", suffixes=("", "_apps"))
-
-    # Add sentiment aggregates if requested
-    if bundle_sent:
-        sent_path = Path(sent_csv) if sent_csv else None
-        if not sent_path or not sent_path.exists():
-            cand = out_dir / "app_sentiment.csv"
-            if cand.exists():
-                sent_path = cand
-        if sent_path and sent_path.exists():
-            s = pd.read_csv(sent_path)
-            # if country-level rows exist, collapse to app_key
-            if "country" in s.columns:
-                gcols = [c for c in s.columns if c not in {"country"}]
-                s = (s.groupby("app_key", as_index=False)
-                       .agg({c: "mean" for c in s.columns if c not in {"app_key", "store", "country"}}))
-            keep = [c for c in ["app_key", "avg_rating", "mean_compound", "pct_positive", "pct_negative", "n_reviews", "n_nd"] if c in s.columns]
-            s = s[keep].drop_duplicates("app_key")
-            bundle = bundle.merge(s, on="app_key", how="left", suffixes=("", "_sent"))
-
-    out_path = out_dir / "features_bundle.csv"
-    bundle.to_csv(out_path, index=False)
-    print(f"[features-matrix] wrote bundle -> {out_path}")
-
-def build_matrices(in_dir: str, out_dir: str,
-                   min_conf: float, min_hits: int,
-                   bundle_apps: bool, bundle_sent: bool,
-                   apps_csv: str | None, sent_csv: str | None):
-    in_dir_p = Path(in_dir)
-    out_dir_p = Path(out_dir)
-    long_df = load_feature_long(in_dir_p, min_conf, min_hits)
-    write_matrices(long_df, out_dir_p)
-    maybe_bundle(out_dir_p, long_df, bundle_apps, apps_csv, bundle_sent, sent_csv)
-
-def main():
-    ap = argparse.ArgumentParser(description="Combine per-feature CSVs into matrices and optional bundle")
-    ap.add_argument("--in-dir", required=True)
-    ap.add_argument("--out-dir", required=True)
-    ap.add_argument("--min-confidence", type=float, default=0.0)
-    ap.add_argument("--min-review-hits", type=int, default=0)
-
-    # Optional bundle outputs
-    ap.add_argument("--bundle-apps", action="store_true", help="Merge app metadata into features_long bundle")
-    ap.add_argument("--apps-csv", default=None, help="Path to apps_clean.csv (optional)")
-    ap.add_argument("--bundle-sent", action="store_true", help="Merge sentiment aggregates into bundle")
-    ap.add_argument("--sent-csv", default=None, help="Path to app_sentiment.csv (optional)")
-
-    args = ap.parse_args()
-    build_matrices(
-        args.in_dir, args.out_dir,
-        args.min_confidence, args.min_review_hits,
-        args.bundle_apps, args.bundle_sent,
-        args.apps_csv, args.sent_csv
+def load_llm_long(in_dir: Path) -> pd.DataFrame:
+    """LLM judgements in the long schema. Error and unverified rows are left
+    out, so they fall back to the regex row instead of becoming a false 0."""
+    path = in_dir / FEATURES_LLM_CSV
+    empty = pd.DataFrame(columns=list(LONG_COLUMNS))
+    if not path.exists():
+        return empty
+    latest = load_llm_features(path)
+    judged = latest[latest[COL_LLM_STATUS].isin(LLM_JUDGEMENT_STATUSES) & latest[COL_FEATURE].isin(ALL_FEATURES)]
+    if judged.empty:
+        return empty
+    return pd.DataFrame(
+        {
+            COL_APP_KEY: judged[COL_APP_KEY],
+            COL_FEATURE: judged[COL_FEATURE],
+            COL_FLAG: judged[COL_LLM_FLAG],
+            COL_CONFIDENCE: judged[COL_LLM_CONFIDENCE],
+            COL_REVIEW_HITS: pd.NA,
+            COL_SOURCE: FlagSource.LLM.value,
+        }
     )
+
+
+def combine_sources(heuristic: pd.DataFrame, llm: pd.DataFrame) -> pd.DataFrame:
+    """An LLM judgement replaces the regex flag for the same (app, feature) but
+    keeps the regex review-hit count, which the LLM does not produce."""
+    if llm.empty:
+        return heuristic
+    review_hits = heuristic.set_index(FEATURE_KEY)[COL_REVIEW_HITS]
+    llm = llm.drop(columns=COL_REVIEW_HITS).join(review_hits, on=FEATURE_KEY)
+    combined = pd.concat([heuristic, llm[list(LONG_COLUMNS)]], ignore_index=True)
+    return combined.drop_duplicates(FEATURE_KEY, keep="last")
+
+
+def complete_app_feature_grid(long: pd.DataFrame, app_keys: list[str]) -> pd.DataFrame:
+    """Guarantee one row per (app, registry feature), unknown where nothing was
+    evaluated, so every app appears in every output and gap tables can join."""
+    grid = pd.MultiIndex.from_product([app_keys, ALL_FEATURES], names=FEATURE_KEY).to_frame(index=False)
+    completed = grid.merge(long, on=FEATURE_KEY, how="left")
+    completed[COL_FLAG] = completed[COL_FLAG].astype("Int64")
+    completed[COL_REVIEW_HITS] = completed[COL_REVIEW_HITS].astype("Int64")
+    return completed[list(LONG_COLUMNS)]
+
+
+def build_long_table(in_dir: Path, min_confidence: float, app_keys: list[str] | None) -> pd.DataFrame:
+    heuristic = load_heuristic_long(in_dir, min_confidence)
+    with_clusters = pd.concat([heuristic, derive_lyngs_clusters(heuristic)], ignore_index=True)
+    combined = combine_sources(with_clusters, load_llm_long(in_dir))
+    all_app_keys = app_keys if app_keys is not None else sorted(combined[COL_APP_KEY].unique())
+    return complete_app_feature_grid(combined, all_app_keys)
+
+
+def pivot_feature_values(long: pd.DataFrame, value_column: str) -> pd.DataFrame:
+    """Apps x features, with ``app_key`` as a real column and no fill value."""
+    matrix = long.pivot(index=COL_APP_KEY, columns=COL_FEATURE, values=value_column)
+    return matrix.reindex(columns=list(ALL_FEATURES)).reset_index()
+
+
+def collapse_sentiment_to_app(sentiment: pd.DataFrame) -> pd.DataFrame:
+    """One sentiment row per app: counts are summed across countries and means
+    are weighted by review count (a plain mean of means would let a country
+    with three reviews count as much as one with three thousand)."""
+    counts = [c for c in SENTIMENT_COUNT_COLUMNS if c in sentiment.columns]
+    means = [c for c in SENTIMENT_MEAN_COLUMNS if c in sentiment.columns]
+    if COL_SENTIMENT_WEIGHT not in counts:
+        return sentiment[[COL_APP_KEY, *means]].groupby(COL_APP_KEY, as_index=False).mean()
+    weighted = sentiment[[COL_APP_KEY, *counts]].copy()
+    for column in means:
+        weighted[column] = sentiment[column] * sentiment[COL_SENTIMENT_WEIGHT]
+    per_app = weighted.groupby(COL_APP_KEY, as_index=False).sum(min_count=1)
+    for column in means:
+        per_app[column] = per_app[column] / per_app[COL_SENTIMENT_WEIGHT]
+    return per_app
+
+
+def load_app_sentiment(sentiment_csv: Path | None) -> pd.DataFrame | None:
+    if sentiment_csv is None or not sentiment_csv.exists():
+        return None
+    return collapse_sentiment_to_app(pd.read_csv(sentiment_csv))
+
+
+def build_bundle(long: pd.DataFrame, apps: pd.DataFrame, sentiment: pd.DataFrame | None) -> pd.DataFrame:
+    app_columns = [COL_APP_KEY, *(c for c in BUNDLE_APP_COLUMNS if c in apps.columns)]
+    bundle = long.merge(apps[app_columns], on=COL_APP_KEY, how="left")
+    if sentiment is None:
+        return bundle
+    return bundle.merge(sentiment, on=COL_APP_KEY, how="left")
+
+
+def load_apps(apps_csv: Path | None) -> pd.DataFrame | None:
+    if apps_csv is None or not apps_csv.exists():
+        return None
+    return pd.read_csv(apps_csv).drop_duplicates(COL_APP_KEY)
+
+
+def write_outputs(long: pd.DataFrame, apps: pd.DataFrame | None, sentiment: pd.DataFrame | None, out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    long.to_csv(out_dir / FEATURES_LONG_CSV, index=False)
+    pivot_feature_values(long, COL_FLAG).to_csv(out_dir / FEATURES_MATRIX_FLAGS_CSV, index=False)
+    pivot_feature_values(long, COL_CONFIDENCE).to_csv(out_dir / FEATURES_MATRIX_CONFIDENCE_CSV, index=False)
+    pivot_feature_values(long, COL_REVIEW_HITS).to_csv(out_dir / FEATURES_MATRIX_REVIEW_HITS_CSV, index=False)
+    print(f"[features-matrix] wrote long table and 3 matrices for {long[COL_APP_KEY].nunique()} apps -> {out_dir}")
+    if apps is None:
+        print(f"[features-matrix] no --apps-csv: skipped {FEATURES_BUNDLE_CSV}")
+        return
+    build_bundle(long, apps, sentiment).to_csv(out_dir / FEATURES_BUNDLE_CSV, index=False)
+    print(f"[features-matrix] wrote {FEATURES_BUNDLE_CSV}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Combine feature flags into matrices and a bundle.")
+    parser.add_argument("--in-dir", required=True, type=Path)
+    parser.add_argument("--out-dir", required=True, type=Path)
+    parser.add_argument(
+        "--min-confidence",
+        type=float,
+        default=DEFAULT_MIN_CONFIDENCE,
+        help="Regex flags below this confidence count as not flagged.",
+    )
+    # Accepted and ignored so the existing scripts/refresh_all.py call keeps
+    # working: requiring review hits made every app without linked reviews
+    # (all iOS and Chrome apps) unflaggable. Remove once refresh_all stops
+    # passing it.
+    parser.add_argument("--min-review-hits", type=int, default=None, help=argparse.SUPPRESS)
+    parser.add_argument("--apps-csv", default=None, type=Path, help="Apps CSV; lists every app and enables the bundle.")
+    parser.add_argument("--sent-csv", default=None, type=Path, help="Per-app sentiment CSV (optional).")
+    args = parser.parse_args()
+
+    apps = load_apps(args.apps_csv)
+    app_keys = None if apps is None else apps[COL_APP_KEY].tolist()
+    long = build_long_table(args.in_dir, args.min_confidence, app_keys)
+    write_outputs(long, apps, load_app_sentiment(args.sent_csv), args.out_dir)
+
 
 if __name__ == "__main__":
     main()

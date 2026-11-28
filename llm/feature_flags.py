@@ -1,412 +1,490 @@
-# llm/feature_flags.py
+"""Regex feature flags from app listing text, with review mentions as corroboration.
+
+For every app and every feature in ``llm.feature_registry.Feature`` this writes
+one row saying whether the listing text (title, description, website) names the
+feature. Review mentions are counted but never flag a feature on their own:
+reviews say what users talk about ("please add a timer"), not what exists.
+
+The store *category* is deliberately not matched: the Play scraper recorded
+"Kids" for nearly every Play app, which used to flag them all as parental
+control.
+
+Measured flag rates and a hand-read precision/recall spot check are in
+docs/feature_validation.md.
+
+Example:
+    python -m llm.feature_flags --apps data/curated/apps_all_clean.csv \
+        --reviews data/curated/reviews.csv --out-dir data/curated
+"""
+from __future__ import annotations
+
 import argparse
 import re
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 import pandas as pd
 
+from llm.feature_registry import (
+    COL_APP_KEY,
+    COL_CONFIDENCE,
+    COL_EVIDENCE,
+    COL_FEATURE,
+    COL_FLAG,
+    COL_REVIEW_HITS,
+    COL_SIGNALS,
+    FEATURES_HEURISTIC_CSV,
+    FLAG_ABSENT,
+    FLAG_PRESENT,
+    HEURISTIC_FEATURES,
+    Feature,
+)
 
-# ==============================
-# Feature patterns (no capture groups)
-# ==============================
-# One pattern list per feature; we match these against:
-# - app title
-# - description
-# - website_text
-# - review title/body (lowercased)
-#
-# NOTE: use (?: ... ) for non-capturing groups and include \b word boundaries.
-FEATURE_PATTERNS: Dict[str, List[str]] = {
-    # ---- original set ----
-    "blocking": [
-        r"\b(?:block|blocking|blocker|blacklist|whitelist)\b",
-        r"\b(?:app|site|website)\s*block(?:er|ing)?\b",
-        r"\b(?:site|website)\s*filter(?:ing|s)?\b",
-        r"\bnuclear\s*option\b",
-        r"\bdistraction\s*block(?:er|ing)?\b",
-        r"\bporn\s*block(?:er|ing)?\b",
-        r"\bsocial(?:\s*media)?\s*block(?:er|ing)?\b",
-        r"\bshorts\s*block(?:er|ing)?\b",
-        r"\breels?\s*block(?:er|ing)?\b",
-    ],
-    "timer": [
+# Pattern rules (enforced by tests/test_feature_flags.py):
+#   * every pattern starts and ends on a word boundary;
+#   * matching is case-insensitive, except tokens wrapped in (?-i:...), which
+#     are acronyms or proper nouns that are ordinary words in lower case;
+#   * no bare everyday words ("add", "i", "break", "tasks", "progress",
+#     "levels", "kids"): a pattern must name the feature, not a word that
+#     merely co-occurs with it;
+#   * non-capturing groups only.
+# GAP allows up to three filler words, e.g. "block [all your distracting] apps".
+GAP = r"(?:[\w'’-]+\s+){0,3}?"
+
+FEATURE_PATTERNS: dict[Feature, tuple[str, ...]] = {
+    Feature.BLOCKING: (
+        r"\b(?:apps?|sites?|websites?|web|url|distractions?|porn|social(?:\s+media)?|shorts|reels?|"
+        r"notifications?|games?|internet|focus|screen[\s-]*time)[\s-]*block(?:er|ers|ing|s)?\b",
+        r"\bblock(?:s|ed|ing)?\s+" + GAP + r"(?:apps?|sites?|websites?|urls?|distract\w*|notifications?|"
+        r"social\s+media|games?|internet|porn\w*|access)\b",
+        r"\b(?:block|allow|deny|black|white)[\s-]?lists?\b",
+        r"\block(?:s|ing)?\s+(?:you\s+out|yourself\s+out|your\s+(?:phone|device|apps?))\b",
+        r"\bnuclear\s+option\b",
+    ),
+    Feature.TIMER: (
         r"\btimers?\b",
-        r"\bcount\s*down\b",
-        r"\bcount\s*up\b",
-        r"\btime\s*tracking\b",
-        r"\bwork\s*sessions?\b",
-        r"\bbreak(?:\s*(?:timer|mode))?\b",
-        r"\bvisual\s*timer\b",
-    ],
-    "pomodoro": [
-        r"\bpomodoro\b",
+        r"\bcount[\s-]?(?:down|up)s?\b",
+        r"\bstopwatch\b",
+        r"\btime[\s-]track(?:er|ing)\b",
+        r"\b(?:focus|work|study)\s+sessions?\b",
+    ),
+    Feature.POMODORO: (
+        r"\bpomodoros?\b",
         r"\bpomo\b",
-        r"\b25\s*min(?:ute)?\b",
-        r"\b(?:4|four)\s*cycles?\b",
-        r"\bshort\s*break\b",
-        r"\blong\s*break\b",
-    ],
-    "habit_tracking": [
-        r"\bhabits?\b",
+        r"\btomato\s+timer\b",
+        r"\b(?:short|long)\s+breaks?\b",
+    ),
+    Feature.HABIT_TRACKING: (
+        r"\bhabits?[\s-]*(?:track\w*|build\w*|form\w*|streaks?|log\w*|journal)\b",
+        # Only habit-neutral adjectives may sit between verb and "habits":
+        # "build better screen time habits" is a benefit claim, not a tracker.
+        r"\b(?:track|build|form|create|develop)(?:s|ing)?\s+"
+        r"(?:(?:your|new|good|better|healthy|positive|lasting|daily|great)\s+){0,3}habits\b",
         r"\bstreaks?\b",
-        r"\bdaily\s*goals?\b",
-        r"\broutines?\b",
-        r"\bcheck\s*ins?\b",
-        r"\bbuild\s*habits?\b",
-        r"\bchain(s)?\b",
-    ],
-    "focus_mode": [
-        r"\bfocus\s*mode\b",
-        r"\bdeep\s*work\b",
-        r"\bdistraction\s*free\b",
-        r"\bconcentrat(?:e|ion)\b",
-        r"\bflow\s*state\b",
-        r"\bdo\s*not\s*disturb\b",
-    ],
-    "screen_time": [
-        r"\bscreen\s*time\b",
-        r"\busage\s*stats?\b",
-        r"\bdigital\s*wellbeing\b",
-        r"\bapp\s*usage\b",
-        r"\bdowntime\b",
-        r"\busage\s*limit(s)?\b",
-    ],
-    "parental_control": [
-        r"\bparental\s*controls?\b",
-        r"\bchild\s*lock\b",
-        r"\bkid(?:s|z)\b",
-        r"\bfamily\s*link\b",
-        r"\bblock\s*(?:game|app)s?\s*for\s*(?:kids?|child)\b",
-        r"\bremote\s*lock\b",
-        r"\bapprove\s*downloads?\b",
-        r"\bcontent\s*filter\b",
-    ],
-    "adhd_support": [
-        r"\badhd\b",
-        r"\badd\b",
-        r"\bneuro\s*divergent\b",
-        r"\bneurodivergent\b",
-        r"\bneuro\s*diversit(?:y|ies)\b",
-        r"\bautism\b",
-        r"\basd\b",
-        r"\b(?:adhd|asd)\s*(?:friendly|support|tool|tools)\b",
-    ],
-    "reminders": [
+        r"\bdaily\s+(?:goals?|check[\s-]?ins?)\b",
+        # Bare "daily routine" is omitted: "fits into your daily routine".
+        r"\b(?:build|create|plan|track|design)(?:s|ing)?\s+(?:your\s+|a\s+|custom\s+|daily\s+|morning\s+)*routines?\b",
+        r"\broutine\s+(?:builder|planner|tracker)\b",
+    ),
+    Feature.FOCUS_MODE: (
+        r"\bfocus[\s-]*modes?\b",
+        r"\bfocus\s+sessions?\b",
+        r"\bdeep[\s-]*(?:work|focus)\b",
+        r"\bdistraction[\s-]*free\b",
+        r"\bflow\s+state\b",
+        r"\bdo\s+not\s+disturb\b",
+        r"\b(?:zen|strict)\s+mode\b",
+    ),
+    Feature.SCREEN_TIME: (
+        r"\bscreen[\s-]*time\b",
+        r"\b(?:app|phone|device|screen|internet|web)\s+usage\b",
+        r"\busage\s+(?:stats?|statistics|limits?|reports?|history|track(?:er|ing))\b",
+        r"\b(?:app|time|daily)\s+limits?\b",
+        r"\bdigital\s+well[\s-]?being\b",
+    ),
+    Feature.PARENTAL_CONTROL: (
+        r"\bparental[\s-]*controls?\b",
+        r"\bchild[\s-]*lock\b",
+        r"\b(?:kid|child)[\s-]*safe\b",
+        r"\bfamily\s+link\b",
+        r"\bparents?\s+can\s+(?:monitor|supervise|block|limit|manage|set|control)\b",
+        r"\b(?:monitor|supervise|protect|manage|limit)\s+(?:your\s+)?(?:child(?:ren)?|kids?)(?:['’]s?)?\b",
+        r"\bapprove\s+downloads?\b",
+        r"\bremote(?:ly)?\s+lock\b",
+    ),
+    Feature.ADHD_SUPPORT: (
+        # Bare "ADD" is omitted on purpose: it is the verb "add" in 25% of
+        # descriptions, and listings that mean the condition also say "ADHD".
+        r"\bADHD(?:ers?)?\b",
+        r"\bAuDHD\b",
+        r"\battention[\s-]+deficit\b",
+        r"\bneuro[\s-]*divergen(?:t|ts|ce|cy)\b",
+        r"\bneuro[\s-]*divers(?:e|ity)\b",
+        r"\bautis(?:m|tic)\b",
+        r"\b(?-i:ASD)\b",
+        r"\bexecutive\s+(?:function(?:s|ing)?|dysfunction)\b",
+        r"\bdyslexi[ac]\b",
+    ),
+    Feature.REMINDERS: (
         r"\breminders?\b",
-        r"\b(?:notify|notifications?)\b",
+        r"\bremind(?:s|ing)?\s+(?:you|me)\b",
         r"\bnudges?\b",
         r"\bsnooze\b",
         r"\balarms?\b",
-        r"\bpush\s*notifications?\b",
-    ],
-    "analytics": [
-        r"\banalytics?\b",
+        # Bare "notifications" is omitted: it mostly appears as the thing being
+        # blocked or in permission boilerplate.
+        r"\b(?:get|receive|sends?|daily|gentle|custom|smart)\s+(?:[\w-]+\s+)?notifications?\b",
+    ),
+    Feature.ANALYTICS: (
+        r"\banalytics\b",
         r"\bstat(?:s|istics)\b",
-        r"\breports?\b",
-        r"\binsights?\b",
-        r"\bcharts?\b",
+        r"\binsights\b",
+        r"\b(?:charts?|graphs?|heat[\s-]?maps?)\b",
         r"\bdashboards?\b",
-        r"\btrends?\b",
-        r"\bweekly\s*report\b",
-        r"\btime\s*breakdown\b",
-        r"\bprogress\b",
-    ],
-
-    # ---- new set (10 more) ----
-    "gamification": [
-        r"\bgamif(?:ied|ication)\b",
-        r"\bquests?\b",
+        r"\btrends\b",
+        r"\b(?:daily|weekly|monthly|detailed|usage|progress|activity)\s+reports?\b",
+        r"\b(?:track|monitor|visuali[sz]e|view|see|check)(?:s|ing)?\s+(?:your\s+)?progress\b",
+        r"\bprogress\s+(?:track\w*|charts?|reports?|graphs?|stat(?:s|istics))\b",
+        r"\btime\s+breakdown\b",
+    ),
+    Feature.GAMIFICATION: (
+        r"\bgamif(?:y|ied|ies|ying|ication)\b",
+        # "quest to quit ..." is a figure of speech, not a game mechanic.
+        r"\bquests?\b(?!\s+(?:to|for)\b)",
         r"\bstreaks?\b",
-        r"\bbadges?\b",
-        r"\bpoints?\b",
-        r"\blevels?\b",
-    ],
-    "rewards": [
+        r"\bleader[\s-]?boards?\b",
+        # Bare "badges"/"achievements" are omitted: notification badges and
+        # "celebrate your achievements" are not game mechanics.
+        r"\b(?:unlock|earn|collect|win)(?:s|ing)?\s+(?:[\w-]+\s+){0,2}(?:badges|achievements|trophies)\b",
+        r"\b(?:achievement\s+badges|gamified\s+achievements)\b",
+        r"\blevel(?:s|ing|led|ed)?\s+up\b",
+        r"\b(?:earn|collect|gain|win)(?:s|ing)?\s+(?:[\w-]+\s+)?(?:points|coins|xp|gems|stars)\b",
+        r"\b(?-i:XP|RPG)\b",
+    ),
+    Feature.REWARDS: (
         r"\brewards?\b",
-        r"\bearn\s*(?:coins|points)\b",
-        r"\ballowance\b",
-        r"\bunlock\b",
-    ],
-    "calendar_integration": [
-        r"\bcalendar\b",
-        r"\bgoogle\s*calendar\b",
-        r"\b(?:i|iCal|ical)\b",
-        r"\boutlook\b",
-        r"\bblock\s*calendar\s*time\b",
-        r"\bcalendar\s*integration\b",
-    ],
-    "todo_integration": [
-        r"\bto[- ]?do\b",
-        r"\btasks?\b",
-        r"\blists?\b",
-        r"\b(todoist|notion|google\s*tasks?|microsoft\s*to\s*do)\b",
-        r"\bintegration(s)?\b.*\b(todo|task|notion|todoist)\b",
-    ],
-    "browser_extension": [
-        r"\b(?:chrome|firefox|safari)\s*(?:extension|add-?on)\b",
-        r"\bbrowser\s*(?:extension|add-?on)\b",
-        r"\bextension\b",
-        r"\badd-?on\b",
-    ],
-    "web_filtering": [
-        r"\bcontent\s*filter(?:ing)?\b",
-        r"\bweb\s*filter(?:ing)?\b",
-        r"\bporn(?:ography)?\s*filter\b",
-        r"\bgambling\s*filter\b",
-    ],
-    "whitelist_blacklist": [
-        r"\ballowlist\b",
-        r"\bdenylist\b",
-        r"\bwhitelist\b",
-        r"\bblacklist\b",
-    ],
-    "scheduling": [
-        r"\bschedules?\b",
-        r"\bscheduled\b",
-        r"\bbedtime\b",
+        r"\bearn(?:s|ing)?\s+(?:[\w-]+\s+)?(?:coins|points|gems|credits)\b",
+        r"\bunlock(?:s|ing)?\s+(?:new\s+)?(?:trees|plants|themes|characters|items|achievements|species|pets)\b",
+        r"\bvirtual\s+(?:pets?|trees?|gardens?|plants?|forests?)\b",
+    ),
+    Feature.CALENDAR_INTEGRATION: (
+        r"\b(?:google|apple|outlook|exchange|system|device|phone)\s+calendars?\b",
+        r"\biCal(?:endar)?\b",
+        r"\b(?-i:Outlook)\b",
+        r"\bcalendars?\s+(?:app\s+)?(?:integrations?|sync\w*|import|subscriptions?)\b",
+        r"\b(?:sync|integrat|connect|import|link)\w*\s+" + GAP + r"calendars?\b",
+    ),
+    Feature.TODO_INTEGRATION: (
+        # "to do" with a space is only accepted before "list": "what to do",
+        # "things to do" are not task lists.
+        r"\bto-?dos?\b",
+        r"\bto[\s-]do\s+lists?\b",
+        r"\btask\s+(?:lists?|manage\w*|track\w*|planner)\b",
+        r"\b(?:manage|organi[sz]e|track|add|create|prioriti[sz]e|plan)(?:s|ing)?\s+(?:your\s+)?(?:daily\s+)?tasks\b",
+        r"\bchecklists?\b",
+        r"\b(?:todoist|ticktick|trello|asana|google\s+tasks|microsoft\s+to\s+do)\b",
+        r"\b(?-i:Notion)\b",
+    ),
+    Feature.BROWSER_EXTENSION: (
+        r"\b(?:chrome|firefox|safari|edge|browser)\s+(?:extension|add[\s-]?on|plug[\s-]?in)s?\b",
+        r"\bextensions?\s+for\s+(?:chrome|firefox|safari|edge|your\s+browser)\b",
+        r"\b(?:this|the|our)\s+extension\b",
+    ),
+    Feature.WEB_FILTERING: (
+        r"\b(?:content|web|website|site|url|porn\w*|gambling|adult|keyword|internet)\s+filter(?:s|ing)?\b",
+        r"\bfilter(?:s|ing)?\s+" + GAP + r"(?:websites?|content|adult|porn\w*|urls?)\b",
+        r"\bsafe\s?search\b",
+        r"\bporn\s+block(?:er|ing)\b",
+        r"\bblock(?:s|ing)?\s+" + GAP + r"(?:adult|porn\w*|explicit|gambling)\b",
+    ),
+    Feature.WHITELIST_BLACKLIST: (
+        r"\b(?:allow|deny|block|white|black)[\s-]?list(?:s|ed|ing)?\b",
+    ),
+    Feature.SCHEDULING: (
+        r"\bschedul(?:e|es|ed|ing)\s+" + GAP
+        + r"(?:block\w*|sessions?|focus|limits?|locks?|downtime|breaks?|reminders?|tasks?|routines?)\b",
+        r"\b(?:block(?:ing)?|lock|focus|session|limit)s?\s+schedul(?:e|es|ing|er)\b",
+        r"\b(?:custom|daily|weekly|recurring|flexible)\s+schedules?\b",
+        r"\b(?:set|create)(?:s|ing)?\s+(?:a\s+|your\s+|up\s+)?schedules?\b",
+        r"\bon\s+a\s+schedule\b",
+        r"\bschedule\s+(?:planner|mode|maker|builder)\b",
+        r"\b(?:usage|work|study|sleep|school|class)\s+schedules?\b",
+        r"\btimetables?\b",
+        r"\bbedtime\s+(?:mode|schedule|lock)\b",
         r"\bdowntime\b",
         r"\bcurfew\b",
-        r"\broutines?\b",
-        r"\bapp\s*limit(s)?\b",
-    ],
-    "cross_device_sync": [
-        r"\bsync(?:hroni[sz]e|hronization)?\b",
-        r"\bcross-?device\b",
-        r"\bcloud\s*sync\b",
-        r"\bmulti-?platform\b",
-    ],
-    "focus_music_noise": [
-        r"\bfocus\s*music\b",
-        r"\bbackground\s*sound(?:s)?\b",
-        r"\b(?:white|brown|pink)\s*noise\b",
-        r"\bambient\s*sound(?:s)?\b",
-    ],
+    ),
+    Feature.CROSS_DEVICE_SYNC: (
+        r"\bsync\w*\s+(?:[\w'’-]+\s+){0,4}?(?:across|between|with)\s+" + GAP
+        + r"(?:devices?|platforms?|phones?|computers?|desktop|browsers?|iphone|ipad|mac|android)\b",
+        r"\bsync\w*\s+(?:your\s+)?(?:data|progress|settings)\b",
+        r"\bcross[\s-]?(?:device|platform)\b",
+        r"\bmulti[\s-]?(?:device|platform)\b",
+        r"\b(?:cloud|icloud|device)\s+(?:sync\w*|backup)\b",
+        r"\bacross\s+(?:all\s+)?(?:of\s+)?(?:your\s+)?devices\b",
+    ),
+    Feature.FOCUS_MUSIC_NOISE: (
+        r"\bfocus\s+(?:music|sounds?)\b",
+        r"\b(?:background|ambient|nature|relaxing|calming|rain)\s+(?:sounds?|noise|music)\b",
+        r"\b(?:white|brown|pink)\s+noise\b",
+        r"\bsoundscapes?\b",
+        r"\blo[\s-]?fi\b",
+        r"\bbinaural\s+beats?\b",
+    ),
 }
 
 
-def _compile(patterns: List[str]) -> List[re.Pattern]:
-    return [re.compile(p, re.I) for p in patterns]
+def compile_feature_pattern(patterns: tuple[str, ...]) -> re.Pattern[str]:
+    """One alternation per feature, so each text is scanned once per feature."""
+    return re.compile("|".join(f"(?:{pattern})" for pattern in patterns), re.IGNORECASE)
 
 
-COMPILED_PATTERNS: Dict[str, List[re.Pattern]] = {
-    k: _compile(v) for k, v in FEATURE_PATTERNS.items()
+COMPILED_PATTERNS: dict[Feature, re.Pattern[str]] = {
+    feature: compile_feature_pattern(patterns) for feature, patterns in FEATURE_PATTERNS.items()
 }
 
+# The store an app was scraped from is structural, reliable metadata (unlike
+# the category field), so a Chrome Web Store listing is a browser extension.
+STORE_CHROME_WEB_STORE = "chromews"
+STORE_IMPLIED_FEATURES: dict[str, frozenset[Feature]] = {
+    STORE_CHROME_WEB_STORE: frozenset({Feature.BROWSER_EXTENSION}),
+}
 
-# ==============================
-# Loading helpers
-# ==============================
+SIGNAL_TITLE = "title"
+SIGNAL_DESCRIPTION = "description"
+SIGNAL_WEBSITE = "website"
+SIGNAL_STORE = "store"
+LISTING_TEXT_SIGNALS: tuple[str, ...] = (SIGNAL_TITLE, SIGNAL_DESCRIPTION, SIGNAL_WEBSITE)
+SIGNAL_SEPARATOR = ","
 
-def _load_apps(apps_csv: Path) -> pd.DataFrame:
-    df = pd.read_csv(apps_csv)
-    need = {"app_key", "title"}
-    if not need.issubset(df.columns):
-        raise SystemExit(f"{apps_csv} must include columns: {sorted(need)}")
-    for c in ["store", "description", "category", "developer"]:
-        if c not in df.columns:
-            df[c] = ""
-    return df[["app_key", "store", "title", "description", "category", "developer"]].copy()
+COL_STORE = "store"
+COL_TITLE = "title"
+COL_DESCRIPTION = "description"
+COL_WEBSITE_TEXT = "website_text"
+COL_REVIEW_ID = "review_id"
+COL_REVIEW_BODY = "body"
+COL_REVIEW_TEXT = "review_text"
+
+# Confidence is an ordinal evidence score, not a calibrated probability.
+CONFIDENCE_ABSENT = 0.0
+CONFIDENCE_SINGLE_SOURCE = 0.6
+CONFIDENCE_MULTI_SOURCE = 0.8
+CONFIDENCE_REVIEW_BONUS = 0.1
+MIN_REVIEW_HITS_FOR_BONUS = 5
+
+EVIDENCE_CONTEXT_CHARS = 60
+ALL_FEATURES_CHOICE = "all"
+
+OUTPUT_COLUMNS: tuple[str, ...] = (
+    COL_APP_KEY,
+    COL_FEATURE,
+    COL_FLAG,
+    COL_CONFIDENCE,
+    COL_SIGNALS,
+    COL_REVIEW_HITS,
+    COL_EVIDENCE,
+)
 
 
-def _load_web(web_csv: Path | None) -> pd.DataFrame:
-    if not web_csv or not Path(web_csv).exists():
-        return pd.DataFrame({"app_key": [], "website_text": []})
-    w = pd.read_csv(web_csv)
-    txt_col = None
-    if "website_text" in w.columns:
-        txt_col = "website_text"
+@dataclass(frozen=True)
+class ListingEvidence:
+    """Where a feature was found in one app's listing."""
+
+    signals: tuple[str, ...]
+    snippet: str
+
+
+def find_match_snippet(text: str, pattern: re.Pattern[str]) -> str | None:
+    """Return the match with some surrounding context, or None if no match."""
+    if not text:
+        return None
+    match = pattern.search(text)
+    if match is None:
+        return None
+    start = max(match.start() - EVIDENCE_CONTEXT_CHARS, 0)
+    end = min(match.end() + EVIDENCE_CONTEXT_CHARS, len(text))
+    return " ".join(text[start:end].split())
+
+
+def find_listing_evidence(listing_texts: dict[str, str], store: str, feature: Feature) -> ListingEvidence:
+    """Collect every listing source that names the feature."""
+    pattern = COMPILED_PATTERNS[feature]
+    signals: list[str] = []
+    snippets: list[str] = []
+    for signal in LISTING_TEXT_SIGNALS:
+        snippet = find_match_snippet(listing_texts.get(signal, ""), pattern)
+        if snippet is None:
+            continue
+        signals.append(signal)
+        snippets.append(snippet)
+    if feature in STORE_IMPLIED_FEATURES.get(store.strip().lower(), frozenset()):
+        signals.append(SIGNAL_STORE)
+    return ListingEvidence(signals=tuple(signals), snippet=snippets[0] if snippets else "")
+
+
+def score_confidence(signals: tuple[str, ...], review_hits: int) -> float:
+    """Ordinal evidence score: more independent sources, more confidence."""
+    if not signals:
+        return CONFIDENCE_ABSENT
+    base = CONFIDENCE_MULTI_SOURCE if len(signals) > 1 else CONFIDENCE_SINGLE_SOURCE
+    if review_hits >= MIN_REVIEW_HITS_FOR_BONUS:
+        return round(base + CONFIDENCE_REVIEW_BONUS, 2)
+    return base
+
+
+def has_listing_text(listing_texts: dict[str, str]) -> bool:
+    return any(text.strip() for text in listing_texts.values())
+
+
+def build_feature_row(
+    app_key: str,
+    listing_texts: dict[str, str],
+    store: str,
+    feature: Feature,
+    review_hits: int,
+) -> dict[str, object]:
+    """One output row. Flag is None (unknown) when the app has no listing text:
+    with nothing to read we cannot say the feature is absent."""
+    evidence = find_listing_evidence(listing_texts, store, feature)
+    is_evaluable = has_listing_text(listing_texts) or bool(evidence.signals)
+    if not is_evaluable:
+        flag, confidence = None, None
+    elif evidence.signals:
+        flag, confidence = FLAG_PRESENT, score_confidence(evidence.signals, review_hits)
     else:
-        # try fuzzy
-        for c in w.columns:
-            if str(c).lower().startswith("website_text"):
-                txt_col = c
-                break
-    if not txt_col or "app_key" not in w.columns:
-        raise SystemExit(f"{web_csv} must contain app_key and website_text")
-    w = w[["app_key", txt_col]].rename(columns={txt_col: "website_text"})
-    w["website_text"] = w["website_text"].fillna("").astype(str)
-    return w
+        flag, confidence = FLAG_ABSENT, CONFIDENCE_ABSENT
+    return {
+        COL_APP_KEY: app_key,
+        COL_FEATURE: feature.value,
+        COL_FLAG: flag,
+        COL_CONFIDENCE: confidence,
+        COL_SIGNALS: SIGNAL_SEPARATOR.join(evidence.signals),
+        COL_REVIEW_HITS: review_hits,
+        COL_EVIDENCE: evidence.snippet,
+    }
 
 
-def _load_reviews(rev_csv: Path | None) -> pd.DataFrame:
-    if not rev_csv or not Path(rev_csv).exists():
-        return pd.DataFrame({"app_key": [], "body": [], "title": []})
-    cols = pd.read_csv(rev_csv, nrows=0).columns.tolist()
-    pick = ["app_key"]
-    if "body" in cols:
-        pick.append("body")
-    if "title" in cols:
-        pick.append("title")
-    r = pd.read_csv(rev_csv, usecols=pick)
-    for c in ("body", "title"):
-        if c not in r.columns:
-            r[c] = ""
-    r["body_low"] = r["body"].fillna("").astype(str).str.lower()
-    r["title_low"] = r["title"].fillna("").astype(str).str.lower()
-    return r[["app_key", "body_low", "title_low"]]
+def select_listing_columns(apps: pd.DataFrame) -> pd.DataFrame:
+    """Keep only the columns used as evidence; category and developer are
+    dropped here so they can never be matched."""
+    required = {COL_APP_KEY, COL_TITLE}
+    if not required.issubset(apps.columns):
+        raise SystemExit(f"apps table must include columns: {sorted(required)}")
+    apps = apps.copy()
+    for column in (COL_STORE, COL_DESCRIPTION):
+        if column not in apps.columns:
+            apps[column] = ""
+    return apps[[COL_APP_KEY, COL_STORE, COL_TITLE, COL_DESCRIPTION]].fillna("")
 
 
-# ==============================
-# Matching + scoring
-# ==============================
-
-def _any_match(text: str, patterns: List[re.Pattern]) -> bool:
-    if not isinstance(text, str) or not text:
-        return False
-    t = text.lower()
-    for p in patterns:
-        if p.search(t):
-            return True
-    return False
+def load_apps(apps_csv: Path) -> pd.DataFrame:
+    return select_listing_columns(pd.read_csv(apps_csv, dtype=str))
 
 
-def _signal_sources(row: pd.Series, patterns: List[re.Pattern]) -> Tuple[bool, List[str]]:
-    """
-    Return (flagged, sources) where sources ∈ {title, description, website, metadata}
-    """
-    sources: List[str] = []
-    if _any_match(row.get("title", ""), patterns):
-        sources.append("title")
-    if _any_match(row.get("description", ""), patterns):
-        sources.append("description")
-    if _any_match(row.get("website_text", ""), patterns):
-        sources.append("website")
-    meta = f"{row.get('category','')} {row.get('developer','')}"
-    if _any_match(meta, patterns):
-        sources.append("metadata")
-    return (len(sources) > 0, sources)
+def load_website_text(web_csv: Path | None) -> pd.DataFrame:
+    """Website text per app; empty when the file was not scraped."""
+    empty = pd.DataFrame({COL_APP_KEY: [], COL_WEBSITE_TEXT: []}, dtype=str)
+    if web_csv is None or not web_csv.exists():
+        return empty
+    web = pd.read_csv(web_csv, dtype=str)
+    if not {COL_APP_KEY, COL_WEBSITE_TEXT}.issubset(web.columns):
+        raise SystemExit(f"{web_csv} must contain {COL_APP_KEY} and {COL_WEBSITE_TEXT}")
+    web = web[[COL_APP_KEY, COL_WEBSITE_TEXT]].fillna("")
+    return web.groupby(COL_APP_KEY, as_index=False)[COL_WEBSITE_TEXT].agg(" ".join)
 
 
-def _count_hits(series: pd.Series, patterns: List[re.Pattern]) -> int:
-    """
-    Count how many review rows mention the feature at least once.
-    Avoids pandas .str.contains() capture-group warnings by using regex.search.
-    """
-    def any_hit(text: str) -> bool:
-        if not isinstance(text, str):
-            return False
-        for p in patterns:
-            if p.search(text):
-                return True
-        return False
-    return int(series.apply(any_hit).sum())
+def load_reviews(reviews_csv: Path | None) -> pd.DataFrame:
+    """Distinct reviews per app. The committed reviews file repeats rows, and
+    counting repeats would inflate review hits."""
+    empty = pd.DataFrame({COL_APP_KEY: [], COL_REVIEW_TEXT: []}, dtype=str)
+    if reviews_csv is None or not reviews_csv.exists():
+        return empty
+    available = pd.read_csv(reviews_csv, nrows=0).columns
+    wanted = [c for c in (COL_APP_KEY, COL_REVIEW_ID, COL_TITLE, COL_REVIEW_BODY) if c in available]
+    if COL_APP_KEY not in wanted:
+        raise SystemExit(f"{reviews_csv} must contain {COL_APP_KEY}")
+    reviews = pd.read_csv(reviews_csv, usecols=wanted, dtype=str).dropna(subset=[COL_APP_KEY]).fillna("")
+    text_columns = [c for c in (COL_TITLE, COL_REVIEW_BODY) if c in reviews.columns]
+    reviews[COL_REVIEW_TEXT] = reviews[text_columns].agg(" ".join, axis=1).str.strip()
+    identity = [COL_APP_KEY, COL_REVIEW_ID] if COL_REVIEW_ID in reviews.columns else [COL_APP_KEY, COL_REVIEW_TEXT]
+    return reviews.drop_duplicates(identity)[[COL_APP_KEY, COL_REVIEW_TEXT]]
 
 
-def _confidence_from_sources(sources: List[str], review_hits: int) -> float:
-    """
-    Simple heuristic:
-      - ≥2 sources -> 0.80
-      - 1 source + ≥10 review hits -> 0.70
-      - 1 source -> 0.60
-      - 0 source + ≥25 review hits -> 0.55 (reviews-only signal)
-      - else -> 0.00 (not flagged)
-    """
-    s = len(set(sources))
-    if s >= 2:
-        return 0.80
-    if s == 1 and review_hits >= 10:
-        return 0.70
-    if s == 1:
-        return 0.60
-    if s == 0 and review_hits >= 25:
-        return 0.55
-    return 0.00
+def count_review_hits(reviews: pd.DataFrame, feature: Feature) -> dict[str, int]:
+    """Number of distinct reviews per app that mention the feature."""
+    if reviews.empty:
+        return {}
+    mentions = reviews[COL_REVIEW_TEXT].str.contains(COMPILED_PATTERNS[feature])
+    return mentions.groupby(reviews[COL_APP_KEY]).sum().astype(int).to_dict()
 
 
-# ==============================
-# Driver
-# ==============================
+def detect_features(
+    apps: pd.DataFrame,
+    website_text: pd.DataFrame,
+    reviews: pd.DataFrame,
+    features: tuple[Feature, ...],
+) -> pd.DataFrame:
+    """Long table with one row per (app, feature)."""
+    listings = apps.merge(website_text, on=COL_APP_KEY, how="left").fillna("")
+    rows: list[dict[str, object]] = []
+    for feature in features:
+        review_hits = count_review_hits(reviews, feature)
+        for listing in listings.itertuples(index=False):
+            listing_texts = {
+                SIGNAL_TITLE: listing.title,
+                SIGNAL_DESCRIPTION: listing.description,
+                SIGNAL_WEBSITE: listing.website_text,
+            }
+            rows.append(
+                build_feature_row(
+                    listing.app_key, listing_texts, listing.store, feature, review_hits.get(listing.app_key, 0)
+                )
+            )
+    table = pd.DataFrame(rows, columns=list(OUTPUT_COLUMNS))
+    # Nullable integer keeps "unknown" as an empty cell instead of 0 or 1.0.
+    table[COL_FLAG] = table[COL_FLAG].astype("Int64")
+    return table
 
-def detect_feature(
-    feature: str,
-    apps_csv: Path,
-    web_csv: Path | None,
-    reviews_csv: Path | None,
-    out_csv: Path,
-):
-    if feature not in COMPILED_PATTERNS:
-        raise SystemExit(f"Unknown feature '{feature}'. Valid: {sorted(COMPILED_PATTERNS.keys())}")
 
-    apps = _load_apps(apps_csv)
-    web = _load_web(web_csv)
-    df = apps.merge(web, on="app_key", how="left")
+def parse_feature_choice(choice: str) -> tuple[Feature, ...]:
+    if choice == ALL_FEATURES_CHOICE:
+        return tuple(Feature)
+    if choice not in HEURISTIC_FEATURES:
+        raise SystemExit(f"Unknown feature '{choice}'. Valid: {ALL_FEATURES_CHOICE}, {', '.join(HEURISTIC_FEATURES)}")
+    return (Feature(choice),)
 
-    reviews = _load_reviews(reviews_csv)
-    has_reviews = not reviews.empty
-    pats = COMPILED_PATTERNS[feature]
 
-    rows: List[dict] = []
-    for t in df.itertuples(index=False):
-        row = t._asdict() if hasattr(t, "_asdict") else dict(t._mapping)  # safety
-        flagged, sources = _signal_sources(pd.Series(row), pats)
+def print_flag_rates(table: pd.DataFrame) -> None:
+    rates = table.groupby(COL_FEATURE, sort=False)[COL_FLAG].agg(["sum", "count"])
+    for feature, row in rates.iterrows():
+        share = row["sum"] / row["count"] if row["count"] else float("nan")
+        print(f"[features] {feature:<22} {int(row['sum']):>4}/{int(row['count']):<4} apps flagged ({share:.1%})")
 
-        review_hits = 0
-        if has_reviews:
-            sub = reviews[reviews["app_key"] == row["app_key"]]
-            if not sub.empty:
-                series = (sub["body_low"].fillna("") + " " + sub["title_low"].fillna("")).str.strip()
-                review_hits = _count_hits(series, pats)
 
-        conf = _confidence_from_sources(sources, review_hits)
-        if flagged or conf >= 0.55:
-            rows.append({
-                "app_key": row.get("app_key"),
-                "title": row.get("title"),
-                "confidence": round(conf, 2),
-                "signals": ",".join(sources) if sources else ("reviews" if review_hits > 0 else ""),
-                "review_hits": int(review_hits),
-            })
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Regex feature flags from app listings (+ review mention counts).")
+    parser.add_argument("--feature", default=ALL_FEATURES_CHOICE, help="One feature name, or 'all'.")
+    parser.add_argument("--apps", required=True, type=Path, help="Apps CSV with app_key, title, description.")
+    parser.add_argument("--web", default=None, type=Path, help="Optional website text CSV.")
+    parser.add_argument("--reviews", default=None, type=Path, help="Optional reviews CSV (adds review_hits).")
+    parser.add_argument("--out-dir", default=None, type=Path, help=f"Directory for {FEATURES_HEURISTIC_CSV}.")
+    parser.add_argument("--out", default=None, type=Path, help="Explicit output CSV path (overrides --out-dir).")
+    args = parser.parse_args()
 
+    if args.out is None and args.out_dir is None:
+        raise SystemExit("Pass --out-dir or --out")
+    out_csv = args.out or args.out_dir / FEATURES_HEURISTIC_CSV
+
+    table = detect_features(
+        load_apps(args.apps),
+        load_website_text(args.web),
+        load_reviews(args.reviews),
+        parse_feature_choice(args.feature),
+    )
     out_csv.parent.mkdir(parents=True, exist_ok=True)
-    out_df = pd.DataFrame(rows, columns=["app_key", "title", "confidence", "signals", "review_hits"])
-    out_df.sort_values(["confidence", "review_hits", "title"], ascending=[False, False, True], inplace=True)
-
-    n_flagged = len(out_df)
-    n_total = len(df)
-    out_df.to_csv(out_csv, index=False)
-    print(f"[features] {feature}: {n_flagged:>2}/{n_total:>3} apps flagged -> {out_csv}")
-
-
-def detect_all(
-    apps_csv: Path,
-    web_csv: Path | None,
-    reviews_csv: Path | None,
-    out_dir: Path,
-):
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for feat in COMPILED_PATTERNS.keys():
-        out_csv = out_dir / f"features_{feat}.csv"
-        detect_feature(feat, apps_csv, web_csv, reviews_csv, out_csv)
-
-
-# ==============================
-# CLI
-# ==============================
-
-def main():
-    ap = argparse.ArgumentParser(description="Feature flags from app metadata, website text, and reviews.")
-    ap.add_argument("--feature", default="all",
-                    help="Feature key (one of: {}) or 'all'.".format(", ".join(sorted(COMPILED_PATTERNS.keys()))))
-    ap.add_argument("--apps", required=True, help="CSV of apps (e.g., data/curated/apps_clean.csv)")
-    ap.add_argument("--web", default=None, help="CSV of website text (e.g., data/curated/websites.csv)")
-    ap.add_argument("--reviews", default=None, help="CSV of reviews (e.g., data/curated/reviews_with_sentiment.csv)")
-    ap.add_argument("--out", default=None, help="Output CSV (when --feature != all)")
-    ap.add_argument("--out-dir", default=None, help="Output directory (when --feature == all)")
-
-    args = ap.parse_args()
-    apps_csv = Path(args.apps)
-    web_csv = Path(args.web) if args.web else None
-    reviews_csv = Path(args.reviews) if args.reviews else None
-
-    if args.feature == "all":
-        if not args.out_dir:
-            raise SystemExit("--out-dir is required when --feature all")
-        detect_all(apps_csv, web_csv, reviews_csv, Path(args.out_dir))
-    else:
-        if not args.out:
-            raise SystemExit("--out is required when --feature is a single feature")
-        detect_feature(args.feature, apps_csv, web_csv, reviews_csv, Path(args.out))
+    table.to_csv(out_csv, index=False)
+    print_flag_rates(table)
+    print(f"[features] wrote {len(table)} rows -> {out_csv}")
 
 
 if __name__ == "__main__":

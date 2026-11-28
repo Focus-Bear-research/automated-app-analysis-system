@@ -1,33 +1,109 @@
+# Feature definitions given to the LLM extractor (llm/feature_llm.py).
+#
+# The set of keys must equal llm.feature_registry.ALL_FEATURES; a test enforces
+# this, so add or rename a feature in the registry first.
+#
+# `version` is part of the prompt, and therefore of the response-cache key:
+# bump it whenever a definition changes so old cached answers are not reused.
+version: 2
+
+# The four clusters of Lyngs et al. (2019), "Self-Control in Cyberspace", CHI '19.
+lyngs_clusters:
+  block_removal:
+    definition: "Blocks or removes distractions: blocks apps/sites entirely or after a time/launch limit, adds friction to overriding a block, or removes distracting elements (feeds, new-tab content)."
+    positive: ["block distracting apps", "time limit before blocking", "hide the news feed", "lock yourself out"]
+    negative: ["time blocking a calendar", "ad blocker only", "a tree dies if you leave the app (reward/punishment, no block)"]
+  self_tracking:
+    definition: "Records or shows the user's own usage or time: usage history, usage statistics or charts, a visible timer or countdown, time spent off the device."
+    positive: ["screen time report", "usage statistics", "countdown timer", "focus session history"]
+    negative: ["tracking a child's location", "mood tracking only"]
+  goal_advancement:
+    definition: "Reminds the user of a concrete goal or task, or asks them to set explicit goals and compares behaviour against them: goal reminders, to-do lists shown on new tab, time goals."
+    positive: ["set a daily usage goal", "reminds you of your task when you open a blocked site", "to-do list on new tab"]
+    negative: ["generic 'be more productive' wording", "a focus timer on its own", "blocking schedule on its own"]
+  reward_punishment:
+    definition: "Rewards or punishes usage behaviour: points, streaks, leaderboards, achievements, virtual lifeforms that grow or die, real-world money or discounts."
+    positive: ["earn coins for staying focused", "your tree dies if you leave", "streaks", "leaderboard"]
+    negative: ["paying to override a block (block_removal friction)", "a rewarding experience"]
+
 features:
   blocking:
-    def: "Blocks distracting apps/sites or categories."
-    positive: ["block instagram", "website blocker", "distraction blocking"]
-    negative: ["block of text", "writer's block"]
+    definition: "Blocks distracting apps, websites or content categories."
+    positive: ["block instagram", "website blocker", "app blocklist"]
+    negative: ["block of text", "writer's block", "time blocking", "ad blocking only"]
   timer:
-    def: "Any timer or time tracking of sessions."
-    positive: ["countdown", "session timer"]
-    negative: ["delivery time", "screen time* (unless analytics)"]
+    definition: "A timer, countdown, stopwatch or timed focus/work sessions."
+    positive: ["countdown", "session timer", "stopwatch"]
+    negative: ["delivery time", "screen time"]
   pomodoro:
-    def: "Pomodoro method (work/break cycles)."
-    positive: ["25/5 cycles", "pomodoro", "short/long breaks"]
+    definition: "Pomodoro technique: alternating work and break intervals."
+    positive: ["pomodoro", "25/5 cycles", "short and long breaks"]
+    negative: ["a single countdown timer"]
   habit_tracking:
-    def: "Track habits/streaks/routines/goals."
-    positive: ["habit streaks", "daily routine", "goal check-ins"]
+    definition: "Tracks habits, streaks, routines or daily goals."
+    positive: ["habit tracker", "habit streaks", "daily check-in"]
+    negative: ["'build better habits' as a benefit claim only"]
   focus_mode:
-    def: "Focus/Deep Work modes that hide distractions."
-    positive: ["focus mode", "deep work", "distraction-free"]
+    definition: "A focus or deep-work mode or session that hides or silences distractions."
+    positive: ["focus mode", "deep work session", "distraction-free mode"]
+    negative: ["'improves your focus' as a benefit claim only"]
   screen_time:
-    def: "Usage analytics of apps/time (digital wellbeing)."
-    positive: ["screen time report", "usage stats"]
+    definition: "Measures or limits device, app or web usage time."
+    positive: ["screen time report", "app usage stats", "daily app limits"]
+    negative: ["time spent in this app's own timer"]
   parental_control:
-    def: "Controls for kids/parents (limits, filters)."
+    definition: "Lets a parent monitor, limit or filter a child's device use."
     positive: ["parental control", "child lock", "family link"]
+    negative: ["'suitable for kids'", "store category 'Kids'"]
   adhd_support:
-    def: "ADHD / neurodivergent / autism / ASD explicit support."
-    positive: ["ADHD-friendly", "for neurodivergent", "autism", "ASD"]
+    definition: "The listing explicitly positions the app for ADHD, autistic or otherwise neurodivergent users."
+    positive: ["ADHD-friendly", "designed for neurodivergent brains", "autism"]
+    negative: ["the verb 'add'", "an ADHD self-test with no support features"]
   reminders:
-    def: "Reminders/notifications/alarms/nudges."
-    positive: ["reminder", "notification", "alarm", "snooze"]
+    definition: "Sends the user reminders, alarms or nudges."
+    positive: ["daily reminder", "alarm", "snooze", "nudge"]
+    negative: ["blocking notifications from other apps"]
   analytics:
-    def: "Analytics/insights/charts/reports."
-    positive: ["analytics", "insights", "dashboard", "trends"]
+    definition: "Shows the user statistics, charts or reports about their own activity."
+    positive: ["weekly report", "statistics", "progress chart", "insights dashboard"]
+    negative: ["blocking web analytics trackers", "'insights' meaning advice"]
+  gamification:
+    definition: "Game mechanics: points, levels, streaks, badges, quests, leaderboards."
+    positive: ["earn XP", "level up", "leaderboard", "streaks"]
+    negative: ["notification badges", "blocking games"]
+  rewards:
+    definition: "Gives the user rewards for desired behaviour: coins, unlockable items, virtual pets or trees, real-world rewards."
+    positive: ["earn coins", "unlock new trees", "virtual pet grows"]
+    negative: ["'a rewarding experience'", "unlock premium"]
+  calendar_integration:
+    definition: "Connects to an external calendar (Google, Apple, Outlook, iCal)."
+    positive: ["sync with Google Calendar", "import calendar events", "iCal"]
+    negative: ["a built-in calendar view with no external sync"]
+  todo_integration:
+    definition: "A to-do list or task manager, built in or via an external task tool."
+    positive: ["to-do list", "task manager", "Todoist integration"]
+    negative: ["'things to do'", "'complete tasks faster' as a benefit claim only"]
+  browser_extension:
+    definition: "Is, or ships with, a browser extension."
+    positive: ["Chrome extension", "Firefox add-on", "this extension"]
+    negative: ["file extension", "time extension"]
+  web_filtering:
+    definition: "Filters web content by category or keyword (adult, gambling, explicit)."
+    positive: ["content filter", "porn blocker", "safe search"]
+    negative: ["photo filters", "ad filter lists"]
+  whitelist_blacklist:
+    definition: "User-defined allow lists or block lists of apps or sites."
+    positive: ["allowlist", "blocklist", "whitelist mode"]
+    negative: ["a to-do list"]
+  scheduling:
+    definition: "Lets the user schedule when blocks, limits, sessions or planned activities happen."
+    positive: ["scheduled blocking", "bedtime mode", "custom schedules", "timetable"]
+    negative: ["'fits your busy schedule'"]
+  cross_device_sync:
+    definition: "Syncs data or settings across the user's devices or platforms."
+    positive: ["sync across devices", "cloud sync", "cross-platform"]
+    negative: ["calendar sync only"]
+  focus_music_noise:
+    definition: "Plays focus music, ambient sound or noise."
+    positive: ["white noise", "focus music", "soundscapes", "lo-fi"]
+    negative: ["alarm sounds"]
