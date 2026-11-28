@@ -1,12 +1,12 @@
 # scrapers/discovery/search_cws.py
 import re
-from typing import List, Set
+
 from scrapers.browser import chromium_page, run
 
 SEARCH_URL = "https://chromewebstore.google.com/search/{kw}?hl=en"
 
-async def _search_cws_async(keywords: List[str], per_kw: int = 25) -> Set[str]:
-    found: Set[str] = set()
+async def _search_cws_async(keywords: list[str], per_kw: int = 25) -> set[str]:
+    found: set[str] = set()
     for kw in keywords:
         url = SEARCH_URL.format(kw=kw)
         async with chromium_page(headless=True) as page:

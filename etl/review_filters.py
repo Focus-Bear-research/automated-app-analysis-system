@@ -24,6 +24,8 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SEEDS_YML = PROJECT_ROOT / "scrapers" / "seeds.yml"
+EXCLUDE_APP_KEYS_SETTING = "exclude_app_keys"
+APP_KEY_COLUMN = "app_key"
 
 
 def load_excluded_app_keys(seeds_path: Path = SEEDS_YML) -> set[str]:
@@ -35,7 +37,7 @@ def load_excluded_app_keys(seeds_path: Path = SEEDS_YML) -> set[str]:
     if not seeds_path.exists():
         return set()
     cfg = yaml.safe_load(seeds_path.read_text()) or {}
-    return {str(k).strip() for k in (cfg.get("exclude_app_keys") or [])}
+    return {str(k).strip() for k in (cfg.get(EXCLUDE_APP_KEYS_SETTING) or [])}
 
 
 def filter_reviews(reviews: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
@@ -44,14 +46,14 @@ def filter_reviews(reviews: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
     `reviews` must have an `app_key` column. Returns a new DataFrame;
     the one passed in is not changed.
     """
-    if "app_key" not in reviews.columns:
-        raise ValueError("filter_reviews needs an 'app_key' column")
+    if APP_KEY_COLUMN not in reviews.columns:
+        raise ValueError(f"filter_reviews needs an '{APP_KEY_COLUMN}' column")
 
     before = len(reviews)
 
     # 1. No app_key: empty cells come in as NaN or as "" depending on how
     #    the CSV was read, so treat both as missing.
-    keys = reviews["app_key"].fillna("").astype(str).str.strip()
+    keys = reviews[APP_KEY_COLUMN].fillna("").astype(str).str.strip()
     has_key = keys != ""
 
     # 2. Excluded (non-competitor) apps from seeds.yml.

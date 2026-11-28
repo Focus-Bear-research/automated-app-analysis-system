@@ -45,10 +45,10 @@ from typesafe_sdk import AsyncTypeSafeClient, RetryPolicy, TypeSafeError  # noqa
 from etl.app_names import load_app_names  # noqa: E402
 from etl.complaint_summary import assign_themes, summarise_by_app, summarise_market  # noqa: E402
 from etl.complaint_themes import JEV_MODEL, PROMPT_VERSION, QUESTION  # noqa: E402
+from etl.review_corpus import load_review_corpus  # noqa: E402
 from etl.review_filters import filter_reviews  # noqa: E402
 
 CURATED_DIR = Path(os.environ.get("CURATED_DIR", PROJECT_ROOT / "data" / "curated"))
-REVIEWS_CSV = CURATED_DIR / "reviews.csv"
 LABELS_CSV = CURATED_DIR / "competitor_complaint_labels.csv"
 SUMMARY_CSV = CURATED_DIR / "competitor_complaints_summary.csv"
 MARKET_CSV = CURATED_DIR / "competitor_complaints_market.csv"
@@ -61,14 +61,7 @@ SAVE_EVERY = 100       # write answers to disk after this many new ones
 # ---------------------------------------------------------------------
 def load_bad_competitor_reviews() -> pd.DataFrame:
     """Bad reviews of competitor apps, one row per unique review."""
-    if not REVIEWS_CSV.exists():
-        sys.exit(f"Can't find {REVIEWS_CSV}. Run the pipeline first (scripts/refresh_all.py).")
-
-    reviews = pd.read_csv(REVIEWS_CSV, dtype={"review_id": str}, low_memory=False)
-    needed = ["review_id", "app_key", "rating", "body"]
-    missing = [c for c in needed if c not in reviews.columns]
-    if missing:
-        sys.exit(f"reviews.csv is missing these columns: {missing}")
+    reviews = load_review_corpus()
 
     # Jeremy's clean-ups: no app_key -> removed; non-competitors -> removed.
     reviews = filter_reviews(reviews)

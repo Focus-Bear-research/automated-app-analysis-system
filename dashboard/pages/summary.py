@@ -26,16 +26,17 @@ TOP_THEMES_SHOWN = 3
 TOP_APPS_SHOWN = 5
 TOP_TERMS_SHOWN = 8
 
+# Results of one-off validation runs; update the row when its check is re-run.
 EVIDENCE_QUALITY = pd.DataFrame(
     [
         ("Sentiment from star ratings", "89% agreement, kappa 0.77", "150 hand-labelled reviews in 5 languages",
          "docs/sentiment_validation.md"),
         ("Complaint themes (Jev)", "82% agreement, kappa 0.77", "100 hand-labelled reviews; wording tuned on them",
          "data/labels/complaint_analysis_agreement_report.md"),
-        ("ND keyword detection", "See validation note", "Hand-read sample of flagged reviews",
+        ("ND keyword detection", "199 of 200 flagged reviews are real mentions", "Hand-read random sample; recall not measured",
          "docs/nd_detection_validation.md"),
-        ("Feature flags and LLM feature coding", "See validation note", "14 apps coded by Lyngs et al.",
-         "docs/feature_validation.md"),
+        ("Feature keyword rules", "76% agreement, kappa 0.52", "72 surviving apps hand-coded by Lyngs et al.",
+         "docs/lyngs_comparison.md"),
     ],
     columns=["Measure", "Checked accuracy", "Checked against", "Details"],
 )

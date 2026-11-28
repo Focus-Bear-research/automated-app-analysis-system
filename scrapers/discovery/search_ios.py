@@ -1,6 +1,8 @@
 # scrapers/discovery/search_ios.py
-import httpx
 from urllib.parse import quote
+
+import httpx
+
 
 def discover_ios_by_keywords(keywords, limit_per_kw=25, country="us"):
     ids = []

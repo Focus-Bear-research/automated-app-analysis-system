@@ -1,15 +1,49 @@
-import pandas as pd  # library that helps us read and work with tables of data
+"""Count (and optionally export) reviews in the corpus that mention given terms.
 
-df = pd.read_csv('data/curated/all_reviews_export.csv')  # load the full reviews file
-text = (df['title'].fillna('') + ' ' + df['body'].fillna('')).str.lower()  # combine title+body into one lowercase text column
+    python search_keywords.py "time blindness" "body doubling" --out matches.csv
 
-mentions_adhd = text.str.contains('adhd', regex=False)  # check which reviews contain the word "adhd"
-mentions_autism = text.str.contains('autis', regex=False)  # check which reviews contain "autis" (autism/autistic)
+Terms are matched as whole words/phrases, case-insensitively. For ADHD/autism
+counts use verify_nd_count.py: it applies the validated definitions in
+etl/nd_detection.py rather than a bare keyword.
+"""
+from __future__ import annotations
 
-print('Total unique reviews:', len(df))  # show how many reviews we have in total
-print('Mention "adhd":', mentions_adhd.sum())  # show how many mention adhd
-print('Mention "autis" (autism/autistic):', mentions_autism.sum())  # show how many mention autism
-print('Mention either:', (mentions_adhd | mentions_autism).sum())  # show how many mention either one
+import argparse
+import re
+from pathlib import Path
 
-df[mentions_adhd | mentions_autism].to_csv('data/curated/adhd_autism_keyword_search_results.csv', index=False)  # save just the matching reviews to a new file
-print('Saved matches to data/curated/adhd_autism_keyword_search_results.csv')  # confirm it saved
+import pandas as pd
+
+from etl.review_corpus import COL_BODY, load_review_corpus, reviewer_titles
+
+
+def term_pattern(term: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<!\w){re.escape(term.strip())}(?!\w)", re.IGNORECASE)
+
+
+def find_mentions(reviews: pd.DataFrame, terms: list[str]) -> pd.DataFrame:
+    """One boolean column per term, indexed like `reviews`."""
+    text = reviewer_titles(reviews) + "\n" + reviews[COL_BODY]
+    return pd.DataFrame({term: text.str.contains(term_pattern(term)) for term in terms})
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("terms", nargs="+", help="words or phrases to search for")
+    parser.add_argument("--out", type=Path, help="save reviews matching any term to this CSV")
+    args = parser.parse_args()
+
+    reviews = load_review_corpus()
+    mentions = find_mentions(reviews, args.terms)
+    print(f"Total unique reviews: {len(reviews):,}")
+    for term in args.terms:
+        print(f'Mention "{term}": {int(mentions[term].sum()):,}')
+    mentions_any = mentions.any(axis=1)
+    print(f"Mention any: {int(mentions_any.sum()):,}")
+    if args.out:
+        reviews[mentions_any].to_csv(args.out, index=False)
+        print(f"Saved matches to {args.out}")
+
+
+if __name__ == "__main__":
+    main()

@@ -34,13 +34,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 # Let this script import from the project's own folders (e.g. etl/).
 sys.path.insert(0, str(PROJECT_ROOT))
+from etl.review_corpus import load_review_corpus  # noqa: E402
 from etl.review_filters import filter_reviews  # noqa: E402  (no app_key / excluded apps)
 
 # Same idea as app.py: you can point the script at other data with the
 # CURATED_DIR environment variable. Normally it's data/curated.
 CURATED_DIR = Path(os.environ.get("CURATED_DIR", PROJECT_ROOT / "data" / "curated"))
 
-REVIEWS_CSV = CURATED_DIR / "reviews.csv"
 OUT_CSV = PROJECT_ROOT / "data" / "labels" / "complaint_analysis_test_set.csv"
 
 # The themes you choose from when labelling (agreed with Jeremy, 22 Oct).
@@ -82,11 +82,8 @@ def main():
     # -----------------------------------------------------------------
     # 3. Load the reviews
     # -----------------------------------------------------------------
-    if not REVIEWS_CSV.exists():
-        sys.exit(f"Can't find {REVIEWS_CSV}. Run the pipeline first (scripts/refresh_all.py).")
-
-    reviews = pd.read_csv(REVIEWS_CSV)
-    print(f"Loaded {len(reviews):,} reviews from {REVIEWS_CSV}")
+    reviews = load_review_corpus()
+    print(f"Loaded {len(reviews):,} reviews from the corpus")
 
     # Stop with a clear message if a column we need is missing, instead
     # of guessing another column (that was problem #9 in the old PR).

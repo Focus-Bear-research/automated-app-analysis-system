@@ -1,21 +1,53 @@
+"""List the apps whose reviews mention neurodivergence most often.
+
+    python make_target_list.py [--min-nd-rate 0.05] [--min-reviews 30] [--out apps_high_nd.csv]
+
+These are the apps worth scraping deeper when collecting ND reviews.
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
 import pandas as pd
 
-# Load the scrape results and work out the ND hit rate per app
-scraped = pd.read_csv('data/curated/reviews_full_scrape.csv').drop_duplicates(subset='review_id')
-stats = scraped.groupby('app_id').agg(
-    total=('review_id', 'count'),
-    nd=('special_reviews', lambda s: (s == True).sum())
-)
-stats['nd_rate'] = stats['nd'] / stats['total'] * 100
+from etl.review_corpus import COL_APP_KEY, COL_SPECIAL_REVIEWS, load_review_corpus
 
-# Keep only apps where at least 5% of reviews are neurodivergent-related
-good_apps = stats[stats['nd_rate'] >= 5.0].index.tolist()
-print('High-ND apps kept:', len(good_apps))
-for a in good_apps:
-    print('  ', a, f"{stats.loc[a, 'nd_rate']:.1f}%")
+DEFAULT_MIN_ND_RATE = 0.05
+# Below this an app's rate is noise: 1 ND review out of 4 is not a "25% ND app".
+DEFAULT_MIN_REVIEWS = 30
+COL_TOTAL_REVIEWS = "total_reviews"
+COL_ND_REVIEWS = "nd_reviews"
+COL_ND_RATE = "nd_rate"
 
-# Pull those apps out of the full app list
-apps = pd.read_csv('data/curated/apps_clean.csv')
-targeted = apps[apps['id'].isin(good_apps)]
-targeted.to_csv('data/curated/apps_high_nd.csv', index=False)
-print('\nSaved', len(targeted), 'apps to data/curated/apps_high_nd.csv')
+
+def nd_rate_per_app(reviews: pd.DataFrame) -> pd.DataFrame:
+    stats = reviews.groupby(COL_APP_KEY)[COL_SPECIAL_REVIEWS].agg(["size", "sum"])
+    stats.columns = [COL_TOTAL_REVIEWS, COL_ND_REVIEWS]
+    stats[COL_ND_RATE] = stats[COL_ND_REVIEWS] / stats[COL_TOTAL_REVIEWS]
+    return stats.sort_values(COL_ND_RATE, ascending=False).reset_index()
+
+
+def high_nd_apps(reviews: pd.DataFrame, min_nd_rate: float, min_reviews: int) -> pd.DataFrame:
+    stats = nd_rate_per_app(reviews)
+    return stats[(stats[COL_ND_RATE] >= min_nd_rate) & (stats[COL_TOTAL_REVIEWS] >= min_reviews)]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--min-nd-rate", type=float, default=DEFAULT_MIN_ND_RATE)
+    parser.add_argument("--min-reviews", type=int, default=DEFAULT_MIN_REVIEWS)
+    parser.add_argument("--out", type=Path, help="save the list to this CSV")
+    args = parser.parse_args()
+
+    targets = high_nd_apps(load_review_corpus(include_text=False), args.min_nd_rate, args.min_reviews)
+    print(f"High-ND apps: {len(targets)}")
+    for row in targets.itertuples(index=False):
+        print(f"  {row.app_key:<50} {row.nd_rate:6.1%}  ({row.nd_reviews}/{row.total_reviews})")
+    if args.out:
+        targets.to_csv(args.out, index=False)
+        print(f"Saved to {args.out}")
+
+
+if __name__ == "__main__":
+    main()

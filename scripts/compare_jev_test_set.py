@@ -39,6 +39,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from etl.agreement import cohen_kappa, to_markdown  # noqa: E402
 from etl.complaint_themes import JEV_MODEL, PROMPT_VERSION, QUESTION, THEMES  # noqa: E402
 from etl.jev_cache import load_current_answers  # noqa: E402
+
 LABELS_DIR = PROJECT_ROOT / "data" / "labels"
 
 TEST_SET_CSV = LABELS_DIR / "complaint_analysis_test_set.csv"        # the test-set labels (input)

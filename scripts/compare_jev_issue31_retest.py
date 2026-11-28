@@ -37,10 +37,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 # Let this script import from the project's own folders (e.g. etl/).
 sys.path.insert(0, str(PROJECT_ROOT))
-from etl.complaint_themes import JEV_MODEL, QUESTION  # noqa: E402
-from scripts.compare_jev_issue31 import SENTIMENT_QUESTION, load_labels, score  # noqa: E402
 from etl.agreement import to_markdown  # noqa: E402
+from etl.complaint_themes import JEV_MODEL, QUESTION  # noqa: E402
 from etl.jev_cache import PROMPT_VERSION_COLUMN, load_current_answers, prompt_fingerprint  # noqa: E402
+from scripts.compare_jev_issue31 import SENTIMENT_QUESTION, load_labels, score  # noqa: E402
 
 LABELS_DIR = PROJECT_ROOT / "data" / "labels"
 
@@ -209,7 +209,7 @@ def compare(df: pd.DataFrame, jev: pd.DataFrame, include_all: bool = False) -> s
     # The same count after the re-checked labels. These were changed after
     # seeing Jev's answers, so the first score above stays the headline.
     rechecks = pd.read_csv(RECHECKS_CSV, dtype=str)
-    new_label = dict(zip(rechecks["review_id"], rechecks["rechecked_theme"]))
+    new_label = dict(zip(rechecks["review_id"], rechecks["rechecked_theme"], strict=False))
     rechecked = rare["review_id"].map(new_label).fillna(rare["my_theme"])
     bypass = rare["jev_theme"] == "too_easy_to_bypass"
     n_bypass = int((rechecked[bypass] == "too_easy_to_bypass").sum())

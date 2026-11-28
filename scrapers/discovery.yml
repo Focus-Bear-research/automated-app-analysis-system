@@ -34,7 +34,8 @@ keywords:
 limits:
   per_keyword_per_store: 100     # raise to capture more per keyword
   similar_per_app: 20            # related apps carousel
-  max_total_candidates: 500      # cap total discovery
+  similar_seed_apps: 20          # top Play search hits expanded via "similar apps"
+  max_candidates_per_store: 500  # cap per store, so Play cannot crowd out iOS/CWS
 
 filters:
   min_rating_count: 25

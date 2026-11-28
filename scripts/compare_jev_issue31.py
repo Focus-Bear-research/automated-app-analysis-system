@@ -44,8 +44,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 # Let this script import from the project's own folders (e.g. etl/).
 sys.path.insert(0, str(PROJECT_ROOT))
 # Same themes, question and model as #25, so the results can be compared.
-from etl.complaint_themes import JEV_MODEL, QUESTION, THEMES  # noqa: E402
 from etl.agreement import cohen_kappa, to_markdown  # noqa: E402
+from etl.complaint_themes import JEV_MODEL, QUESTION, THEMES  # noqa: E402
 from etl.jev_cache import PROMPT_VERSION_COLUMN, load_current_answers, prompt_fingerprint  # noqa: E402
 
 LABELS_DIR = PROJECT_ROOT / "data" / "labels"
@@ -129,7 +129,7 @@ def load_labels(path: Path = LABELS_XLSX) -> pd.DataFrame:
 def ask_jev(df: pd.DataFrame) -> pd.DataFrame:
     """Ask Jev about every review and version it hasn't answered yet. Returns all answers."""
     done = load_current_answers(RESULTS_CSV, RESULT_COLUMNS, PROMPT_VERSION, LEGACY_PROMPT_VERSION)
-    already = set(zip(done["review_id"], done["version"]))
+    already = set(zip(done["review_id"], done["version"], strict=False))
 
     todo = [(row, version) for row in df.to_dict("records") for version in VERSIONS
             if (row["review_id"], version) not in already]

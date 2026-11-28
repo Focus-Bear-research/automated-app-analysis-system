@@ -21,22 +21,19 @@ Examples:
 import argparse
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 import pandas as pd
 import requests
 
-from scrapers.reviews_pipeline import (
-    append_rows_to_csv,
-    compute_app_key,
-    is_special_review,
-    norm_ios_id,
-)
+from etl.nd_detection import is_special_review
+from scrapers.common import STORE_IOS, compute_app_key, norm_ios_id
+from scrapers.reviews_pipeline import append_rows_to_csv
 
-UTC = timezone.utc
+UTC = UTC
 
 # The only Apify actor we use for App Store reviews
 APIFY_ACTOR = "thewolves/appstore-reviews-scraper"
@@ -75,10 +72,10 @@ def to_iso(value: Any) -> str | None:
 
 
 def make_row(app_id: str, country: str, lang: str, review_id: str, user_name: str,
-             rating: Any, title: str, body: str, version: str, at: str | None) -> Dict[str, Any]:
+             rating: Any, title: str, body: str, version: str, at: str | None) -> dict[str, Any]:
     return {
-        "app_key": compute_app_key("AppStore", app_id),
-        "store": "AppStore",
+        "app_key": compute_app_key(STORE_IOS, app_id),
+        "store": STORE_IOS,
         "app_id": app_id,
         "country": country,
         "lang": lang,
@@ -94,7 +91,7 @@ def make_row(app_id: str, country: str, lang: str, review_id: str, user_name: st
 
 
 def load_app_ids(inp: str, app_ids_arg: str | None, limit_apps: int | None,
-                 groups: str | None = None) -> List[str]:
+                 groups: str | None = None) -> list[str]:
     """App IDs from --app-ids, or every ios:idXXXX app_key in the input CSV.
     If the CSV has a 'group' column, --groups keeps only those groups."""
     if app_ids_arg:
@@ -113,12 +110,12 @@ def read_seen_ids(csv_path: Path) -> set:
     if not csv_path.exists():
         return set()
     df = pd.read_csv(csv_path, dtype=str, usecols=["app_id", "review_id"]).fillna("")
-    return set(zip(df["app_id"], df["review_id"]))
+    return set(zip(df["app_id"], df["review_id"], strict=True))
 
 
 # ------------------ method 1: free RSS feed ------------------
 
-def get_rss_page(url: str, lang: str, retries: int = 4) -> Dict[str, Any] | None:
+def get_rss_page(url: str, lang: str, retries: int = 4) -> dict[str, Any] | None:
     """Apple's feed sometimes fails for a moment, so retry with a growing wait.
     Returns the JSON, or None if every attempt failed."""
     for attempt in range(1, retries + 1):
@@ -135,7 +132,7 @@ def get_rss_page(url: str, lang: str, retries: int = 4) -> Dict[str, Any] | None
     return None
 
 
-def get_rss_reviews(url: str, lang: str) -> List[Dict[str, Any]] | None:
+def get_rss_reviews(url: str, lang: str) -> list[dict[str, Any]] | None:
     """Review entries on one feed page. None means the request itself failed."""
     data = get_rss_page(url, lang)
     if data is None:
@@ -147,8 +144,8 @@ def get_rss_reviews(url: str, lang: str) -> List[Dict[str, Any]] | None:
     return [e for e in entries if "im:rating" in e]
 
 
-def fetch_rss(app_id: str, country: str, lang: str, max_per_app: int) -> List[Dict[str, Any]]:
-    rows: List[Dict[str, Any]] = []
+def fetch_rss(app_id: str, country: str, lang: str, max_per_app: int) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     prev_page_full = True
     empty_in_a_row = 0
     for page in range(1, RSS_MAX_PAGES + 1):
@@ -199,7 +196,7 @@ def fetch_rss(app_id: str, country: str, lang: str, max_per_app: int) -> List[Di
 
 # ------------------ method 2: Apify actor ------------------
 
-def fetch_apify(client, app_id: str, country: str, lang: str, max_per_app: int) -> List[Dict[str, Any]]:
+def fetch_apify(client, app_id: str, country: str, lang: str, max_per_app: int) -> list[dict[str, Any]]:
     # Price is $0.0001 per review, so cap the spend a little above the expected cost
     max_charge = Decimal(str(round(max_per_app * APIFY_PRICE_PER_REVIEW * 1.2 + 0.01, 4)))
     run = client.actor(APIFY_ACTOR).call(
@@ -210,7 +207,7 @@ def fetch_apify(client, app_id: str, country: str, lang: str, max_per_app: int) 
         print(f"    [apify] {country}: run did not return")
         return []
 
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     empty = 0
     for item in client.dataset(run.default_dataset_id).iterate_items():
         if item.get("noResults") or item.get("error"):

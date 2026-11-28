@@ -1,14 +1,16 @@
 # scrapers/store_cws.py
-import json, re, datetime as dt
-from typing import Optional
-from scrapers.browser import chromium_page, run
+import contextlib
+import datetime as dt
+import json
+import re
 
+from scrapers.browser import chromium_page, run
 
 # ==============================
 # Helpers
 # ==============================
 
-def _to_int_compact(text: Optional[str]) -> Optional[int]:
+def _to_int_compact(text: str | None) -> int | None:
     """Turn strings like '8.4K', '600,000', '1.2M' into ints."""
     if not text:
         return None
@@ -26,7 +28,7 @@ def _to_int_compact(text: Optional[str]) -> Optional[int]:
     return None
 
 
-def _parse_users(text: Optional[str]) -> Optional[int]:
+def _parse_users(text: str | None) -> int | None:
     """Extract '600,000 users' → 600000."""
     if not text:
         return None
@@ -34,7 +36,7 @@ def _parse_users(text: Optional[str]) -> Optional[int]:
     return _to_int_compact(m.group(1)) if m else None
 
 
-def _clean_developer(txt: Optional[str]) -> Optional[str]:
+def _clean_developer(txt: str | None) -> str | None:
     """Keep only the developer name (drop addresses / EU 'Trader...' disclosure)."""
     if not txt:
         return None
@@ -48,7 +50,7 @@ def _clean_developer(txt: Optional[str]) -> Optional[str]:
     return t or None
 
 
-def _norm_date(text: Optional[str]) -> Optional[str]:
+def _norm_date(text: str | None) -> str | None:
     """Normalize 'September 17, 2025' → '2025-09-17' (leave as-is if parse fails)."""
     if not text:
         return None
@@ -61,7 +63,7 @@ def _norm_date(text: Optional[str]) -> Optional[str]:
     return text
 
 
-async def _first_external_href(container) -> Optional[str]:
+async def _first_external_href(container) -> str | None:
     """Return first non-Google external link inside container."""
     try:
         links = container.locator('a[href^="http"]')
@@ -78,7 +80,7 @@ async def _first_external_href(container) -> Optional[str]:
     return None
 
 
-async def _details_value_scoped(page, label_regex: str) -> Optional[str]:
+async def _details_value_scoped(page, label_regex: str) -> str | None:
     """
     Find a label/value *inside the Details section only*,
     walking to the nearest following sibling cell.
@@ -110,7 +112,7 @@ async def _details_value_scoped(page, label_regex: str) -> Optional[str]:
     return None
 
 
-async def _overview_text(page) -> Optional[str]:
+async def _overview_text(page) -> str | None:
     """
     Click 'See more' in Overview (if present) and return the full Overview text,
     trimmed before the next section like 'Details', 'Privacy', or 'Support'.
@@ -272,14 +274,10 @@ async def _scrape_cws_async(ext_id: str) -> dict:
                     if isinstance(image, str):
                         icon_url = icon_url or image
                     agg = _from_jsonld_maybe(data, "aggregateRating", {})
-                    try:
+                    with contextlib.suppress(Exception):
                         rating_avg = rating_avg or (float(agg.get("ratingValue")) if agg.get("ratingValue") else None)
-                    except Exception:
-                        pass
-                    try:
+                    with contextlib.suppress(Exception):
                         rating_count = rating_count or (int(agg.get("ratingCount")) if agg.get("ratingCount") else None)
-                    except Exception:
-                        pass
         except Exception:
             pass
 

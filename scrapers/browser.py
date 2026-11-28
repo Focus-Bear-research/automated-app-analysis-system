@@ -1,6 +1,7 @@
 # scrapers/browser.py
 import asyncio
 from contextlib import asynccontextmanager
+
 from playwright.async_api import async_playwright
 
 _CHROME_UA = (
@@ -26,4 +27,4 @@ async def chromium_page(headless: bool = True, user_agent: str | None = None, lo
             await browser.close()
 
 def run(coro):
-    return asyncio.get_event_loop().run_until_complete(coro)
+    return asyncio.run(coro)

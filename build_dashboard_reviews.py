@@ -1,69 +1,42 @@
-import sys
-sys.path.insert(0, '.')
-import os
-import pandas as pd
-from scrapers.reviews_pipeline import is_special_review
+"""Export the canonical review corpus as one flat file.
 
-# Every file that contains scraped reviews
-files = [
-    'data/curated/reviews_full_scrape.csv',
-    'data/curated/reviews_high_nd.csv',
-    'data/curated/all_reviews_export.csv',
-    'data/curated/reviews_round2.csv',
-    'data/curated/reviews_nd_apps.csv',
-    'data/curated/reviews_round3.csv',
-    'data/curated/reviews_ios.csv',
-    'data/curated/reviews_play_retry.csv',
-    # Gunnam's iOS scrape: 129k reviews, 74 apps, 18 countries. Note this is
-    # ios_reviews.csv, NOT the reviews_ios.csv above (which was never run).
-    'data/curated/ios_reviews.csv',
-]
+    python build_dashboard_reviews.py --out data/curated/reviews_export.csv.gz
 
-# Columns the dashboard's ADHD Analysis page needs
-cols = ['app_key', 'store', 'app_id', 'country', 'lang', 'review_id',
-        'user_name', 'rating', 'title', 'body', 'version', 'at']
+The corpus is ~920k reviews, so there is deliberately no default output path:
+this must never silently overwrite data/curated/reviews.csv (which an earlier
+version did, replacing it with iOS-only rows on a fresh clone). The dashboard
+reads the small aggregates from etl/build_dashboard_tables.py instead.
+Fails loudly if a corpus input is missing or is a Git LFS pointer.
+"""
+from __future__ import annotations
 
-print('Loading review files...')
-frames = []
-for f in files:
-    if not os.path.exists(f):          # skip any file that hasn't been scraped yet
-        print(f'  {f}: not found, skipping')
-        continue
-    d = pd.read_csv(f, low_memory=False)
-    frames.append(d[[c for c in cols if c in d.columns]])
+import argparse
+import json
+from pathlib import Path
 
-all_r = pd.concat(frames, ignore_index=True)
-all_r['title'] = all_r['title'].fillna('')
-all_r['body'] = all_r['body'].fillna('')
+from etl.review_corpus import CURATED_DIR, corpus_summary, load_review_corpus
 
-# Make review_id text before de-duplicating. Some files store it as a number
-# (ios_reviews.csv) and others as text, and after concat the number
-# 10059510025 and the string '10059510025' look like two different reviews, so
-# the same review survives the de-duplication twice.
-def _norm_review_id(v):
-    if pd.isna(v):
-        return None
-    s = str(v).strip()
-    if s.endswith('.0'):          # a numeric id that pandas read as a float
-        s = s[:-2]
-    return s or None
+PROTECTED_OUTPUTS = frozenset({
+    (CURATED_DIR / "reviews.csv").resolve(),
+    (CURATED_DIR / "reviews.csv.gz").resolve(),
+    (CURATED_DIR / "ios_reviews.csv").resolve(),
+})
 
-all_r['review_id'] = all_r['review_id'].map(_norm_review_id)
 
-# Remove duplicates: by review_id when we have one, otherwise by app + text
-has_id = all_r[all_r['review_id'].notna()].drop_duplicates(subset='review_id')
-no_id = all_r[all_r['review_id'].isna()].copy()
-no_id['k'] = no_id['app_id'].astype(str) + '||' + (no_id['title'] + ' ' + no_id['body']).str.strip().str.lower()
-no_id = no_id.drop_duplicates(subset='k').drop(columns='k')
-combined = pd.concat([has_id, no_id], ignore_index=True)
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, required=True, help="output .csv or .csv.gz path")
+    parser.add_argument("--no-text", action="store_true", help="leave out title/body/user_name")
+    args = parser.parse_args()
+    if args.out.resolve() in PROTECTED_OUTPUTS:
+        parser.error(f"{args.out} is a corpus input or the dashboard's file; choose another path")
 
-# A title repeated 3+ times for the same app is the app's name - don't scan it
-repeats = combined.groupby(['app_id', 'title'])['title'].transform('size')
-clean_title = combined['title'].where(repeats < 3, '')
+    reviews = load_review_corpus(include_text=not args.no_text)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    reviews.to_csv(args.out, index=False)
+    print(json.dumps(corpus_summary(reviews), indent=2, default=str))
+    print(f"Wrote {len(reviews):,} reviews to {args.out}")
 
-print('Flagging neurodivergent reviews (takes a few minutes)...')
-combined['special_reviews'] = [is_special_review(t, b) for t, b in zip(clean_title, combined['body'])]
 
-combined.to_csv('data/curated/reviews.csv', index=False)
-print(f"Wrote {len(combined):,} reviews to data/curated/reviews.csv")
-print(f"Flagged as neurodivergent: {combined['special_reviews'].sum():,}")
+if __name__ == "__main__":
+    main()

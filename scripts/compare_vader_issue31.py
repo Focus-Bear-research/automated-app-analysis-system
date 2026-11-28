@@ -26,9 +26,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 # Let this script import from the project's own folders (e.g. llm/).
 sys.path.insert(0, str(PROJECT_ROOT))
 # The pipeline's own VADER code, so the score cut-offs are the real ones.
+from etl.agreement import to_markdown  # noqa: E402
 from llm.sentiment_pipeline import VaderEngine, clean_text  # noqa: E402
 from scripts.compare_jev_issue31 import LABELS_DIR, RESULTS_CSV, VERSIONS, load_labels, score  # noqa: E402
-from etl.agreement import to_markdown  # noqa: E402
 
 VADER_RESULTS_CSV = LABELS_DIR / "issue31_vader_results.csv"
 

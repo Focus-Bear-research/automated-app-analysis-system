@@ -1,87 +1,81 @@
-"""Independent audit of the verified neurodivergent review count.
+"""Independent audit of the neurodivergent (ND) review count.
 
-verify_nd_count.py produces the number. This script checks that number is
-trustworthy: no duplicate reviews, categories that add up, every row genuinely
-matching a neurodivergent term, and the target status. Run it after
-verify_nd_count.py.
+    python audit_nd_count.py
+
+verify_nd_count.py reports the number; this script checks it can be trusted:
+no duplicated reviews, every ND review attributed to an app, and the corpus
+flags (computed by the vectorised detector) agreeing with the plain
+per-review detector on every flagged review and on a random unflagged sample.
+Exits non-zero if any check fails.
 """
-import ast
+from __future__ import annotations
+
 import sys
 
-sys.path.insert(0, '.')
-sys.stdout.reconfigure(encoding='utf-8')
-
 import pandas as pd
-from scrapers.reviews_pipeline import get_nd_categories
 
-TARGET = 5000
-SRC = 'data/curated/nd_verified.csv'
+from etl.nd_detection import ND_CATEGORIES, get_nd_categories
+from etl.review_corpus import (
+    COL_APP_KEY,
+    COL_BODY,
+    COL_REVIEW_ID,
+    COL_SPECIAL_REVIEWS,
+    COL_STORE,
+    ND_COLUMN_BY_CATEGORY,
+    load_review_corpus,
+    reviewer_titles,
+)
 
-d = pd.read_csv(SRC, low_memory=False)
-d['title'] = d['title'].fillna('')
-d['body'] = d['body'].fillna('')
-total = len(d)
+ND_REVIEW_TARGET = 5000
+UNFLAGGED_SAMPLE_SIZE = 20_000
+SAMPLE_SEED = 0
 
-print('=' * 62)
-print('NEURODIVERGENT REVIEW COUNT - INDEPENDENT AUDIT')
-print('=' * 62)
-print(f'Source file : {SRC}')
-print(f'Rows        : {total:,}')
-print()
 
-# ---- 1. duplication -------------------------------------------------
-print('1. DUPLICATION CHECKS')
-with_id = d[d['review_id'].notna()]
-dup_ids = int(with_id['review_id'].duplicated().sum())
-dup_rows = int(d.duplicated().sum())
-d['fp'] = d['app_id'].astype(str) + '||' + (d['title'] + ' ' + d['body']).str.strip().str.lower()
-dup_text = int(d['fp'].duplicated().sum())
+def count_duplicate_ids(reviews: pd.DataFrame) -> int:
+    with_id = reviews[reviews[COL_REVIEW_ID].notna()]
+    return int(with_id.duplicated(subset=[COL_STORE, COL_REVIEW_ID]).sum())
 
-print(f'   rows carrying a review_id        : {len(with_id):,}')
-print(f'   duplicate review_ids             : {dup_ids:,}   {"OK" if dup_ids == 0 else "PROBLEM"}')
-print(f'   exact duplicate rows             : {dup_rows:,}   {"OK" if dup_rows == 0 else "PROBLEM"}')
-print(f'   same app + same text (lowercased): {dup_text:,}')
-if dup_text:
-    print('     -> inspect these; identical short phrases written by different')
-    print('        users are legitimate, genuine re-ingestion is not')
-print()
 
-# ---- 2. categories ---------------------------------------------------
-print('2. CATEGORY INTEGRITY')
-d['nd'] = d['nd_categories'].apply(ast.literal_eval)
-a = d['nd'].apply(lambda c: 'adhd' in c)
-u = d['nd'].apply(lambda c: 'autism' in c)
-o = d['nd'].apply(lambda c: 'other_nd' in c)
-adhd_only = int((a & ~u).sum())
-aut_only = int((u & ~a).sum())
-both = int((a & u).sum())
-other_only = int((o & ~a & ~u).sum())
-summed = adhd_only + aut_only + both + other_only
+def count_detector_disagreements(reviews: pd.DataFrame) -> int:
+    """Rows where the per-review detector disagrees with the corpus ND columns."""
+    titles = reviewer_titles(reviews)
+    disagreements = 0
+    for index, title, body in zip(reviews.index, titles, reviews[COL_BODY], strict=True):
+        expected = set(get_nd_categories(title, body))
+        flagged = {category for category in ND_CATEGORIES if reviews.at[index, ND_COLUMN_BY_CATEGORY[category]]}
+        disagreements += expected != flagged
+    return disagreements
 
-print(f'   ADHD only                        : {adhd_only:,}')
-print(f'   Autism only                      : {aut_only:,}')
-print(f'   Both ADHD and autism             : {both:,}')
-print(f'   Other ND only                    : {other_only:,}')
-print(f'   {"-" * 52}')
-print(f'   Sum of categories                : {summed:,}')
-print(f'   Matches row count                : {"OK" if summed == total else "PROBLEM"}')
-print(f'   Rows with no category at all     : {int(d["nd"].apply(len).eq(0).sum()):,}   '
-      f'{"OK" if int(d["nd"].apply(len).eq(0).sum()) == 0 else "PROBLEM"}')
-print()
 
-# ---- 3. re-label from scratch ---------------------------------------
-print('3. RE-LABEL FROM SCRATCH (does every row still qualify?)')
-relabel = [bool(get_nd_categories(t, b)) for t, b in zip(d['title'], d['body'])]
-bad = total - sum(relabel)
-print(f'   rows that still match a ND term  : {sum(relabel):,}')
-print(f'   rows that no longer match        : {bad:,}   {"OK" if bad == 0 else "PROBLEM"}')
-print()
+def run_checks(reviews: pd.DataFrame) -> dict[str, int]:
+    """Each value is a count of problems; 0 means the check passed."""
+    nd_reviews = reviews[reviews[COL_SPECIAL_REVIEWS]]
+    unflagged = reviews[~reviews[COL_SPECIAL_REVIEWS]]
+    unflagged_sample = unflagged.sample(min(UNFLAGGED_SAMPLE_SIZE, len(unflagged)), random_state=SAMPLE_SEED)
+    return {
+        "duplicate store+review_id pairs": count_duplicate_ids(reviews),
+        "ND reviews with no app_key": int(nd_reviews[COL_APP_KEY].isna().sum()),
+        "ND reviews the per-review detector labels differently": count_detector_disagreements(nd_reviews),
+        f"of {len(unflagged_sample):,} random unflagged reviews, ones the per-review detector flags":
+            count_detector_disagreements(unflagged_sample),
+    }
 
-# ---- 4. target -------------------------------------------------------
-print('4. TARGET')
-print(f'   Verified neurodivergent reviews  : {total:,}')
-print(f'   Target                           : {TARGET:,}')
-print(f'   Progress                         : {total / TARGET * 100:.0f}%')
-print(f'   Status                           : {"TARGET MET" if total >= TARGET else "below target"}')
-print()
-print('=' * 62)
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    reviews = load_review_corpus()
+    nd_total = int(reviews[COL_SPECIAL_REVIEWS].sum())
+    checks = run_checks(reviews)
+
+    print("NEURODIVERGENT REVIEW COUNT - INDEPENDENT AUDIT")
+    print(f"Unique reviews: {len(reviews):,}   ND reviews: {nd_total:,}")
+    for description, problems in checks.items():
+        print(f"  [{'OK' if problems == 0 else 'PROBLEM'}] {description}: {problems:,}")
+    status = "TARGET MET" if nd_total >= ND_REVIEW_TARGET else "below target"
+    print(f"Target {ND_REVIEW_TARGET:,}: {nd_total / ND_REVIEW_TARGET:.0%} - {status}")
+    if any(checks.values()):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
