@@ -36,7 +36,8 @@ def render_prevalence(flags: pd.DataFrame) -> None:
     prevalence = prevalence.rename(columns=display_name).T
     chart = px.imshow(prevalence, aspect="auto", text_auto=".0%", color_continuous_scale="Blues", zmin=0, zmax=1,
                       labels={"x": "", "y": "", "color": "Share of apps"})
-    chart.update_layout(height=640, coloraxis_showscale=False)
+    chart.update_layout(height=700, coloraxis_showscale=False)
+    chart.update_xaxes(side="top")
     st.plotly_chart(chart, width="stretch")
 
 
@@ -88,10 +89,10 @@ def render() -> None:
     flags = load_flags()
     st.info(
         "Features are detected by keyword rules over each app's store listing and website, so this shows "
-        "what apps **say** they do. On a spot check the rules were right for 80-93% of flagged apps, and "
-        "against the 14 apps hand-coded by Lyngs et al. only the reward/punishment cluster clearly beat "
-        "guessing. A missing flag means the listing doesn't mention it, not that the app lacks it. "
-        "Details: docs/feature_validation.md."
+        "what apps **say** they do. Against the hand coding of 72 apps by Lyngs et al. the rules agree "
+        "76% of the time (kappa 0.52): good for blocking, self-tracking and rewards, weak for goal-setting. "
+        "A missing flag means the listing doesn't mention it, not that the app lacks it. "
+        "Details: docs/lyngs_comparison.md."
     )
     if PRAISED_FEATURES_CSV.exists():
         render_praised_features()

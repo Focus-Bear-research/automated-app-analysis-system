@@ -38,13 +38,23 @@ REBUILD_COMMAND = "python -m etl.build_dashboard_tables"
 
 
 @st.cache_data(show_spinner=False)
-def load_csv(path: Path) -> pd.DataFrame:
+def _read_csv(path: Path, modified_at: float) -> pd.DataFrame:
     return pd.read_csv(path, low_memory=False)
 
 
 @st.cache_data(show_spinner=False)
-def load_json(path: Path) -> dict:
+def _read_json(path: Path, modified_at: float) -> dict:
     return json.loads(path.read_text())
+
+
+def load_csv(path: Path) -> pd.DataFrame:
+    # The file's modification time is part of the cache key, so a rebuilt
+    # table shows up without restarting the dashboard.
+    return _read_csv(path, path.stat().st_mtime)
+
+
+def load_json(path: Path) -> dict:
+    return _read_json(path, path.stat().st_mtime)
 
 
 def require(path: Path, how_to_create: str = REBUILD_COMMAND) -> None:
