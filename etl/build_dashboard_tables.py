@@ -16,7 +16,7 @@ import pandas as pd
 from etl.app_names import load_app_names
 from etl.complaint_summary import assign_themes
 from etl.distinctive_terms import distinctive_terms
-from etl.praised_features import praised_features
+from etl.praised_features import CORE_COMPETITOR_GROUPS, praised_features
 from etl.review_corpus import load_review_corpus
 from etl.review_filters import load_excluded_app_keys
 from etl.sentiment import NEGATIVE, NEUTRAL, POSITIVE, sentiment_from_ratings
@@ -188,6 +188,12 @@ def nd_review_table(reviews: pd.DataFrame) -> pd.DataFrame:
     return nd_reviews.sort_values("at", ascending=False, ignore_index=True)
 
 
+def core_english_reviews(reviews: pd.DataFrame, groups: pd.DataFrame) -> pd.DataFrame:
+    """English reviews of apps in the core competitor groups (the feature patterns are English)."""
+    core_app_keys = groups.loc[groups["group"].isin(CORE_COMPETITOR_GROUPS), "app_key"]
+    return reviews[reviews["app_key"].isin(core_app_keys) & (reviews["language"] == ENGLISH)]
+
+
 def build_tables(reviews: pd.DataFrame, groups: pd.DataFrame, labels: pd.DataFrame) -> dict[str, pd.DataFrame]:
     return {
         "app_review_stats.csv": app_review_stats(reviews, groups),
@@ -197,8 +203,7 @@ def build_tables(reviews: pd.DataFrame, groups: pd.DataFrame, labels: pd.DataFra
         "nd_rating_comparison.csv": nd_rating_comparison(reviews),
         "nd_distinctive_terms.csv": nd_distinctive_terms(reviews),
         "nd_complaint_themes.csv": nd_complaint_themes(reviews, labels),
-        # English only: the feature patterns are English.
-        "praised_features.csv": praised_features(reviews[reviews["language"] == ENGLISH]).round(4),
+        "praised_features.csv": praised_features(core_english_reviews(reviews, groups)).round(4),
     }
 
 

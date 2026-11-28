@@ -7,7 +7,8 @@ import plotly.express as px
 import streamlit as st
 
 from dashboard.apps import load_apps
-from dashboard.data import CURATED_DIR, load_csv, require
+from dashboard.data import CURATED_DIR, PRAISED_FEATURES_CSV, load_csv, require
+from etl.praised_features import HIGH_RATING_THRESHOLD, MIN_REVIEWS_PER_APP
 from llm.feature_registry import HEURISTIC_FEATURES, LYNGS_CLUSTERS
 
 TITLE = "Features"
@@ -51,6 +52,36 @@ def render_feature_apps(flags: pd.DataFrame) -> None:
     )
 
 
+def render_praised_features() -> None:
+    st.subheader("What reviewers praise in highly rated apps")
+    praised = load_csv(PRAISED_FEATURES_CSV)
+    praised = praised.assign(Feature=praised["feature"].map(display_name))
+    chart = px.bar(praised.sort_values("mean_app_share"), x="mean_app_share", y="Feature", orientation="h",
+                   text=praised.sort_values("mean_app_share")["mean_app_share"].map("{:.1%}".format),
+                   hover_data={"positive_mentions": True, "most_praised_apps": True},
+                   labels={"mean_app_share": "Share of a typical app's 4-5 star reviews that mention it", "Feature": ""})
+    chart.update_xaxes(tickformat=".0%")
+    chart.update_layout(height=620)
+    st.plotly_chart(chart, width="stretch")
+    st.dataframe(
+        praised[["Feature", "mean_app_share", "positive_share", "negative_share", "praise_to_complaint_ratio", "most_praised_apps"]],
+        hide_index=True, width="stretch",
+        column_config={
+            "mean_app_share": st.column_config.NumberColumn("Typical app, 4-5 stars", format="percent"),
+            "positive_share": st.column_config.NumberColumn("All 4-5 star reviews", format="percent"),
+            "negative_share": st.column_config.NumberColumn("In 1-2 star reviews", format="percent"),
+            "praise_to_complaint_ratio": st.column_config.NumberColumn("Praise : complaint", format="%.1f"),
+            "most_praised_apps": "Most praised for it",
+        },
+    )
+    st.caption(
+        f"English 4-5 star reviews of blockers, timers, habit, planner and ADHD apps averaging {HIGH_RATING_THRESHOLD} stars or more over at least "
+        f"{MIN_REVIEWS_PER_APP} reviews, against 1-2 star reviews of every app. A ratio above 1 means the "
+        "feature comes up more in praise than in complaints; below 1, it is more often what people are "
+        "unhappy about. Mentions are found by keyword rules, so read the ranking, not the decimals."
+    )
+
+
 def render() -> None:
     st.title(TITLE)
     require(FEATURE_FLAGS_CSV, BUILD_COMMAND)
@@ -62,5 +93,7 @@ def render() -> None:
         "guessing. A missing flag means the listing doesn't mention it, not that the app lacks it. "
         "Details: docs/feature_validation.md."
     )
+    if PRAISED_FEATURES_CSV.exists():
+        render_praised_features()
     render_prevalence(flags)
     render_feature_apps(flags)

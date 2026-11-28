@@ -23,10 +23,15 @@ MIN_REVIEWS_PER_APP = 200
 # Says nothing about what the app does; every Chrome extension matches it.
 FEATURES_NOT_ABOUT_FUNCTION = frozenset({Feature.BROWSER_EXTENSION})
 
+# Competitor groups whose reviews are about focus and self-management; the
+# corpus also holds meditation, parental-control and unrelated utility apps.
+CORE_COMPETITOR_GROUPS = frozenset({"app_blocker", "focus_timer", "habit_routine", "planner_todo", "adhd"})
+
 TOP_APPS_PER_FEATURE = 3
 APP_SEPARATOR = "; "
 
 PRAISE_COLUMNS = ["feature", "positive_mentions", "positive_share", "positive_share_low", "positive_share_high",
+                  "mean_app_share",
                   "negative_mentions", "negative_share", "praise_to_complaint_ratio", "apps_praised_for_it",
                   "most_praised_apps"]
 
@@ -62,6 +67,9 @@ def praised_features(reviews: pd.DataFrame, min_reviews: int = MIN_REVIEWS_PER_A
     praise_flags = mention_flags(praise["body"])
     complaint_flags = mention_flags(complaints["body"])
 
+    # Every app counts once here, so one app with thousands of reviews cannot set the ranking.
+    mean_app_shares = praise_flags.groupby(praise["app_key"]).mean().mean()
+
     rows = []
     for feature in praise_flags.columns:
         positive = wilson_interval(int(praise_flags[feature].sum()), len(praise))
@@ -74,6 +82,7 @@ def praised_features(reviews: pd.DataFrame, min_reviews: int = MIN_REVIEWS_PER_A
             "positive_share": positive.rate,
             "positive_share_low": positive.low,
             "positive_share_high": positive.high,
+            "mean_app_share": mean_app_shares[feature],
             "negative_mentions": negative_mentions,
             "negative_share": negative_share,
             "praise_to_complaint_ratio": positive.rate / negative_share if negative_share else None,
@@ -81,4 +90,4 @@ def praised_features(reviews: pd.DataFrame, min_reviews: int = MIN_REVIEWS_PER_A
             "most_praised_apps": leaders,
         })
     table = pd.DataFrame(rows, columns=PRAISE_COLUMNS)
-    return table.sort_values("positive_share", ascending=False, ignore_index=True)
+    return table.sort_values("mean_app_share", ascending=False, ignore_index=True)

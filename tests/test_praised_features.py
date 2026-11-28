@@ -36,9 +36,20 @@ def test_praise_is_compared_with_complaints():
     table = praised_features(reviews_fixture(), min_reviews=10).set_index("feature")
     timer = table.loc["timer"]
     assert timer["positive_share"] == pytest.approx(0.6)
+    assert timer["mean_app_share"] == pytest.approx(0.6)
     assert timer["negative_share"] == pytest.approx(0.5)
     assert timer["praise_to_complaint_ratio"] == pytest.approx(1.2)
     assert timer["most_praised_apps"] == "Loved (6)"
     pomodoro = table.loc["pomodoro"]
     assert pomodoro["positive_share"] == pytest.approx(0.6)
     assert pd.isna(pomodoro["praise_to_complaint_ratio"])
+
+
+def test_mean_app_share_counts_every_app_once():
+    big = pd.DataFrame({"app_key": "play:big", "app_name": "Big", "rating": 5, "sentiment": "positive",
+                        "body": ["love the pomodoro"] * 90 + ["nice"] * 10})
+    small = pd.DataFrame({"app_key": "play:small", "app_name": "Small", "rating": 5, "sentiment": "positive",
+                          "body": ["nice"] * 10})
+    pomodoro = praised_features(pd.concat([big, small], ignore_index=True), min_reviews=10).set_index("feature").loc["pomodoro"]
+    assert pomodoro["positive_share"] == pytest.approx(90 / 110)
+    assert pomodoro["mean_app_share"] == pytest.approx(0.45)
