@@ -87,7 +87,7 @@ def render_complaint_themes(themes: pd.DataFrame) -> None:
     chart.update_xaxes(tickformat=".0%")
     chart.update_yaxes(categoryorder="total ascending")
     st.plotly_chart(chart, width="stretch")
-    st.caption(f"Google Play only; {n_classified:,} ND bad reviews have been classified by Jev so far, "
+    st.caption(f"{n_classified:,} ND bad reviews have been classified by Jev so far, "
                "so gaps of a few points are noise.")
 
 

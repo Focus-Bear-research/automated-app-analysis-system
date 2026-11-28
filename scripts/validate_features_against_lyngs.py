@@ -29,12 +29,16 @@ from etl.agreement import to_markdown  # noqa: E402
 from etl.build_feature_matrix import derive_lyngs_clusters  # noqa: E402
 from etl.validate_feature_classification import PredictionStatus, score_predictions  # noqa: E402
 from llm.feature_flags import detect_features  # noqa: E402
-from llm.feature_registry import HEURISTIC_FEATURES, Feature, LyngsCluster  # noqa: E402
+from llm.feature_registry import HEURISTIC_FEATURES, HEURISTIC_TO_LYNGS, Feature, LyngsCluster  # noqa: E402
 
 SURVIVORSHIP_CSV = PROJECT_ROOT / "data" / "curated" / "survivorship_results.csv"
 VALIDATION_DIR = PROJECT_ROOT / "data" / "validation"
 LISTINGS_CSV = VALIDATION_DIR / "lyngs_survivor_listings.csv"
 RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_survivors_regex.csv"
+# Made by: python -m llm.feature_llm --apps data/validation/lyngs_survivor_listings.csv --out <this file>
+LLM_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_survivor_llm.csv"
+LLM_RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_survivors_llm.csv"
+LLM_STATUS_PRESENT = "present"
 REPORT_MD = PROJECT_ROOT / "docs" / "lyngs_comparison.md"
 
 STATUS_OPERATIONAL = "Operational"
@@ -145,15 +149,42 @@ def predicted_clusters(listings: pd.DataFrame) -> pd.DataFrame:
     return clusters.rename(columns={"flag": "predicted_flag"})[["app_key", "feature", "predicted_flag"]]
 
 
-def score(apps: pd.DataFrame, listings: pd.DataFrame) -> pd.DataFrame:
+def llm_predicted_clusters() -> pd.DataFrame:
+    """A cluster is present when the LLM asserts it, or any feature mapped to it, with a verified quote."""
+    labels = pd.read_csv(LLM_PREDICTIONS_CSV)
+    labels["predicted_flag"] = (labels["llm_status"] == LLM_STATUS_PRESENT).astype(int)
+    clusters = []
+    for cluster, features in HEURISTIC_TO_LYNGS.items():
+        evidence_for_cluster = [cluster.value, *(feature.value for feature in features)]
+        flags = labels[labels["feature"].isin(evidence_for_cluster)].groupby("app_key", as_index=False)["predicted_flag"].max()
+        clusters.append(flags.assign(feature=cluster.value))
+    return pd.concat(clusters, ignore_index=True)
+
+
+def score(apps: pd.DataFrame, listings: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
     truth = lyngs_clusters(apps[apps["url"].isin(listings["app_key"])])
-    joined = truth.merge(predicted_clusters(listings), on=["app_key", "feature"], how="left")
+    joined = truth.merge(predictions, on=["app_key", "feature"], how="left")
     joined["prediction_status"] = PredictionStatus.OK.value
-    joined["predicted_flag"] = joined["predicted_flag"].astype(int)
+    joined["predicted_flag"] = joined["predicted_flag"].fillna(0).astype(int)
     return score_predictions(joined)
 
 
-def write_report(metrics: pd.DataFrame, listings: pd.DataFrame, n_survivors: int) -> None:
+def llm_section(llm_metrics: pd.DataFrame | None) -> list[str]:
+    if llm_metrics is None:
+        return []
+    return [
+        "## LLM extractor on the same apps",
+        "",
+        "`llm/feature_llm.py` read the same descriptions. A cluster counts as present when the model",
+        "asserts it, or a feature mapped to it, and its evidence quote appears in the listing.",
+        "",
+        to_markdown(llm_metrics.set_index("feature")[REPORT_COLUMNS]),
+        "",
+    ]
+
+
+def write_report(metrics: pd.DataFrame, llm_metrics: pd.DataFrame | None, listings: pd.DataFrame,
+                 n_survivors: int) -> None:
     by_store = listings["store"].value_counts().to_dict()
     table = metrics.set_index("feature")[REPORT_COLUMNS]
     REPORT_MD.write_text("\n".join([
@@ -166,8 +197,11 @@ def write_report(metrics: pd.DataFrame, listings: pd.DataFrame, n_survivors: int
         "description and rolled up into the study's four clusters, then compared with the clusters the",
         "study's authors coded by hand.",
         "",
+        "## Keyword rules",
+        "",
         to_markdown(table),
         "",
+        *llm_section(llm_metrics),
         "Read with these limits in mind: the study coded the apps in 2018 and listings have changed since;",
         "the study coded what an app *does* (from using it), while we read what its listing *says*; and",
         "the `distraction_removal` and `usage_limits` patterns were added after reading the misses on",
@@ -187,11 +221,19 @@ def main() -> None:
         fetch_listings(survivors).to_csv(LISTINGS_CSV, index=False)
     listings = pd.read_csv(LISTINGS_CSV)
 
-    metrics = score(apps, listings)
+    metrics = score(apps, listings, predicted_clusters(listings))
     RESULTS_CSV.parent.mkdir(parents=True, exist_ok=True)
     metrics.to_csv(RESULTS_CSV, index=False)
-    write_report(metrics, listings, len(survivors))
-    print(metrics.to_string(index=False))
+
+    llm_metrics = None
+    if LLM_PREDICTIONS_CSV.exists():
+        llm_metrics = score(apps, listings, llm_predicted_clusters())
+        llm_metrics.to_csv(LLM_RESULTS_CSV, index=False)
+
+    write_report(metrics, llm_metrics, listings, len(survivors))
+    print(metrics[["feature", *REPORT_COLUMNS]].to_string(index=False))
+    if llm_metrics is not None:
+        print(llm_metrics[["feature", *REPORT_COLUMNS]].to_string(index=False))
     print(f"Saved: {REPORT_MD.relative_to(PROJECT_ROOT)}")
 
 
