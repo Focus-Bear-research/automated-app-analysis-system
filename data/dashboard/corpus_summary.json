@@ -1,0 +1,21 @@
+{
+  "reviews": 804122,
+  "apps_with_reviews": 647,
+  "reviews_by_store": {
+    "PlayStore": 626852,
+    "AppStore": 177270
+  },
+  "nd_reviews": 9594,
+  "adhd_reviews": 8497,
+  "autism_reviews": 883,
+  "other_nd_reviews": 1073,
+  "non_english_reviews": 52637,
+  "sentiment_shares": {
+    "positive": 0.7421,
+    "negative": 0.2007,
+    "neutral": 0.0572
+  },
+  "mean_rating": 4.018,
+  "first_review_date": "2010-02-02",
+  "last_review_date": "2026-10-28"
+}

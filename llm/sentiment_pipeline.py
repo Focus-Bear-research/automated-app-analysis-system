@@ -28,7 +28,6 @@ python -m llm.sentiment_pipeline run \
 import argparse
 import re
 from pathlib import Path
-from typing import Optional, Tuple, List
 
 import numpy as np
 import pandas as pd
@@ -44,7 +43,25 @@ except Exception:
 
 _URL_RX = re.compile(r"https?://\S+|www\.\S+", re.I)
 
-def compose_text(title: Optional[str], body: Optional[str]) -> str:
+SPECIAL_REVIEWS_COLUMN = "special_reviews"
+# The column is read from CSV as text, so "False" must be parsed, not cast:
+# bool("False") is True, which used to count every review as neurodivergent.
+TRUTHY_FLAG_STRINGS = frozenset({"true", "1", "1.0", "yes", "y", "t"})
+
+
+def parse_bool_flag(value: object) -> bool:
+    """Parse a CSV cell as a boolean; blank, NaN and unknown text are False."""
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    return str(value).strip().lower() in TRUTHY_FLAG_STRINGS
+
+
+def parse_special_reviews(column: pd.Series) -> pd.Series:
+    return column.map(parse_bool_flag).astype(bool)
+
+def compose_text(title: str | None, body: str | None) -> str:
     t = (title or "").strip()
     b = (body or "").strip()
     if t and b:
@@ -65,7 +82,7 @@ class VaderEngine:
     def __init__(self):
         from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
         self.an = SentimentIntensityAnalyzer()
-    def score(self, text: str) -> Tuple[float, str]:
+    def score(self, text: str) -> tuple[float, str]:
         vs = self.an.polarity_scores(text or "")
         c = float(vs.get("compound", 0.0))
         label = "positive" if c >= 0.05 else ("negative" if c <= -0.05 else "neutral")
@@ -81,7 +98,7 @@ class HFEngine:
         except Exception as e:
             raise RuntimeError("transformers not installed") from e
         self.pipe = pipeline("sentiment-analysis", model=model_name)
-    def score(self, text: str) -> Tuple[float, str]:
+    def score(self, text: str) -> tuple[float, str]:
         if not text:
             return 0.0, "neutral"
         res = self.pipe(text[:512])[0]  # keep it quick
@@ -112,7 +129,7 @@ def run_sentiment(
     out_reviews: str,
     out_apps: str,
     engine_name: str = "vader",
-    since_days: Optional[int] = None,
+    since_days: int | None = None,
     min_words: int = 0,
     min_chars: int = 0,
     special_only: bool = False,
@@ -123,7 +140,7 @@ def run_sentiment(
         raise SystemExit(f"Input not found: {inp_p}")
 
     # read header once to decide usecols robustly
-    header_cols: List[str] = pd.read_csv(inp_p, nrows=0).columns.tolist()
+    header_cols: list[str] = pd.read_csv(inp_p, nrows=0).columns.tolist()
     wanted = [
         "app_key","store","app_id","country","lang","review_id",
         "user_name","rating","title","body","version","at","special_reviews"
@@ -143,9 +160,12 @@ def run_sentiment(
         df = df[ts >= cutoff].copy()
 
     # compose + clean review text
-    titles = df["title"] if "title" in df.columns else ""
-    bodies = df["body"] if "body" in df.columns else ""
-    df["text"] = [clean_text(compose_text(t, b)) for t, b in zip(titles, bodies)]
+    # A missing column must still yield one (empty) value per row; zipping a
+    # bare "" against the other column produced no rows at all.
+    blank = pd.Series("", index=df.index)
+    titles = df["title"] if "title" in df.columns else blank
+    bodies = df["body"] if "body" in df.columns else blank
+    df["text"] = [clean_text(compose_text(t, b)) for t, b in zip(titles, bodies, strict=True)]
 
     # length filters
     if min_words > 0:
@@ -154,8 +174,8 @@ def run_sentiment(
         df = df[df["text"].str.len().fillna(0) >= min_chars]
 
     # special-only filter
-    if special_only and "special_reviews" in df.columns:
-        df = df[df["special_reviews"].fillna("").astype(bool)]
+    if special_only and SPECIAL_REVIEWS_COLUMN in df.columns:
+        df = df[parse_special_reviews(df[SPECIAL_REVIEWS_COLUMN])]
 
     # if nothing left, write empty but valid outputs
     if df.empty:
@@ -198,9 +218,8 @@ def run_sentiment(
     if drop_neutrals_for_agg:
         agg_df = agg_df[agg_df["sentiment_label"] != "neutral"].copy()
 
-    # make an explicit boolean ND column to avoid lambdas referencing outer vars
-    if "special_reviews" in agg_df.columns:
-        agg_df["is_nd"] = agg_df["special_reviews"].fillna("").astype(bool)
+    if SPECIAL_REVIEWS_COLUMN in agg_df.columns:
+        agg_df["is_nd"] = parse_special_reviews(agg_df[SPECIAL_REVIEWS_COLUMN])
     else:
         agg_df["is_nd"] = False
 

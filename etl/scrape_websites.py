@@ -1,11 +1,10 @@
 # etl/scrape_websites.py
 import argparse
-import time
 import re
-from urllib.parse import urlparse
-from datetime import datetime, timezone
+import time
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional, Tuple
+from urllib.parse import urlparse
 
 import pandas as pd
 
@@ -14,6 +13,8 @@ try:
     import trafilatura  # optional (pip install trafilatura)
 except Exception:
     trafilatura = None
+
+import contextlib
 
 import httpx
 from bs4 import BeautifulSoup
@@ -53,17 +54,15 @@ def simple_extract(html: str) -> str:
     except Exception:
         soup = BeautifulSoup(html or "", "html.parser")
     for bad in soup(["script", "style", "noscript", "svg", "iframe"]):
-        try:
+        with contextlib.suppress(Exception):
             bad.decompose()
-        except Exception:
-            pass
     text = soup.get_text(separator="\n")
     text = re.sub(r"\n{2,}", "\n\n", text)
     text = re.sub(r"[ \t]{2,}", " ", text)
     return text.strip()
 
 
-def _title_from_html(html: str) -> Optional[str]:
+def _title_from_html(html: str) -> str | None:
     try:
         try:
             soup = BeautifulSoup(html or "", "lxml")
@@ -112,7 +111,7 @@ def _trim(txt: str) -> str:
 
 
 # -------- HTTP fetch (with retries) --------
-def fetch_http(url: str, attempts: int = 3) -> Tuple[Optional[int], str, Optional[str], Optional[str]]:
+def fetch_http(url: str, attempts: int = 3) -> tuple[int | None, str, str | None, str | None]:
     """
     Return (status_code, html, final_url, page_title). On failure: (None, "", None, None)
     """
@@ -137,7 +136,7 @@ def fetch_http(url: str, attempts: int = 3) -> Tuple[Optional[int], str, Optiona
 
 
 # -------- Playwright render --------
-async def _render_and_extract_async(url: str) -> Tuple[str, Optional[str]]:
+async def _render_and_extract_async(url: str) -> tuple[str, str | None]:
     """Render with Playwright, return (html, page_title)."""
     async with chromium_page(headless=True) as page:
         await page.goto(url, wait_until="domcontentloaded", timeout=60_000)
@@ -149,7 +148,7 @@ async def _render_and_extract_async(url: str) -> Tuple[str, Optional[str]]:
         return html or "", (title or "").strip() or None
 
 
-def render_and_extract(url: str) -> Tuple[str, Optional[str]]:
+def render_and_extract(url: str) -> tuple[str, str | None]:
     if not _HAVE_PLAYWRIGHT:
         return "", None
     try:
@@ -163,7 +162,7 @@ def fetch_text(
     url: str,
     use_js_fallback: bool,
     min_len_for_js: int = 500,
-) -> Tuple[Optional[int], str, Optional[str], Optional[str]]:
+) -> tuple[int | None, str, str | None, str | None]:
     """
     Returns (status_code, extracted_text, final_url, page_title).
     If JS fallback is requested, try Playwright FIRST (most reliable), then HTTP.
@@ -198,7 +197,7 @@ def fetch_text(
 def main(
     apps_csv: str,
     out_csv: str,
-    max_sites: Optional[int],
+    max_sites: int | None,
     sleep_sec: float,
     resume: bool,
     js_fallback: bool,
@@ -225,10 +224,10 @@ def main(
 
     rows = []
     count = 0
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     for t in apps.itertuples(index=False):
-        app_key = getattr(t, "app_key")
+        app_key = t.app_key
         url_raw = getattr(t, "website_url", None)
 
         if resume and app_key in done:

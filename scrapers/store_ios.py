@@ -1,7 +1,9 @@
 # scrapers/store_ios.py
-import httpx
+import contextlib
 import datetime as dt
 import re
+
+import httpx
 
 LOOKUP = "https://itunes.apple.com/lookup"
 _PRICE_RX = re.compile(r'[$£€]\s?(\d+(?:\.\d{2})?)')
@@ -46,10 +48,8 @@ def _extract_ios_iap_range(store_url: str) -> dict:
 
     prices = []
     for m in _PRICE_RX.finditer(chunk):
-        try:
+        with contextlib.suppress(ValueError):
             prices.append(float(m.group(1)))
-        except Exception:
-            pass
 
     if prices:
         return {

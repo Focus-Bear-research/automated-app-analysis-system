@@ -1,0 +1,81 @@
+sentiment,term,target_count,comparison_count,z_score,target_reviews,comparison_reviews
+negative,people,646,3314,35.47,1881,110224
+negative,forget,165,394,24.64,1881,110224
+negative,advantage,109,149,22.54,1881,110224
+negative,predatory,141,422,21.17,1881,110224
+negative,struggle,83,115,19.63,1881,110224
+negative,someone,191,947,19.61,1881,110224
+negative,help,434,4080,18.21,1881,110224
+negative,designed,115,455,17.06,1881,110224
+negative,brain,71,170,16.14,1881,110224
+negative,cancel,374,3778,15.63,1881,110224
+negative,taking advantage,45,55,14.69,1881,110224
+negative,preying,42,29,14.59,1881,110224
+negative,executive,57,11,14.58,1881,110224
+negative,take advantage,42,55,14.07,1881,110224
+negative,manage,86,381,13.96,1881,110224
+negative,tax,36,29,13.5,1881,110224
+negative,clarify,43,79,13.43,1881,110224
+negative,target,39,62,13.16,1881,110224
+negative,friendly,103,597,13.11,1881,110224
+negative,trial,471,6041,12.74,1881,110224
+negative,targeted,31,28,12.48,1881,110224
+negative,marketed,33,44,12.44,1881,110224
+negative,fabulous,75,388,11.99,1881,110224
+negative,folks,37,83,11.87,1881,110224
+negative,tiimo,31,48,11.79,1881,110224
+negative,help people,41,115,11.67,1881,110224
+negative,audience,30,45,11.66,1881,110224
+negative,targeting,25,19,11.26,1881,110224
+negative,preys,25,15,11.22,1881,110224
+negative,prey,25,22,11.22,1881,110224
+negative,free trial,280,3284,11.21,1881,110224
+negative,overwhelming,55,243,11.18,1881,110224
+negative,treatment,25,27,11.08,1881,110224
+negative,claims,50,210,10.93,1881,110224
+negative,person,76,477,10.69,1881,110224
+negative,towards,37,120,10.52,1881,110224
+negative,disability,26,47,10.48,1881,110224
+negative,targets,22,25,10.35,1881,110224
+negative,struggling,40,151,10.27,1881,110224
+negative,people like,27,60,10.16,1881,110224
+positive,brain,657,594,38.33,6931,150000
+positive,someone,573,722,32.85,6931,150000
+positive,struggle,403,395,29.5,6931,150000
+positive,tasks,1164,3688,27.31,6931,150000
+positive,routines,381,769,21.81,6931,150000
+positive,routine,586,1661,21.39,6931,150000
+positive,executive,241,26,20.83,6931,150000
+positive,task,748,2517,20.57,6931,150000
+positive,adult,165,135,19.55,6931,150000
+positive,people,618,2063,18.85,6931,150000
+positive,changer,269,583,17.57,6931,150000
+positive,struggles,138,135,17.26,6931,150000
+positive,severe,109,42,16.64,6931,150000
+positive,game changer,231,484,16.62,6931,150000
+positive,time blindness,109,33,16.42,6931,150000
+positive,blindness,109,33,16.42,6931,150000
+positive,things,885,3839,16.17,6931,150000
+positive,overwhelmed,151,226,15.84,6931,150000
+positive,joon,96,48,15.62,6931,150000
+positive,person,279,763,15.19,6931,150000
+positive,dopamine,111,141,14.41,6931,150000
+positive,chores,217,580,13.64,6931,150000
+positive,especially,389,1412,13.62,6931,150000
+positive,symptoms,92,12,13.38,6931,150000
+positive,inflow,88,12,13.2,6931,150000
+positive,functioning,73,57,13.1,6931,150000
+positive,struggled,101,147,13.09,6931,150000
+positive,structure,123,226,13.03,6931,150000
+positive,game,419,1634,12.94,6931,150000
+positive,tools,163,387,12.89,6931,150000
+positive,steps,141,304,12.76,6931,150000
+positive,struggling,150,347,12.58,6931,150000
+positive,overwhelming,121,240,12.41,6931,150000
+positive,hard,308,1103,12.31,6931,150000
+positive,folks,65,53,12.27,6931,150000
+positive,manage,251,821,12.25,6931,150000
+positive,life,1029,5445,11.9,6931,150000
+positive,tiimo,58,39,11.9,6931,150000
+positive,diagnosis,68,10,11.77,6931,150000
+positive,meds,56,38,11.68,6931,150000

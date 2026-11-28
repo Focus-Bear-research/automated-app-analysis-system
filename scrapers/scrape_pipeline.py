@@ -1,18 +1,23 @@
 # scrapers/scrape_pipeline.py
-import argparse, json, subprocess, yaml, sys
+import argparse
+import json
+import subprocess
+import sys
 from pathlib import Path
-import pandas as pd
 
-from scrapers.store_play import scrape_play_details
-from scrapers.store_cws import scrape_cws_details
-from scrapers.store_ios import scrape_ios_details
-from scrapers.common import setup_logger
+import pandas as pd
+import yaml
+
+from scrapers.common import STORE_CWS, STORE_IOS, STORE_PLAY, setup_logger
+from scrapers.discovery.filtering import keep_title_or_desc
+from scrapers.discovery.search_cws import discover_cws_by_keywords
+from scrapers.discovery.search_ios import discover_ios_by_keywords
 
 # Discovery modules
 from scrapers.discovery.search_play import discover_play_by_keywords, discover_play_similar
-from scrapers.discovery.search_cws import discover_cws_by_keywords
-from scrapers.discovery.search_ios import discover_ios_by_keywords
-from scrapers.discovery.filtering import keep_title_or_desc
+from scrapers.store_cws import scrape_cws_details
+from scrapers.store_ios import scrape_ios_details
+from scrapers.store_play import scrape_play_details
 
 DATA_DIR = Path("data")
 INPUT_DIR = DATA_DIR / "input"
@@ -20,6 +25,11 @@ CURATED_DIR = DATA_DIR / "curated"
 SEEDS = Path(__file__).parent / "seeds.yml"
 DISCOVERY_CFG = Path(__file__).parent / "discovery.yml"
 logger = setup_logger("orchestrator")
+
+DEFAULT_PER_KEYWORD_PER_STORE = 25
+DEFAULT_SIMILAR_PER_APP = 12
+DEFAULT_SIMILAR_SEED_APPS = 20
+DEFAULT_MAX_CANDIDATES_PER_STORE = 500
 
 
 # ---------- helpers ----------
@@ -51,12 +61,12 @@ def discover_catalog_from_seeds() -> list[dict]:
         return []
     cfg = yaml.safe_load(SEEDS.read_text())
     items = []
-    for pid in cfg.get("play_ids", []):
-        items.append({"store": "PlayStore", "id": pid})
-    for eid in cfg.get("cws_ids", []):
-        items.append({"store": "ChromeWS", "id": eid})
-    for iid in cfg.get("ios_ids", []):
-        items.append({"store": "AppStore", "id": iid})
+    for pid in cfg.get("play_ids") or []:
+        items.append({"store": STORE_PLAY, "id": pid})
+    for eid in cfg.get("cws_ids") or []:
+        items.append({"store": STORE_CWS, "id": eid})
+    for iid in cfg.get("ios_ids") or []:
+        items.append({"store": STORE_IOS, "id": iid})
     return items
 
 
@@ -67,9 +77,9 @@ def scrape_details(items: list[dict]) -> list[dict]:
     for i, it in enumerate(items, start=1):
         logger.info(f"Scraping {i}/{total}: {it['store']} {it['id']}")
         try:
-            if it["store"] == "PlayStore":
+            if it["store"] == STORE_PLAY:
                 rows.append(scrape_play_details(it["id"]))
-            elif it["store"] == "ChromeWS":
+            elif it["store"] == STORE_CWS:
                 rows.append(scrape_cws_details(it["id"]))
             else:
                 rows.append(scrape_ios_details(it["id"]))
@@ -79,49 +89,53 @@ def scrape_details(items: list[dict]) -> list[dict]:
 
 
 # ---------- discovery ----------
+def cap_per_store(ids_by_store: dict[str, list[str]], max_per_store: int) -> list[dict]:
+    """Merge discovered ids into candidates, capping each store separately.
+
+    One shared cap used to be filled in Play -> CWS -> iOS order, so iOS was
+    left with whatever room remained (49 of 500 in the committed candidates).
+    """
+    items = []
+    for store, ids in ids_by_store.items():
+        unique_ids = list(dict.fromkeys(ids))
+        if len(unique_ids) > max_per_store:
+            logger.info(f"discover -> {store}: keeping {max_per_store} of {len(unique_ids)} candidates")
+        items.extend({"store": store, "id": sid} for sid in unique_ids[:max_per_store])
+    return items
+
+
 def cmd_discover(out_candidates="data/input/candidates.jsonl"):
     cfg = _load_discovery_cfg()
-    kw = cfg.get("keywords", [])
+    keywords = cfg.get("keywords", [])
     limits = cfg.get("limits", {})
-    per_kw = int(limits.get("per_keyword_per_store", 25))
-    similar_per = int(limits.get("similar_per_app", 12))
-    max_total = int(limits.get("max_total_candidates", 300))
+    per_keyword = int(limits.get("per_keyword_per_store", DEFAULT_PER_KEYWORD_PER_STORE))
+    similar_per_app = int(limits.get("similar_per_app", DEFAULT_SIMILAR_PER_APP))
+    similar_seed_apps = int(limits.get("similar_seed_apps", DEFAULT_SIMILAR_SEED_APPS))
+    max_per_store = int(limits.get("max_candidates_per_store", DEFAULT_MAX_CANDIDATES_PER_STORE))
 
-    # 1) keyword discovery per store
-    play_ids = discover_play_by_keywords(kw, per_kw)
-    cws_ids = discover_cws_by_keywords(kw, per_kw)
-    ios_ids = discover_ios_by_keywords(kw, per_kw)
+    play_ids = discover_play_by_keywords(keywords, per_keyword)
+    cws_ids = discover_cws_by_keywords(keywords, per_keyword)
+    ios_ids = discover_ios_by_keywords(keywords, per_keyword)
+    # play_ids are in search-rank order, so these seeds are the top hits.
+    play_similar = discover_play_similar(play_ids[:similar_seed_apps], similar_per_app)
 
-    # 2) expand similar for play
-    play_similar = discover_play_similar(list(play_ids)[:20], similar_per)
-
-    # 3) merge + dedupe
-    seen = set()
-    items = []
-
-    def add(store, sid):
-        key = (store, sid)
-        if key in seen:
-            return
-        seen.add(key)
-        items.append({"store": store, "id": sid})
-
-    for sid in play_ids:
-        add("PlayStore", sid)
-    for sid in play_similar:
-        add("PlayStore", sid)
-    for sid in cws_ids:
-        add("ChromeWS", sid)
-    for sid in ios_ids:
-        add("AppStore", sid)
-
-    # soft cap
-    if len(items) > max_total:
-        items = items[:max_total]
-
+    items = cap_per_store(
+        {STORE_PLAY: [*play_ids, *play_similar], STORE_CWS: cws_ids, STORE_IOS: ios_ids},
+        max_per_store,
+    )
     write_jsonl(items, Path(out_candidates))
     logger.info(f"discover -> wrote {len(items)} candidates at {out_candidates}")
     return items
+
+
+def prefilter_rows(rows: list[dict], include_terms: list[str], exclude_terms: list[str],
+                   protected_ids: set[str]) -> list[dict]:
+    """Drop scraped apps the discovery filter rejects; seed apps are never dropped."""
+    return [
+        row for row in rows
+        if keep_title_or_desc(row.get("title"), row.get("description"), include_terms, exclude_terms,
+                              app_id=row.get("id"), protected_ids=protected_ids)
+    ]
 
 
 # ---------- subprocess wrappers ----------
@@ -212,7 +226,7 @@ def cmd_full(out: str = "data/input/full_dump.jsonl",
 
     logger.info("FULL: discover from seeds…")
     seeds = discover_catalog_from_seeds()
-    items = seeds
+    items = list(seeds)
 
     if use_discovery:
         logger.info("running discovery.yml …")
@@ -225,16 +239,13 @@ def cmd_full(out: str = "data/input/full_dump.jsonl",
     logger.info(f"total candidates={len(items)}; scraping…")
     rows = scrape_details(items)
 
-    # Optional pre-filter before normalize
     if not no_filter and (include_terms or exclude_terms):
         logger.info("pre-filtering scraped rows using filters.include_terms/exclude_terms from discovery.yml …")
-        filtered = []
-        for r in rows:
-            if keep_title_or_desc(r.get("title"), r.get("description"), include_terms, exclude_terms):
-                filtered.append(r)
+        filtered = prefilter_rows(rows, include_terms, exclude_terms, protected_ids={seed["id"] for seed in seeds})
+        # An empty result means the terms are misconfigured, not that no app is relevant.
         if filtered:
+            logger.info(f"pre-filter kept {len(filtered)} of {len(rows)} rows")
             rows = filtered
-            logger.info(f"pre-filter kept {len(rows)} rows")
 
     # Write raw dump (JSONL)
     write_jsonl(rows, Path(out))

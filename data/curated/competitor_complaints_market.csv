@@ -1,0 +1,11 @@
+theme,n_reviews,pooled_share,mean_app_share,n_apps
+bugs_crashes,1567,0.222,0.282,42
+pricing,2780,0.395,0.281,42
+other,1240,0.176,0.195,42
+missing_feature,345,0.049,0.069,42
+uncertain,435,0.062,0.067,42
+notifications,146,0.021,0.028,42
+onboarding,213,0.03,0.025,42
+too_easy_to_bypass,146,0.021,0.024,42
+too_rigid,103,0.015,0.016,42
+sync,68,0.01,0.014,42

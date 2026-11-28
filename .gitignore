@@ -1,4 +1,15 @@
 .env
+.venv/
+venv/
 __pycache__/
 *.pyc
-venv/
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+
+# Raw LLM responses cached by content hash; rebuilt on demand.
+data/cache/
+
+# Made by scripts/compare_jev_test_set.py. Re-run it to get them back.
+data/labels/complaint_analysis_jev_results.csv
+data/labels/complaint_analysis_disagreements.csv

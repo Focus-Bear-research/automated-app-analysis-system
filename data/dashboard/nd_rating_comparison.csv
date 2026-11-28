@@ -1,0 +1,21 @@
+group,store,rating,reviews,share
+"Mention ADHD, autism or other ND",AppStore,1,838,0.1996
+"Mention ADHD, autism or other ND",AppStore,2,205,0.0488
+"Mention ADHD, autism or other ND",AppStore,3,228,0.0543
+"Mention ADHD, autism or other ND",AppStore,4,362,0.0862
+"Mention ADHD, autism or other ND",AppStore,5,2566,0.6111
+"Mention ADHD, autism or other ND",PlayStore,1,671,0.1244
+"Mention ADHD, autism or other ND",PlayStore,2,238,0.0441
+"Mention ADHD, autism or other ND",PlayStore,3,196,0.0363
+"Mention ADHD, autism or other ND",PlayStore,4,511,0.0947
+"Mention ADHD, autism or other ND",PlayStore,5,3779,0.7005
+Other reviews of the same apps,AppStore,1,26424,0.1792
+Other reviews of the same apps,AppStore,2,8507,0.0577
+Other reviews of the same apps,AppStore,3,10885,0.0738
+Other reviews of the same apps,AppStore,4,18162,0.1232
+Other reviews of the same apps,AppStore,5,83447,0.566
+Other reviews of the same apps,PlayStore,1,65837,0.1414
+Other reviews of the same apps,PlayStore,2,18589,0.0399
+Other reviews of the same apps,PlayStore,3,25921,0.0557
+Other reviews of the same apps,PlayStore,4,51144,0.1098
+Other reviews of the same apps,PlayStore,5,304161,0.6532

@@ -1,6 +1,7 @@
 # scrapers/store_play.py
-import re
 import datetime as dt
+import re
+
 from scrapers.browser import chromium_page, run
 
 # --------------------------- helpers ---------------------------
@@ -283,6 +284,44 @@ async def _grab_website_url(page):
 
 # --------------------------- main ---------------------------
 
+PLAY_CATEGORY_LINK_SELECTOR = 'a[href*="/store/apps/category/"]'
+PLAY_CATEGORY_HREF_RX = re.compile(r"/store/apps/category/([A-Z_]+)")
+PLAY_GENRE_ITEMPROP = "genre"
+# The site header links to the "Kids" tab with this slug on every page; it is
+# the first category link in the DOM and says nothing about the app.
+PLAY_NAV_CATEGORY_SLUGS = frozenset({"FAMILY"})
+
+
+def pick_play_category(links: list[dict]) -> str | None:
+    """Choose the app's own category from the page's category links.
+
+    `links` are {"href", "text", "itemprop"} dicts in DOM order. The app's
+    genre chip is marked itemprop="genre"; when Play omits that attribute the
+    first link that is not site navigation is used.
+    """
+    candidates = []
+    for link in links:
+        match = PLAY_CATEGORY_HREF_RX.search(link.get("href") or "")
+        text = (link.get("text") or "").strip()
+        if not match or not text or match.group(1) in PLAY_NAV_CATEGORY_SLUGS:
+            continue
+        if link.get("itemprop") == PLAY_GENRE_ITEMPROP:
+            return text
+        candidates.append(text)
+    return candidates[0] if candidates else None
+
+
+async def _read_category_links(page) -> list[dict]:
+    try:
+        return await page.eval_on_selector_all(
+            PLAY_CATEGORY_LINK_SELECTOR,
+            "els => els.map(e => ({href: e.getAttribute('href'), text: e.textContent,"
+            " itemprop: e.getAttribute('itemprop')}))",
+        )
+    except Exception:
+        return []
+
+
 async def _scrape_play_async(package_id: str) -> dict:
     url = f"https://play.google.com/store/apps/details?id={package_id}&hl=en&gl=US"
     async with chromium_page(headless=True) as page:
@@ -306,14 +345,7 @@ async def _scrape_play_async(package_id: str) -> dict:
         except Exception:
             pass
 
-        # Category — best effort; avoid top-site nav "Kids"
-        category = None
-        try:
-            cat = page.locator('a[href*="/store/apps/category/"]').first
-            if await cat.count() > 0:
-                category = (await cat.text_content() or "").strip()
-        except Exception:
-            pass
+        category = pick_play_category(await _read_category_links(page))
 
         # Ratings
         rating_avg, rating_count = await _rating_bits(page)

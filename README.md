@@ -1,6 +1,87 @@
-## Project Resources
+# Focus Bear competitor review analysis
 
-- [(Original) ReadMe](docs/ReadMe.pdf)
-- [Research Paper](docs/ResearchPaper(dspg).pdf)
-- [Workflow Diagram](docs/WorkflowDiagram.drawio.png)
-- Ulrik Lynggs article: https://www.sciencedirect.com/science/article/pii/S1071581922000957?via%3Dihub
+Scrapes listings and reviews of focus, blocking, habit and ADHD apps from Google Play, the
+App Store and the Chrome Web Store, and turns them into a dashboard that answers:
+
+- what do users of competing apps complain about, and praise?
+- what do reviewers who mention ADHD, autism or another ND condition say?
+- which features do competitors advertise?
+- which of the apps studied by [Lyngs et al. (2019)](https://www.sciencedirect.com/science/article/pii/S1071581922000957) are still around?
+
+## Quick start
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+.venv/bin/streamlit run app.py
+```
+
+The dashboard reads small committed tables (`data/dashboard/`, `data/curated/`), so it works
+from a plain clone. Rebuilding those tables needs the full review corpus, which is in Git LFS:
+
+```bash
+git lfs install && git lfs pull
+.venv/bin/python -m etl.build_dashboard_tables
+```
+
+## Pipeline
+
+`python scripts/refresh_all.py --dry-run` prints every step as a command you can also run by hand.
+
+| Step | Command | Output |
+|---|---|---|
+| `scrape` | `scrapers.scrape_pipeline full` | `data/input/full_dump.jsonl` |
+| `normalize`, `clean` | `etl/normalize_apps.py`, `etl.clean_apps` | `data/curated/apps_all_clean.csv` |
+| `websites` | `etl.scrape_websites` | `data/curated/websites.csv` |
+| `reviews` | `scrapers.reviews_pipeline all` | `data/curated/reviews_latest.csv` (merged into the corpus on load) |
+| `features` | `llm.feature_flags` | `data/curated/features_heuristic.csv` |
+| `features-llm` (opt-in, `--use-llm`) | `llm.feature_llm` | `data/curated/features_llm.csv` |
+| `feature-matrix` | `etl.build_feature_matrix` | `data/curated/features_matrix_*.csv` |
+| `complaints` | `scripts/analyze_competitor_complaints.py` | `data/curated/competitor_complaints_*.csv` |
+| `dashboard` | `etl.build_dashboard_tables` | `data/dashboard/*` |
+
+Steps that call a paid API are off by default: `--use-llm` needs `OPENAI_API_KEY`, and
+`--classify-complaints` needs `TYPESAFE_API_KEY` (Jev).
+
+## The review corpus
+
+`etl/review_corpus.py` is the only way code should read reviews. `load_review_corpus()` merges
+`data/curated/reviews.csv.gz` (Git LFS), `data/curated/ios_reviews.csv` and, when present, a fresh
+scrape in `reviews_latest.csv`; repairs rows with a missing store or app key; removes duplicates;
+flags reviews that mention an ND condition (`etl/nd_detection.py`); and detects language.
+
+## How far to trust each number
+
+| Measure | Method | Check | Write-up |
+|---|---|---|---|
+| Sentiment | Star rating (`etl/sentiment.py`) | 89% agreement with hand labels on 150 multilingual reviews; VADER scored 32% | `docs/sentiment_validation.md` |
+| Complaint themes | Jev (`etl/complaint_themes.py`) | 82% agreement, kappa 0.77, on 100 hand-labelled reviews | `data/labels/complaint_analysis_agreement_report.md` |
+| ND mentions | Keyword rules (`etl/nd_detection.py`) | 199 of 200 randomly sampled flagged reviews are real mentions; recall not measured | `docs/nd_detection_validation.md` |
+| Features | Keyword rules over listings (`llm/feature_flags.py`) | 76% agreement, kappa 0.52, with the Lyngs hand coding of 72 apps | `docs/lyngs_comparison.md`, `docs/feature_validation.md` |
+| App survival | One rule per store (`scripts/survivorship_scraper.py`) | Spot-checked against live store pages | - |
+
+The earlier "78.57% LLM match rate" does not hold up: most of the predictions behind it were failed
+API calls recorded as "absent" or copies of the answer key. See `docs/feature_validation.md`.
+
+## Layout
+
+```
+app.py, dashboard/     Streamlit dashboard: a router and one module per page
+scrapers/              store listing and review scrapers, app discovery
+etl/                   corpus loader, cleaning, summaries, dashboard tables, metrics
+llm/                   feature registry, keyword flags, optional LLM extraction
+scripts/               pipeline runner and one-off analyses and validations
+data/curated/          app lists, review corpus, complaint labels, feature tables
+data/dashboard/        tables the dashboard reads
+data/labels/           hand-labelled review sets and model answers
+data/validation/       feature ground truth and validation results
+tests/                 pytest suite (`.venv/bin/pytest`); CI also runs `ruff check`
+docs/                  validation write-ups and the original project reports
+```
+
+## Development
+
+```bash
+.venv/bin/pytest          # tests marked `corpus` skip themselves without the LFS file
+.venv/bin/ruff check .
+```
