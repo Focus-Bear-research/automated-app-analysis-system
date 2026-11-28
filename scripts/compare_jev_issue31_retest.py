@@ -39,7 +39,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 from etl.complaint_themes import JEV_MODEL, QUESTION  # noqa: E402
 from scripts.compare_jev_issue31 import SENTIMENT_QUESTION, load_labels, score  # noqa: E402
-from scripts.compare_jev_test_set import to_markdown  # noqa: E402
+from etl.agreement import to_markdown  # noqa: E402
+from etl.jev_cache import PROMPT_VERSION_COLUMN, load_current_answers, prompt_fingerprint  # noqa: E402
 
 LABELS_DIR = PROJECT_ROOT / "data" / "labels"
 
@@ -75,15 +76,20 @@ RESULT_COLUMNS = [
     "jev_sentiment_v2", "jev_sentiment_v2_confidence",
     "jev_theme", "jev_theme_confidence",
     "jev_model",
+    PROMPT_VERSION_COLUMN,
 ]
+
+PROMPT_VERSION = prompt_fingerprint(
+    JEV_MODEL, {**{f"sentiment_{name}": q for name, q in SENTIMENT_VERSIONS.items()}, "theme": QUESTION})
+
+# The committed answers predate the prompt_version column; they were made
+# with the questions as worded when that column was added.
+LEGACY_PROMPT_VERSION = "7286b66c9428"
 
 
 def ask_jev(df: pd.DataFrame) -> pd.DataFrame:
     """Ask Jev about every review it hasn't answered yet. Returns all answers."""
-    if RESULTS_CSV.exists():
-        done = pd.read_csv(RESULTS_CSV, dtype={"review_id": str})
-    else:
-        done = pd.DataFrame(columns=RESULT_COLUMNS)
+    done = load_current_answers(RESULTS_CSV, RESULT_COLUMNS, PROMPT_VERSION, LEGACY_PROMPT_VERSION)
 
     todo = df[~df["review_id"].isin(done["review_id"])]
     print(f"{len(done)} reviews already answered, {len(todo)} to ask Jev about.")
@@ -116,7 +122,8 @@ def ask_jev(df: pd.DataFrame) -> pd.DataFrame:
                 sys.exit(f"Jev returned an error on review {row['review_id']}: {e}\n"
                          f"Progress is saved. Fix the problem and run the script again.")
 
-            result = {"review_id": row["review_id"], "jev_model": response.model}
+            result = {"review_id": row["review_id"], "jev_model": response.model,
+                      PROMPT_VERSION_COLUMN: PROMPT_VERSION}
             for name in questions:
                 result[f"jev_{name}"] = response.choices[name].choice
                 result[f"jev_{name}_confidence"] = round(response.choices[name].confidence, 3)

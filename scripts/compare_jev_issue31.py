@@ -45,7 +45,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 # Same themes, question and model as #25, so the results can be compared.
 from etl.complaint_themes import JEV_MODEL, QUESTION, THEMES  # noqa: E402
-from scripts.compare_jev_test_set import cohen_kappa, to_markdown  # noqa: E402
+from etl.agreement import cohen_kappa, to_markdown  # noqa: E402
+from etl.jev_cache import PROMPT_VERSION_COLUMN, load_current_answers, prompt_fingerprint  # noqa: E402
 
 LABELS_DIR = PROJECT_ROOT / "data" / "labels"
 
@@ -87,7 +88,15 @@ RESULT_COLUMNS = [
     "jev_sentiment", "jev_sentiment_confidence",
     "jev_language", "jev_language_confidence",
     "jev_model",
+    PROMPT_VERSION_COLUMN,
 ]
+
+PROMPT_VERSION = prompt_fingerprint(
+    JEV_MODEL, {"sentiment": SENTIMENT_QUESTION, "theme": QUESTION, "language": LANGUAGE_QUESTION})
+
+# The committed answers predate the prompt_version column; they were made
+# with the questions as worded when that column was added.
+LEGACY_PROMPT_VERSION = "6a67f72fc608"
 
 
 def load_labels(path: Path = LABELS_XLSX) -> pd.DataFrame:
@@ -119,11 +128,7 @@ def load_labels(path: Path = LABELS_XLSX) -> pd.DataFrame:
 
 def ask_jev(df: pd.DataFrame) -> pd.DataFrame:
     """Ask Jev about every review and version it hasn't answered yet. Returns all answers."""
-    # Load answers from an earlier run, if there is one (the "cache").
-    if RESULTS_CSV.exists():
-        done = pd.read_csv(RESULTS_CSV, dtype={"review_id": str})
-    else:
-        done = pd.DataFrame(columns=RESULT_COLUMNS)
+    done = load_current_answers(RESULTS_CSV, RESULT_COLUMNS, PROMPT_VERSION, LEGACY_PROMPT_VERSION)
     already = set(zip(done["review_id"], done["version"]))
 
     todo = [(row, version) for row in df.to_dict("records") for version in VERSIONS
@@ -165,7 +170,8 @@ def ask_jev(df: pd.DataFrame) -> pd.DataFrame:
                          f"Progress is saved. Fix the problem and run the script again.")
 
             answers = response.choices
-            result = {"review_id": row["review_id"], "version": version, "jev_model": response.model}
+            result = {"review_id": row["review_id"], "version": version, "jev_model": response.model,
+                      PROMPT_VERSION_COLUMN: PROMPT_VERSION}
             for name in questions:
                 result[f"jev_{name}"] = answers[name].choice
                 result[f"jev_{name}_confidence"] = round(answers[name].confidence, 3)

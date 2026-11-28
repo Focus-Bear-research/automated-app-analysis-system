@@ -36,7 +36,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 # Themes, the Jev question and the model live in one shared file, so this
 # test and the full analysis always ask Jev exactly the same thing.
+from etl.agreement import cohen_kappa, to_markdown  # noqa: E402
 from etl.complaint_themes import JEV_MODEL, PROMPT_VERSION, QUESTION, THEMES  # noqa: E402
+from etl.jev_cache import load_current_answers  # noqa: E402
 LABELS_DIR = PROJECT_ROOT / "data" / "labels"
 
 TEST_SET_CSV = LABELS_DIR / "complaint_analysis_test_set.csv"        # the test-set labels (input)
@@ -46,6 +48,8 @@ RESULTS_CSV = LABELS_DIR / "complaint_analysis_jev_results.csv"      # Jev's ans
 
 # Save progress to disk after this many reviews.
 SAVE_EVERY = 10
+
+RESULT_COLUMNS = ["review_id", "jev_label", "jev_confidence", "jev_model", "prompt_version"]
 
 
 def load_test_set() -> pd.DataFrame:
@@ -70,19 +74,7 @@ def load_test_set() -> pd.DataFrame:
 
 def ask_jev(df: pd.DataFrame) -> pd.DataFrame:
     """Send every review Jev hasn't answered yet. Returns all of Jev's answers."""
-    # Load answers from an earlier run, if there is one (the "cache").
-    # Only answers to the CURRENT question count: after editing a theme
-    # description, every review is asked again instead of reusing old answers.
-    if RESULTS_CSV.exists():
-        done = pd.read_csv(RESULTS_CSV, dtype={"review_id": str, "prompt_version": str})
-        if "prompt_version" not in done.columns:
-            done["prompt_version"] = ""
-        stale = done["prompt_version"] != PROMPT_VERSION
-        if stale.any():
-            print(f"Ignoring {stale.sum()} saved answers from an older question/model.")
-        done = done[~stale]
-    else:
-        done = pd.DataFrame(columns=["review_id", "jev_label", "jev_confidence", "jev_model", "prompt_version"])
+    done = load_current_answers(RESULTS_CSV, RESULT_COLUMNS, PROMPT_VERSION)
 
     todo = df[~df["review_id"].isin(done["review_id"])]
     print(f"{len(done)} reviews already answered, {len(todo)} to ask Jev about.")
@@ -127,32 +119,6 @@ def ask_jev(df: pd.DataFrame) -> pd.DataFrame:
                 save()
 
     return save()
-
-
-def cohen_kappa(a: pd.Series, b: pd.Series) -> float:
-    """Cohen's kappa: agreement after taking away the agreement you'd get by luck.
-
-    observed = how often a and b agree.
-    expected = how often they'd agree if both just picked labels at random,
-               each using their own mix of labels (e.g. if both say "pricing"
-               25% of the time, they'd agree on pricing 0.25 x 0.25 by luck).
-    kappa    = (observed - expected) / (1 - expected)
-    """
-    observed = (a == b).mean()
-    a_share = a.value_counts(normalize=True)
-    b_share = b.value_counts(normalize=True)
-    expected = (a_share * b_share).sum()     # labels only one side used count as 0
-    return (observed - expected) / (1 - expected)
-
-
-def to_markdown(table: pd.DataFrame) -> str:
-    """Turn a small table into a Markdown table (so we don't need an extra package)."""
-    header = [table.index.name or ""] + [str(c) for c in table.columns]
-    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-    # itertuples keeps each column's type (iterrows would turn 28 into 28.0).
-    for idx, row in zip(table.index, table.itertuples(index=False)):
-        lines.append("| " + " | ".join([str(idx)] + [str(v) for v in row]) + " |")
-    return "\n".join(lines)
 
 
 def compare(df: pd.DataFrame, jev: pd.DataFrame) -> str:
