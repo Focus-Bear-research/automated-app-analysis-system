@@ -61,6 +61,23 @@ FEATURE_PATTERNS: dict[Feature, tuple[str, ...]] = {
         r"\block(?:s|ing)?\s+(?:you\s+out|yourself\s+out|your\s+(?:phone|device|apps?))\b",
         r"\bnuclear\s+option\b",
     ),
+    Feature.DISTRACTION_REMOVAL: (
+        r"\b(?:hid(?:e|es|ing)|remov(?:e|es|ing)|eradicat\w+|eliminat\w+|stops?|disabl\w+|mut(?:e|es|ing))\s+" + GAP
+        + r"(?:distract\w*|news\s?feeds?|feeds?|recommend\w*|suggest\w*|related\s+videos?|comments?|"
+        r"animations?|images?|trends?|notifications?|interruptions?|annoying\s+elements?|clutter)\b",
+        r"\bdistraction[\s-]free\b",
+        r"\b(?:without|no|fewer|less|reduce[sd]?|prevent\w*)\s+" + GAP + r"distractions?\b",
+        r"\b(?:reader|reading|theat(?:er|re)|zen|focus(?:ed)?)\s+(?:mode|view)\b",
+        r"\bgr[ae]yscale\b",
+        r"\b(?:pause|snooze|batch)\w*\s+" + GAP + r"(?:inbox|e-?mails?|notifications?)\b",
+    ),
+    Feature.USAGE_LIMITS: (
+        r"\b(?:usage|app|time|daily|screen[\s-]*time|launch)\s+limits?\b",
+        r"\blimit(?:s|ing)?\s+" + GAP + r"(?:usage|screen[\s-]*time|phone\s+use|time\s+(?:on|spent)|app\s+use)\b",
+        r"\bapp\s+(?:timer\s+)?locks?\b",
+        r"\block(?:s|ing)?\s+" + GAP + r"apps?\b",
+        r"\bdigital\s+detox\b",
+    ),
     Feature.TIMER: (
         r"\btimers?\b",
         r"\bcount[\s-]?(?:down|up)s?\b",

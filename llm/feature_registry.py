@@ -33,6 +33,11 @@ class Feature(StrEnum):
     SCHEDULING = "scheduling"
     CROSS_DEVICE_SYNC = "cross_device_sync"
     FOCUS_MUSIC_NOISE = "focus_music_noise"
+    # Lyngs et al. count hiding or stripping out distracting parts of an app or
+    # site ("feature minimisation") and usage caps as block/removal, alongside
+    # outright blocking.
+    DISTRACTION_REMOVAL = "distraction_removal"
+    USAGE_LIMITS = "usage_limits"
 
 
 class LyngsCluster(StrEnum):
@@ -56,6 +61,8 @@ HEURISTIC_TO_LYNGS: dict[LyngsCluster, tuple[Feature, ...]] = {
         Feature.BLOCKING,
         Feature.WEB_FILTERING,
         Feature.WHITELIST_BLACKLIST,
+        Feature.DISTRACTION_REMOVAL,
+        Feature.USAGE_LIMITS,
     ),
     LyngsCluster.SELF_TRACKING: (
         Feature.SCREEN_TIME,

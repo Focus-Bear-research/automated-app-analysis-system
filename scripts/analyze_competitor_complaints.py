@@ -42,13 +42,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 from typesafe_sdk import AsyncTypeSafeClient, RetryPolicy, TypeSafeError  # noqa: E402
 
+from etl.app_names import load_app_names  # noqa: E402
 from etl.complaint_summary import assign_themes, summarise_by_app, summarise_market  # noqa: E402
 from etl.complaint_themes import JEV_MODEL, PROMPT_VERSION, QUESTION  # noqa: E402
 from etl.review_filters import filter_reviews  # noqa: E402
 
 CURATED_DIR = Path(os.environ.get("CURATED_DIR", PROJECT_ROOT / "data" / "curated"))
 REVIEWS_CSV = CURATED_DIR / "reviews.csv"
-APP_NAME_CSVS = [CURATED_DIR / "apps_all_clean.csv", CURATED_DIR / "competitor_apps.csv"]
 LABELS_CSV = CURATED_DIR / "competitor_complaint_labels.csv"
 SUMMARY_CSV = CURATED_DIR / "competitor_complaints_summary.csv"
 MARKET_CSV = CURATED_DIR / "competitor_complaints_market.csv"
@@ -167,23 +167,12 @@ async def classify(todo: pd.DataFrame, saved: pd.DataFrame, concurrency: int) ->
 # ---------------------------------------------------------------------
 # 3. Add up per app and theme
 # ---------------------------------------------------------------------
-def app_names() -> dict[str, str]:
-    """app_key -> app name from every app list we have (callers fall back to the app_key)."""
-    names: dict[str, str] = {}
-    for names_csv in APP_NAME_CSVS:
-        if not names_csv.exists():
-            continue
-        apps = pd.read_csv(names_csv, usecols=["app_key", "title"]).dropna()
-        names.update(zip(apps["app_key"], apps["title"], strict=True))
-    return names
-
-
 def summarise(bad: pd.DataFrame, labels: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     classified = assign_themes(bad, labels)
     if classified.empty:
         sys.exit("No classified reviews yet. Run without --summary-only first.")
 
-    app_summary = summarise_by_app(classified, app_names())
+    app_summary = summarise_by_app(classified, load_app_names())
     market = summarise_market(app_summary)
     app_summary.to_csv(SUMMARY_CSV, index=False)
     market.to_csv(MARKET_CSV, index=False)

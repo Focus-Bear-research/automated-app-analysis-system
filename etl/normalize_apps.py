@@ -98,46 +98,12 @@ def _to_float_safe(x, default=0.0) -> float:
     except Exception:
         return default
 
-def compute_relevance(row, include_terms, exclude_terms) -> float:
-    """
-    Lightweight relevance in [0,1]:
-    - +1 per include-term occurrence
-    - -2 per exclude-term occurrence
-    - small boosts for popularity (ratings / installs)
-    """
-    fields = [row.get("title"), row.get("description"), row.get("category"), row.get("developer")]
-    text = " ".join([str(x) for x in fields if isinstance(x, str)]).lower()
-
-    inc_hits = sum(text.count(t) for t in include_terms)
-    exc_hits = sum(text.count(t) for t in exclude_terms)
-
-    raw = inc_hits - 2 * exc_hits
-    base = max(0.0, float(raw))
-    denom = max(5.0, float(len(include_terms)))  # keep scale reasonable
-    score = base / denom
-
-    # tiny popularity nudges (safe handling of <NA>)
-    rc = _to_float_safe(row.get("rating_count"), 0.0)
-    if rc >= 10000:
-        score += 0.10
-    elif rc >= 1000:
-        score += 0.05
-    elif 0 < rc < 25:
-        score -= 0.10
-
-    inst = _to_float_safe(row.get("installs_or_users"), 0.0)
-    if inst >= 10_000_000:
-        score += 0.10
-    elif inst >= 1_000_000:
-        score += 0.05
-
-    return round(max(0.0, min(1.0, score)), 3)
-
 # ---------- relevance v2 (field-weighted, phrase-aware, popularity & recency) ----------
 SCORING_CFG = {
     "include_terms": [
         "focus","focused","productivity","productive","pomodoro","timer","countdown",
-        "study","study timer","deep work","habit","routine","adhd","mindful","meditation",
+        "study","study timer","deep work","habit","routine","adhd","autism","autistic","neurodivergent",
+        "executive function","mindful","meditation",
         "block","blocker","website blocker","site blocker","distraction","parental","screen time"
     ],
     "include_phrases": [
@@ -150,9 +116,9 @@ SCORING_CFG = {
     "exclude_phrases": [],
     "field_weights": {"title": 3.0, "category": 2.0, "description": 1.0, "developer": 0.5},
     "allowed_categories": {
-        "PlayStore": {"PRODUCTIVITY","EDUCATION","HEALTH_AND_FITNESS"},
-        "ChromeWS":  {"Productivity","Education","Utilities"},
-        "AppStore":  {"Productivity","Education","Health & Fitness"},
+        "PlayStore": {"productivity","education","health & fitness"},
+        "ChromeWS":  {"productivity","education","utilities"},
+        "AppStore":  {"productivity","education","health & fitness"},
     },
     "popularity": {"ratings_max_bonus": 0.18, "installs_max_bonus": 0.18},
     "recency": {"fresh_days": 365, "stale_days": 365*3, "fresh_bonus": 0.10, "stale_penalty": 0.10},
@@ -211,7 +177,10 @@ def compute_relevance_v2(row, cfg=SCORING_CFG) -> float:
 
     cat_bonus = 0.0
     allow = cfg["allowed_categories"]
-    if store in allow and row.get("category") in allow[store]: cat_bonus = 0.12
+    # Stores report a category as an enum ("HEALTH_AND_FITNESS") or a label
+    # ("Health & Fitness") depending on the scraper; compare one normal form.
+    normalised_category = category.replace("_and_", " & ").replace("_", " ")
+    if normalised_category in allow.get(store, set()): cat_bonus = 0.12
     if any(x in category for x in ["wallpaper","ringtones","themes","games"]): cat_bonus -= 0.08
 
     ratings_bonus  = _log_bonus(rating_cnt, cfg["popularity"]["ratings_max_bonus"])

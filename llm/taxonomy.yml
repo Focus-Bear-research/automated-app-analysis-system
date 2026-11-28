@@ -107,3 +107,11 @@ features:
     definition: "Plays focus music, ambient sound or noise."
     positive: ["white noise", "focus music", "soundscapes", "lo-fi"]
     negative: ["alarm sounds"]
+  distraction_removal:
+    definition: "Hides, strips out or mutes distracting parts of an app or site without blocking it outright (Lyngs: feature minimisation)."
+    positive: ["hide the news feed", "removes recommended videos", "distraction-free writing", "greyscale mode"]
+    negative: ["blocks the whole site (blocking)", "remove ads only"]
+  usage_limits:
+    definition: "Caps how long or how often an app, site or the device can be used."
+    positive: ["daily app limit", "limit screen time", "app timer lock", "launch limit"]
+    negative: ["limited free version", "a focus timer on its own"]

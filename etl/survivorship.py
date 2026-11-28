@@ -74,3 +74,40 @@ def survival_by_feature(apps: pd.DataFrame, feature_columns: list[str], store: s
                                       and with_rate["high"] >= without_rate["low"]),
         })
     return pd.DataFrame(rows).sort_values("difference", ascending=False, ignore_index=True) if rows else pd.DataFrame()
+
+
+def store_adjusted_difference(apps: pd.DataFrame, has_feature: pd.Series) -> float | None:
+    """Survival gap between apps with and without a feature, averaged within stores.
+
+    Each store's gap is weighted by how much it can tell us (the
+    Mantel-Haenszel weight), so a feature that mostly lives in a store with
+    low survival is not penalised for the store.
+    """
+    weighted_gap = total_weight = 0.0
+    for _, store_apps in apps.groupby(COLUMN_STORE):
+        is_alive = store_apps[COLUMN_STATUS] == STATUS_OPERATIONAL
+        store_has_feature = has_feature[store_apps.index]
+        n_with, n_without = int(store_has_feature.sum()), int((~store_has_feature).sum())
+        if n_with == 0 or n_without == 0:
+            continue
+        weight = n_with * n_without / len(store_apps)
+        weighted_gap += weight * (is_alive[store_has_feature].mean() - is_alive[~store_has_feature].mean())
+        total_weight += weight
+    return weighted_gap / total_weight if total_weight else None
+
+
+def survival_by_feature_across_stores(apps: pd.DataFrame, feature_columns: list[str],
+                                      min_apps: int = MIN_APPS_PER_GROUP) -> pd.DataFrame:
+    """Every feature's survival rate over all stores, with the store-adjusted gap to apps without it."""
+    checked = verified(apps)
+    rows = []
+    for feature in feature_columns:
+        has_feature = pd.to_numeric(checked[feature], errors="coerce") == FEATURE_PRESENT
+        if has_feature.sum() < min_apps:
+            continue
+        rate = survival_rate(feature, checked[has_feature])
+        rows.append({"feature": feature, "apps": rate["apps"], "surviving": rate["surviving"],
+                     "survival_rate": rate["survival_rate"], "low": rate["low"], "high": rate["high"],
+                     "store_adjusted_difference": store_adjusted_difference(checked, has_feature)})
+    table = pd.DataFrame(rows)
+    return table.sort_values("store_adjusted_difference", ascending=False, ignore_index=True) if rows else table

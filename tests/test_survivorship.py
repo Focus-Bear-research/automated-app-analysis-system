@@ -1,7 +1,12 @@
 import pandas as pd
 import pytest
 
-from etl.survivorship import ALL_STORES, survival_by_feature, survival_by_store
+from etl.survivorship import (
+    ALL_STORES,
+    survival_by_feature,
+    survival_by_feature_across_stores,
+    survival_by_store,
+)
 
 PLAY = "Google Play"
 CHROME = "Chrome Web Store"
@@ -44,3 +49,14 @@ def test_small_gaps_are_flagged_as_overlapping():
         FEATURE: [1] * 12 + [0] * 12,
     })
     assert survival_by_feature(apps, [FEATURE], PLAY).iloc[0]["intervals_overlap"]
+
+
+def test_store_adjusted_difference_ignores_the_gap_between_stores():
+    # The feature lives mostly in a store where everything dies, but within
+    # each store apps with it survive exactly as often as apps without it.
+    doomed_store = pd.DataFrame({"store": CHROME, "Status": ["Defunct"] * 40, FEATURE: [1] * 30 + [0] * 10})
+    healthy_store = pd.DataFrame({"store": PLAY, "Status": ["Operational"] * 40, FEATURE: [1] * 10 + [0] * 30})
+    apps = pd.concat([doomed_store, healthy_store], ignore_index=True)
+    row = survival_by_feature_across_stores(apps, [FEATURE]).iloc[0]
+    assert row["survival_rate"] == pytest.approx(0.25)
+    assert row["store_adjusted_difference"] == pytest.approx(0.0)

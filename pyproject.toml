@@ -12,4 +12,5 @@ extend-exclude = [".venv", "data"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
-ignore = ["E501"]
+# SIM905: word lists read better as a split string than as 150 quoted literals.
+ignore = ["E501", "SIM905"]

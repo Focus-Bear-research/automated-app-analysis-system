@@ -1,0 +1,141 @@
+"""Which of the apps studied by Lyngs et al. in 2019 are still in their store."""
+
+from __future__ import annotations
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+from dashboard.data import SURVIVORSHIP_CSV, load_csv, require
+from etl.survivorship import (
+    ALL_STORES,
+    COLUMN_STATUS,
+    COLUMN_STORE,
+    STATUS_OPERATIONAL,
+    survival_by_feature,
+    survival_by_feature_across_stores,
+    survival_by_store,
+)
+
+TITLE = "Survivorship"
+RECHECK_COMMAND = "python scripts/survivorship_scraper.py"
+STATUS_UNKNOWN = "Unknown"
+CHECKED_AT_COLUMN = "status_checked_at"
+
+# The original study's coding columns start with their feature cluster.
+FEATURE_COLUMN_PREFIXES = ("Block", "Self-tracking", "Goal-advancement", "Reward/punish", "Feature min",
+                           "Blacklist", "Whitelist")
+MAIN_CATEGORY_COLUMN = "main category"
+ALL = "All"
+
+
+def feature_columns(apps: pd.DataFrame) -> list[str]:
+    return [column for column in apps.columns if column.startswith(FEATURE_COLUMN_PREFIXES)]
+
+
+def render_by_store(apps: pd.DataFrame) -> None:
+    rates = survival_by_store(apps)
+    overall = rates[rates["group"] == ALL_STORES].iloc[0]
+    n_unknown = int((apps[COLUMN_STATUS] == STATUS_UNKNOWN).sum())
+
+    studied, surviving, unknown = st.columns(3)
+    studied.metric("Apps in the 2019 study", len(apps))
+    surviving.metric("Still listed", f"{overall['survival_rate']:.0%}",
+                     f"{overall['low']:.0%}-{overall['high']:.0%} (95% interval)", delta_color="off")
+    unknown.metric("Could not be checked", n_unknown)
+
+    chart = px.bar(rates, x="group", y="survival_rate", text=rates["survival_rate"].map("{:.0%}".format),
+                   error_y=rates["high"] - rates["survival_rate"],
+                   error_y_minus=rates["survival_rate"] - rates["low"],
+                   hover_data={"apps": True, "surviving": True},
+                   labels={"group": "", "survival_rate": "Still listed"})
+    chart.update_yaxes(tickformat=".0%", range=[0, 1])
+    st.plotly_chart(chart, width="stretch")
+    st.caption(
+        "An app counts as still listed when its store page (or, for the App Store, Apple's lookup "
+        "service) still returns it. Many Chrome extensions disappeared when Chrome retired its older "
+        "extension format, so the Chrome figure reflects that platform change as well as products failing."
+    )
+
+
+def render_by_feature(apps: pd.DataFrame) -> None:
+    st.subheader("Do apps with a given feature survive more often?")
+    stores = sorted(apps[COLUMN_STORE].dropna().unique())
+    store = st.selectbox("Store", stores)
+    comparison = survival_by_feature(apps, feature_columns(apps), store)
+    if comparison.empty:
+        st.info("No feature has enough apps both with and without it in this store to compare.")
+        return
+
+    table = comparison[["feature", "apps_with", "survival_with", "apps_without", "survival_without",
+                        "difference", "intervals_overlap"]]
+    st.dataframe(
+        table, hide_index=True, width="stretch",
+        column_config={
+            "feature": "Feature (2019 coding)",
+            "apps_with": "Apps with it",
+            "survival_with": st.column_config.NumberColumn("Still listed, with", format="percent"),
+            "apps_without": "Apps without it",
+            "survival_without": st.column_config.NumberColumn("Still listed, without", format="percent"),
+            "difference": st.column_config.NumberColumn("Difference", format="percent"),
+            "intervals_overlap": st.column_config.CheckboxColumn("Could be chance"),
+        },
+    )
+    st.caption(
+        "Compared within one store, because stores differ far more than features do. "
+        "\"Could be chance\" is ticked when the two 95% intervals overlap. App age is not "
+        "controlled for, and features are as coded in 2019, so read this as a prompt for "
+        "questions, not as evidence that a feature keeps an app alive."
+    )
+
+
+def render_feature_ranking(apps: pd.DataFrame) -> None:
+    st.subheader("Which features lasted?")
+    ranking = survival_by_feature_across_stores(apps, feature_columns(apps))
+    st.dataframe(
+        ranking[["feature", "apps", "surviving", "survival_rate", "store_adjusted_difference"]],
+        hide_index=True, width="stretch",
+        column_config={
+            "feature": "Feature (2019 coding)", "apps": "Apps with it", "surviving": "Still listed",
+            "survival_rate": st.column_config.NumberColumn("Survival", format="percent"),
+            "store_adjusted_difference": st.column_config.NumberColumn("Versus apps without it", format="percent"),
+        },
+    )
+    st.caption(
+        "\"Versus apps without it\" is the survival gap within each store, averaged across stores, so a "
+        "feature is not marked down for being common on the Chrome Web Store, where most extensions vanished."
+    )
+
+
+def render_app_list(apps: pd.DataFrame) -> None:
+    st.subheader("Which apps?")
+    status_box, store_box, category_box = st.columns(3)
+    status = status_box.selectbox("Status", [STATUS_OPERATIONAL, *sorted(set(apps[COLUMN_STATUS]) - {STATUS_OPERATIONAL})])
+    store = store_box.selectbox("Store ", [ALL, *sorted(apps[COLUMN_STORE].dropna().unique())])
+    category = category_box.selectbox("Main category", [ALL, *sorted(apps[MAIN_CATEGORY_COLUMN].dropna().unique())])
+
+    listed = apps[apps[COLUMN_STATUS] == status]
+    if store != ALL:
+        listed = listed[listed[COLUMN_STORE] == store]
+    if category != ALL:
+        listed = listed[listed[MAIN_CATEGORY_COLUMN] == category]
+    st.caption(f"{len(listed)} apps.")
+    st.dataframe(
+        listed[["title", COLUMN_STORE, MAIN_CATEGORY_COLUMN, "url"]], hide_index=True, width="stretch",
+        column_config={"title": "App", COLUMN_STORE: "Store", MAIN_CATEGORY_COLUMN: "Main category",
+                       "url": st.column_config.LinkColumn("2019 listing", display_text="Open")},
+    )
+
+
+def render() -> None:
+    st.title(TITLE)
+    require(SURVIVORSHIP_CSV, RECHECK_COMMAND)
+    apps = load_csv(SURVIVORSHIP_CSV)
+    if CHECKED_AT_COLUMN in apps.columns:
+        st.caption(f"Store listings last checked {apps[CHECKED_AT_COLUMN].iloc[0][:10]}.")
+    render_by_store(apps)
+    st.divider()
+    render_feature_ranking(apps)
+    render_by_feature(apps)
+    st.divider()
+    render_app_list(apps)
