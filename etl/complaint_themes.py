@@ -39,6 +39,23 @@ THEMES = {
     "other": "None of the above, e.g. ads, can't uninstall, pop-ups asking for a rating, design, or not really a complaint.",
 }
 
+# Stored instead of Jev's answer when its confidence is below MIN_CONFIDENCE.
+THEME_UNCERTAIN = "uncertain"
+
+# Plain-English theme names for reports and the dashboard.
+THEME_DISPLAY_NAMES = {
+    "pricing": "Pricing & billing",
+    "bugs_crashes": "Bugs & crashes",
+    "too_easy_to_bypass": "Too easy to bypass",
+    "too_rigid": "Too rigid",
+    "notifications": "Notifications",
+    "onboarding": "Onboarding & setup",
+    "sync": "Sync & devices",
+    "missing_feature": "Missing feature",
+    "other": "Other",
+    THEME_UNCERTAIN: "Uncertain",
+}
+
 INSTRUCTIONS = ("This is a negative app store review of a productivity or focus app. "
                 "What is the reviewer's MAIN complaint? If there are several, pick the one "
                 "they write the most about or are angriest about.")

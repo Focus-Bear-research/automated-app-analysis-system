@@ -23,6 +23,7 @@
 # OUTPUT (in data/curated/, or CURATED_DIR if set):
 #   competitor_complaint_labels.csv   one row per review: Jev's theme + confidence
 #   competitor_complaints_summary.csv one row per app + theme: counts, share, quotes
+#   competitor_complaints_market.csv  one row per theme: pooled share and mean per-app share
 #
 # COST: about 700 tokens per review (~8,000 reviews -> ~5.6M tokens).
 # =====================================================================
@@ -39,18 +40,19 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 # Let this script import from the project's own folders (e.g. etl/).
 sys.path.insert(0, str(PROJECT_ROOT))
-from etl.complaint_themes import JEV_MODEL, MIN_CONFIDENCE, PROMPT_VERSION, QUESTION  # noqa: E402
-from etl.review_filters import filter_reviews  # noqa: E402
-
 from typesafe_sdk import AsyncTypeSafeClient, RetryPolicy, TypeSafeError  # noqa: E402
+
+from etl.complaint_summary import assign_themes, summarise_by_app, summarise_market  # noqa: E402
+from etl.complaint_themes import JEV_MODEL, PROMPT_VERSION, QUESTION  # noqa: E402
+from etl.review_filters import filter_reviews  # noqa: E402
 
 CURATED_DIR = Path(os.environ.get("CURATED_DIR", PROJECT_ROOT / "data" / "curated"))
 REVIEWS_CSV = CURATED_DIR / "reviews.csv"
-APP_CARDS_CSV = CURATED_DIR / "app_cards.csv"              # only used for app names
+APP_NAME_CSVS = [CURATED_DIR / "apps_all_clean.csv", CURATED_DIR / "competitor_apps.csv"]
 LABELS_CSV = CURATED_DIR / "competitor_complaint_labels.csv"
 SUMMARY_CSV = CURATED_DIR / "competitor_complaints_summary.csv"
+MARKET_CSV = CURATED_DIR / "competitor_complaints_market.csv"
 
-QUOTES_PER_THEME = 3   # example quotes kept per app + theme
 SAVE_EVERY = 100       # write answers to disk after this many new ones
 
 
@@ -166,45 +168,26 @@ async def classify(todo: pd.DataFrame, saved: pd.DataFrame, concurrency: int) ->
 # 3. Add up per app and theme
 # ---------------------------------------------------------------------
 def app_names() -> dict[str, str]:
-    """app_key -> app name, where we have one (falls back to the app_key)."""
-    if not APP_CARDS_CSV.exists():
-        return {}
-    cards = pd.read_csv(APP_CARDS_CSV, usecols=["app_key", "title"]).dropna()
-    return dict(zip(cards["app_key"], cards["title"]))
+    """app_key -> app name from every app list we have (callers fall back to the app_key)."""
+    names: dict[str, str] = {}
+    for names_csv in APP_NAME_CSVS:
+        if not names_csv.exists():
+            continue
+        apps = pd.read_csv(names_csv, usecols=["app_key", "title"]).dropna()
+        names.update(zip(apps["app_key"], apps["title"], strict=True))
+    return names
 
 
-def summarise(bad: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
-    df = bad.merge(labels, on="review_id", how="inner")
-    if df.empty:
+def summarise(bad: pd.DataFrame, labels: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    classified = assign_themes(bad, labels)
+    if classified.empty:
         sys.exit("No classified reviews yet. Run without --summary-only first.")
 
-    # Low-confidence answers are kept, but under their own "uncertain"
-    # theme, so they don't quietly inflate any real theme.
-    df["theme"] = df["jev_label"].where(df["jev_confidence"] >= MIN_CONFIDENCE, "uncertain")
-
-    names = app_names()
-    rows = []
-    for app_key, app_df in df.groupby("app_key"):
-        app_total = len(app_df)
-        for theme, t_df in app_df.groupby("theme"):
-            # Best example quotes: the reviews Jev was most sure about,
-            # shortened so the dashboard stays readable.
-            top = t_df.sort_values("jev_confidence", ascending=False).head(QUOTES_PER_THEME)
-            quotes = [b if len(b) <= 300 else b[:297] + "..." for b in top["body"]]
-            rows.append({
-                "app_key": app_key,
-                "app_name": names.get(app_key, app_key),
-                "theme": theme,
-                "n_reviews": len(t_df),
-                "app_bad_reviews": app_total,
-                # share = this theme's part of the app's bad reviews (problem #6
-                # in the old PR: raw counts can't be compared between apps).
-                "share": round(len(t_df) / app_total, 3),
-                "example_quotes": " || ".join(quotes),
-            })
-    summary = pd.DataFrame(rows).sort_values(["app_key", "n_reviews"], ascending=[True, False])
-    summary.to_csv(SUMMARY_CSV, index=False)
-    return summary
+    app_summary = summarise_by_app(classified, app_names())
+    market = summarise_market(app_summary)
+    app_summary.to_csv(SUMMARY_CSV, index=False)
+    market.to_csv(MARKET_CSV, index=False)
+    return app_summary, market
 
 
 def main():
@@ -230,20 +213,19 @@ def main():
                 sys.exit("TYPESAFE_API_KEY isn't set in this terminal. Run the `read -s` and `export` steps first.")
             labels = asyncio.run(classify(todo, labels, args.concurrency))
 
-    summary = summarise(bad, labels)
+    app_summary, market = summarise(bad, labels)
 
-    # Short market-wide overview in the terminal.
-    done = bad.merge(labels, on="review_id")
-    overall = (summary.groupby("theme")["n_reviews"].sum()
-               .sort_values(ascending=False))
+    n_classified = bad["review_id"].isin(labels["review_id"]).sum()
     print()
-    print(f"Themes across {summary['app_key'].nunique()} apps "
-          f"({len(done):,} of {len(bad):,} bad reviews classified):")
-    for theme, n in overall.items():
-        print(f"  {theme:<20} {n:>6,}  {n / overall.sum():.0%}")
+    print(f"{n_classified:,} of {len(bad):,} bad reviews classified, {app_summary['app_key'].nunique()} apps.")
+    print(f"Market view ({market['n_apps'].max()} apps with enough reviews, built-in OS tools left out):")
+    print(f"  {'theme':<20} {'reviews':>8} {'pooled':>7} {'per app':>8}")
+    for row in market.itertuples(index=False):
+        print(f"  {row.theme:<20} {row.n_reviews:>8,} {row.pooled_share:>7.0%} {row.mean_app_share:>8.0%}")
     print()
     print(f"Saved: {LABELS_CSV}")
     print(f"       {SUMMARY_CSV}")
+    print(f"       {MARKET_CSV}")
 
 
 if __name__ == "__main__":
