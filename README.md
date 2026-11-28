@@ -1,61 +1,87 @@
-## Project Resources
+# Focus Bear competitor review analysis
 
-- [(Original) ReadMe](docs/ReadMe.pdf)
-- [Research Paper](docs/ResearchPaper(dspg).pdf)
-- [Workflow Diagram](docs/WorkflowDiagram.drawio.png)
-- Ulrik Lynggs article: https://www.sciencedirect.com/science/article/pii/S1071581922000957?via%3Dihub
+Scrapes listings and reviews of focus, blocking, habit and ADHD apps from Google Play, the
+App Store and the Chrome Web Store, and turns them into a dashboard that answers:
 
-## Review dataset
+- what do users of competing apps complain about, and praise?
+- what do reviewers who mention ADHD, autism or another ND condition say?
+- which features do competitors advertise?
+- which of the apps studied by [Lyngs et al. (2019)](https://www.sciencedirect.com/science/article/pii/S1071581922000957) are still around?
 
-The full review set now lives in this repo at `data/curated/reviews.csv.gz`
-(67 MB), stored with Git LFS. You need git-lfs installed to get the real file —
-without it git hands you a small text pointer instead:
+## Quick start
 
-    git lfs install
-    git lfs pull
+```bash
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+.venv/bin/streamlit run app.py
+```
 
-Read it directly, no need to decompress:
+The dashboard reads small committed tables (`data/dashboard/`, `data/curated/`), so it works
+from a plain clone. Rebuilding those tables needs the full review corpus, which is in Git LFS:
 
-    import pandas as pd
-    df = pd.read_csv('data/curated/reviews.csv.gz')
+```bash
+git lfs install && git lfs pull
+.venv/bin/python -m etl.build_dashboard_tables
+```
 
-To skip the 67 MB download when cloning:
+## Pipeline
 
-    GIT_LFS_SKIP_SMUDGE=1 git clone <url>
+`python scripts/refresh_all.py --dry-run` prints every step as a command you can also run by hand.
 
-| file | rows | what it is |
+| Step | Command | Output |
 |---|---|---|
-| `data/curated/reviews.csv.gz` | 801,001 | every unique Play/Chrome review collected, `special_reviews` marks the neurodivergent ones |
-| `data/curated/ios_reviews.csv` | 129,077 | the iOS scrape, 74 apps across 18 countries |
+| `scrape` | `scrapers.scrape_pipeline full` | `data/input/full_dump.jsonl` |
+| `normalize`, `clean` | `etl/normalize_apps.py`, `etl.clean_apps` | `data/curated/apps_all_clean.csv` |
+| `websites` | `etl.scrape_websites` | `data/curated/websites.csv` |
+| `reviews` | `scrapers.reviews_pipeline all` | `data/curated/reviews_latest.csv` (merged into the corpus on load) |
+| `features` | `llm.feature_flags` | `data/curated/features_heuristic.csv` |
+| `features-llm` (opt-in, `--use-llm`) | `llm.feature_llm` | `data/curated/features_llm.csv` |
+| `feature-matrix` | `etl.build_feature_matrix` | `data/curated/features_matrix_*.csv` |
+| `complaints` | `scripts/analyze_competitor_complaints.py` | `data/curated/competitor_complaints_*.csv` |
+| `dashboard` | `etl.build_dashboard_tables` | `data/dashboard/*` |
 
-That is 6,186 neurodivergent reviews out of 801,001 in the gzipped set (0.77%).
-Counting the iOS file as well, the verified total is **9,151 neurodivergent
-reviews out of 921,506 unique reviews** (0.99%), against a target of 5,000.
+Steps that call a paid API are off by default: `--use-llm` needs `OPENAI_API_KEY`, and
+`--classify-complaints` needs `TYPESAFE_API_KEY` (Jev).
 
-Confirm the first number straight from the file:
+## The review corpus
 
-    python -c "import pandas as pd; d=pd.read_csv('data/curated/reviews.csv.gz'); print(len(d), (d['special_reviews']==True).sum())"
+`etl/review_corpus.py` is the only way code should read reviews. `load_review_corpus()` merges
+`data/curated/reviews.csv.gz` (Git LFS), `data/curated/ios_reviews.csv` and, when present, a fresh
+scrape in `reviews_latest.csv`; repairs rows with a missing store or app key; removes duplicates;
+flags reviews that mention an ND condition (`etl/nd_detection.py`); and detects language.
 
-For the combined 9,151, run `python verify_nd_count.py` and then
-`python audit_nd_count.py` — note those read the individual per-scrape files,
-which are not in the repo, so they reproduce the number only on a machine that
-ran the scrapes.
+## How far to trust each number
 
-`data/curated/reviews.csv` is still the old 112,638-row subset carrying 2,210
-flagged reviews, and the dashboard reports whatever is in that file. To make the
-dashboard show the real count, run `python build_dashboard_reviews.py` after
-pulling LFS.
+| Measure | Method | Check | Write-up |
+|---|---|---|---|
+| Sentiment | Star rating (`etl/sentiment.py`) | 89% agreement with hand labels on 150 multilingual reviews; VADER scored 32% | `docs/sentiment_validation.md` |
+| Complaint themes | Jev (`etl/complaint_themes.py`) | 82% agreement, kappa 0.77, on 100 hand-labelled reviews | `data/labels/complaint_analysis_agreement_report.md` |
+| ND mentions | Keyword rules (`etl/nd_detection.py`) | Hand-read sample of flagged reviews | `docs/nd_detection_validation.md` |
+| Features | Keyword rules over listings (`llm/feature_flags.py`) | 76% agreement, kappa 0.52, with the Lyngs hand coding of 72 apps | `docs/lyngs_comparison.md`, `docs/feature_validation.md` |
+| App survival | One rule per store (`scripts/survivorship_scraper.py`) | Spot-checked against live store pages | - |
 
-Mirror, in case the repo's LFS quota is exhausted:
-https://drive.google.com/drive/folders/1kWmwiv46hKgQQPOsPm71tQ3frs5N1hAy?usp=sharing
+The earlier "78.57% LLM match rate" does not hold up: most of the predictions behind it were failed
+API calls recorded as "absent" or copies of the answer key. See `docs/feature_validation.md`.
 
-## Scraping notes
+## Layout
 
-`scrapers/reviews_pipeline.py` retries a fetch that errors or comes back empty
-before it gives up on an app, and ends every run with a `[SUMMARY]` line saying
-how many fetches actually completed. If any were skipped it writes them to
-`data/curated/skipped_fetches.csv` and says the scrape is incomplete, so re-run
-those apps before treating the data as finished.
+```
+app.py, dashboard/     Streamlit dashboard: a router and one module per page
+scrapers/              store listing and review scrapers, app discovery
+etl/                   corpus loader, cleaning, summaries, dashboard tables, metrics
+llm/                   feature registry, keyword flags, optional LLM extraction
+scripts/               pipeline runner and one-off analyses and validations
+data/curated/          app lists, review corpus, complaint labels, feature tables
+data/dashboard/        tables the dashboard reads
+data/labels/           hand-labelled review sets and model answers
+data/validation/       feature ground truth and validation results
+tests/                 pytest suite (`.venv/bin/pytest`); CI also runs `ruff check`
+docs/                  validation write-ups and the original project reports
+```
 
-`--since-days` defaults to 0, which keeps every review. Passing a positive
-value silently discards anything older than that, so only use it on purpose.
+## Development
+
+```bash
+.venv/bin/pytest          # tests marked `corpus` skip themselves without the LFS file
+.venv/bin/ruff check .
+```
