@@ -1,9 +1,14 @@
 """Compare our feature detection with the Lyngs et al. (2019) hand coding.
 
-The earlier check used 14 apps that the LLM prompt had been tuned on. This one
-uses every app from the original study that is still in its store: it fetches
-each app's current listing, runs the regex feature flags on it, derives the
-four Lyngs clusters, and scores them against the clusters the study coded.
+Two test sets, both scored on the study's four clusters:
+
+1. The August 2018 store listings of every app the study coded (from
+   scripts/build_lyngs_2018_snapshot.py): the text the coders had in front of
+   them. The apps are split in two by a hash of their URL. The keyword rules
+   are tuned on the development half only; the held-out half is the honest
+   figure.
+2. The current listings of the apps still in their store, which is also where
+   the LLM extractor has been run.
 
     .venv/bin/python scripts/validate_features_against_lyngs.py            # fetch listings, then score
     .venv/bin/python scripts/validate_features_against_lyngs.py --offline  # score the saved listings
@@ -12,6 +17,7 @@ four Lyngs clusters, and scores them against the clusters the study coded.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import re
 import sys
@@ -32,9 +38,13 @@ from llm.feature_flags import detect_features  # noqa: E402
 from llm.feature_registry import HEURISTIC_FEATURES, HEURISTIC_TO_LYNGS, Feature, LyngsCluster  # noqa: E402
 
 SURVIVORSHIP_CSV = PROJECT_ROOT / "data" / "curated" / "survivorship_results.csv"
+SNAPSHOT_2018_CSV = PROJECT_ROOT / "data" / "curated" / "lyngs_2018_store_snapshot.csv"
 VALIDATION_DIR = PROJECT_ROOT / "data" / "validation"
 LISTINGS_CSV = VALIDATION_DIR / "lyngs_survivor_listings.csv"
 RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_survivors_regex.csv"
+RESULTS_2018_CSV = VALIDATION_DIR / "results" / "lyngs_2018_listings_regex.csv"
+FOLD_DEVELOPMENT = "development"
+FOLD_HELD_OUT = "held_out"
 # Made by: python -m llm.feature_llm --apps data/validation/lyngs_survivor_listings.csv --out <this file>
 LLM_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_survivor_llm.csv"
 LLM_RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_survivors_llm.csv"
@@ -127,6 +137,35 @@ def fetch_listings(apps: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=LISTING_COLUMNS)
 
 
+def fold_of(app_key: str) -> str:
+    """Stable half-and-half split, so the held-out apps never change between runs."""
+    is_even = int(hashlib.sha256(app_key.encode()).hexdigest(), 16) % 2 == 0
+    return FOLD_DEVELOPMENT if is_even else FOLD_HELD_OUT
+
+
+def listings_2018(apps: pd.DataFrame) -> pd.DataFrame:
+    """The 2018 listing of every app the study coded (it excluded a few after screening)."""
+    coded = apps[apps["Exclude"].isna()]
+    snapshot = pd.read_csv(SNAPSHOT_2018_CSV, usecols=["url", "description_2018"]).dropna()
+    merged = coded[["url", "store", "title"]].merge(snapshot, on="url")
+    return pd.DataFrame({"app_key": merged["url"], "store": merged["store"].map(DETECTOR_STORE),
+                         "title": merged["title"], "description": merged["description_2018"]})
+
+
+def score_2018_listings(apps: pd.DataFrame) -> pd.DataFrame:
+    """Keyword-rule metrics on the 2018 listings, one block of rows per fold."""
+    listings = listings_2018(apps)
+    folds = listings["app_key"].map(fold_of)
+    blocks = []
+    for fold in (FOLD_HELD_OUT, FOLD_DEVELOPMENT):
+        fold_listings = listings[folds == fold]
+        metrics = score(apps, fold_listings, predicted_clusters(fold_listings))
+        metrics.insert(0, "apps", len(fold_listings))
+        metrics.insert(0, "fold", fold)
+        blocks.append(metrics)
+    return pd.concat(blocks, ignore_index=True)
+
+
 def lyngs_clusters(apps: pd.DataFrame) -> pd.DataFrame:
     """Long table (app_key, feature, expected_flag): a cluster is present when
     the study coded any feature in it."""
@@ -176,15 +215,26 @@ def llm_section(llm_metrics: pd.DataFrame | None) -> list[str]:
         "## LLM extractor on the same apps",
         "",
         "`llm/feature_llm.py` read the same descriptions. A cluster counts as present when the model",
-        "asserts it, or a feature mapped to it, and its evidence quote appears in the listing.",
+        "asserts it, or a feature mapped to it, and its evidence quote appears in the listing. These",
+        "labels predate the four features added in taxonomy version 3 and need re-running.",
         "",
         to_markdown(llm_metrics.set_index("feature")[REPORT_COLUMNS]),
         "",
     ]
 
 
-def write_report(metrics: pd.DataFrame, llm_metrics: pd.DataFrame | None, listings: pd.DataFrame,
-                 n_survivors: int) -> None:
+def fold_section(metrics_2018: pd.DataFrame, fold: str, heading: str) -> list[str]:
+    fold_metrics = metrics_2018[metrics_2018["fold"] == fold]
+    return [
+        f"### {heading} ({int(fold_metrics['apps'].iloc[0])} apps)",
+        "",
+        to_markdown(fold_metrics.set_index("feature")[REPORT_COLUMNS]),
+        "",
+    ]
+
+
+def write_report(metrics_2018: pd.DataFrame, metrics: pd.DataFrame, llm_metrics: pd.DataFrame | None,
+                 listings: pd.DataFrame, n_survivors: int) -> None:
     by_store = listings["store"].value_counts().to_dict()
     table = metrics.set_index("feature")[REPORT_COLUMNS]
     REPORT_MD.write_text("\n".join([
@@ -192,20 +242,28 @@ def write_report(metrics: pd.DataFrame, llm_metrics: pd.DataFrame | None, listin
         "",
         "Generated by `scripts/validate_features_against_lyngs.py`.",
         "",
-        f"Of the {n_survivors} apps from the study that are still listed, a current store description",
-        f"could be fetched for {len(listings)} ({by_store}). The regex feature flags were run on each",
-        "description and rolled up into the study's four clusters, then compared with the clusters the",
-        "study's authors coded by hand.",
+        "Every table compares our four Lyngs clusters with the clusters the study's authors coded by hand.",
         "",
-        "## Keyword rules",
+        "## Keyword rules on the 2018 listings",
+        "",
+        "The study's own August 2018 store scrape gives the listing text its coders saw. The apps are",
+        "split in half by a hash of their URL. The keyword rules were tuned on the development half;",
+        "the held-out half was scored afterwards and is the figure to quote.",
+        "",
+        *fold_section(metrics_2018, FOLD_HELD_OUT, "Held-out half"),
+        *fold_section(metrics_2018, FOLD_DEVELOPMENT, "Development half (tuned on, so optimistic)"),
+        "## Keyword rules on today's listings of the surviving apps",
+        "",
+        f"Of the {n_survivors} apps from the study that are still listed, a current store description",
+        f"could be fetched for {len(listings)} ({by_store}). Half of these apps are in the development",
+        "half above, so this table is partly in-sample.",
         "",
         to_markdown(table),
         "",
         *llm_section(llm_metrics),
-        "Read with these limits in mind: the study coded the apps in 2018 and listings have changed since;",
-        "the study coded what an app *does* (from using it), while we read what its listing *says*; and",
-        "the `distraction_removal` and `usage_limits` patterns were added after reading the misses on",
-        "these same apps, so the block/removal row is partly in-sample.",
+        "Limits: the study coded what an app *does* (from using it) while we read what its listing",
+        "*says*, so features a listing never mentions (a blocker's praise or blame messages, for",
+        "example) cannot be found; and today's listings describe apps that have changed since 2018.",
         "",
     ]))
 
@@ -221,8 +279,10 @@ def main() -> None:
         fetch_listings(survivors).to_csv(LISTINGS_CSV, index=False)
     listings = pd.read_csv(LISTINGS_CSV)
 
-    metrics = score(apps, listings, predicted_clusters(listings))
     RESULTS_CSV.parent.mkdir(parents=True, exist_ok=True)
+    metrics_2018 = score_2018_listings(apps)
+    metrics_2018.to_csv(RESULTS_2018_CSV, index=False)
+    metrics = score(apps, listings, predicted_clusters(listings))
     metrics.to_csv(RESULTS_CSV, index=False)
 
     llm_metrics = None
@@ -230,7 +290,8 @@ def main() -> None:
         llm_metrics = score(apps, listings, llm_predicted_clusters())
         llm_metrics.to_csv(LLM_RESULTS_CSV, index=False)
 
-    write_report(metrics, llm_metrics, listings, len(survivors))
+    write_report(metrics_2018, metrics, llm_metrics, listings, len(survivors))
+    print(metrics_2018[["fold", "feature", *REPORT_COLUMNS]].to_string(index=False))
     print(metrics[["feature", *REPORT_COLUMNS]].to_string(index=False))
     if llm_metrics is not None:
         print(llm_metrics[["feature", *REPORT_COLUMNS]].to_string(index=False))
