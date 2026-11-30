@@ -11,6 +11,8 @@ from etl.complaint_summary import MIN_APP_BAD_REVIEWS_FOR_MARKET, QUOTE_SEPARATO
 from etl.complaint_themes import MIN_CONFIDENCE, THEME_DISPLAY_NAMES
 
 TITLE = "Why users leave competitors"
+# Per-app cap used for the classification run behind the committed labels.
+SAMPLE_PER_APP = 150
 ANALYSIS_COMMAND = "python scripts/analyze_competitor_complaints.py --summary-only"
 
 VIEW_PER_APP = "Typical app (every app counts once)"
@@ -88,8 +90,9 @@ def render() -> None:
     market = with_theme_names(load_csv(COMPLAINTS_MARKET_CSV))
 
     st.info(
-        "**Scope:** 1-2 star reviews of competitor apps on **Google Play only** "
-        f"({by_app['app_key'].nunique()} apps). iOS reviews are not classified yet. Each review got one "
+        "**Scope:** 1-2 star reviews of competitor apps on Google Play and the App Store "
+        f"({by_app['app_key'].nunique()} apps). Apps with many bad reviews are represented by a random "
+        f"sample of up to {SAMPLE_PER_APP} of them. Each review got one "
         f"main complaint from Jev (TypeSafe AI); answers below {MIN_CONFIDENCE:.0%} confidence are shown as "
         "Uncertain. On a 100-review hand-labelled check Jev matched the human label 82% of the time "
         "(kappa 0.77), so differences of a few points between themes are not meaningful."

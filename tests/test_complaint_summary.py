@@ -4,6 +4,7 @@ import pytest
 from etl.complaint_summary import (
     MAX_QUOTE_LENGTH,
     assign_themes,
+    sample_per_app,
     shorten_quote,
     summarise_by_app,
     summarise_market,
@@ -80,3 +81,11 @@ def test_market_is_empty_when_no_app_qualifies():
 def test_long_quotes_are_shortened():
     assert len(shorten_quote("x" * 1000)) == MAX_QUOTE_LENGTH
     assert shorten_quote("short") == "short"
+
+
+def test_sample_per_app_caps_each_app_and_is_repeatable():
+    reviews = pd.DataFrame({"review_id": [str(i) for i in range(30)], "app_key": [BIG_APP] * 25 + [SMALL_APP] * 5})
+    sampled = sample_per_app(reviews, max_per_app=10)
+    assert sampled["app_key"].value_counts().to_dict() == {BIG_APP: 10, SMALL_APP: 5}
+    assert sampled["review_id"].tolist() == sample_per_app(reviews, max_per_app=10)["review_id"].tolist()
+    assert len(sample_per_app(reviews, max_per_app=None)) == 30
