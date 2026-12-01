@@ -7,8 +7,9 @@ Two test sets, both scored on the study's four clusters:
    them. The apps are split in two by a hash of their URL. The keyword rules
    are tuned on the development half only; the held-out half is the honest
    figure.
-2. The current listings of the apps still in their store, which is also where
-   the LLM extractor has been run.
+2. The current listings of the apps still in their store.
+
+The LLM extractor's labels are scored on both sets when its output files exist.
 
     .venv/bin/python scripts/validate_features_against_lyngs.py            # fetch listings, then score
     .venv/bin/python scripts/validate_features_against_lyngs.py --offline  # score the saved listings
@@ -45,9 +46,12 @@ RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_survivors_regex.csv"
 RESULTS_2018_CSV = VALIDATION_DIR / "results" / "lyngs_2018_listings_regex.csv"
 FOLD_DEVELOPMENT = "development"
 FOLD_HELD_OUT = "held_out"
-# Made by: python -m llm.feature_llm --apps data/validation/lyngs_survivor_listings.csv --out <this file>
+LISTINGS_2018_CSV = VALIDATION_DIR / "lyngs_2018_listings.csv"
+# Each predictions file is made by: python -m llm.feature_llm --apps <the listings file> --out <this file>
 LLM_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_survivor_llm.csv"
 LLM_RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_survivors_llm.csv"
+LLM_PREDICTIONS_2018_CSV = VALIDATION_DIR / "lyngs_2018_llm.csv"
+LLM_RESULTS_2018_CSV = VALIDATION_DIR / "results" / "lyngs_2018_listings_llm.csv"
 LLM_STATUS_PRESENT = "present"
 REPORT_MD = PROJECT_ROOT / "docs" / "lyngs_comparison.md"
 
@@ -152,14 +156,13 @@ def listings_2018(apps: pd.DataFrame) -> pd.DataFrame:
                          "title": merged["title"], "description": merged["description_2018"]})
 
 
-def score_2018_listings(apps: pd.DataFrame) -> pd.DataFrame:
-    """Keyword-rule metrics on the 2018 listings, one block of rows per fold."""
-    listings = listings_2018(apps)
+def score_by_fold(apps: pd.DataFrame, listings: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
+    """Metrics for one set of predictions on the 2018 listings, one block of rows per fold."""
     folds = listings["app_key"].map(fold_of)
     blocks = []
     for fold in (FOLD_HELD_OUT, FOLD_DEVELOPMENT):
         fold_listings = listings[folds == fold]
-        metrics = score(apps, fold_listings, predicted_clusters(fold_listings))
+        metrics = score(apps, fold_listings, predictions)
         metrics.insert(0, "apps", len(fold_listings))
         metrics.insert(0, "fold", fold)
         blocks.append(metrics)
@@ -188,9 +191,9 @@ def predicted_clusters(listings: pd.DataFrame) -> pd.DataFrame:
     return clusters.rename(columns={"flag": "predicted_flag"})[["app_key", "feature", "predicted_flag"]]
 
 
-def llm_predicted_clusters() -> pd.DataFrame:
+def llm_predicted_clusters(predictions_csv: Path) -> pd.DataFrame:
     """A cluster is present when the LLM asserts it, or any feature mapped to it, with a verified quote."""
-    labels = pd.read_csv(LLM_PREDICTIONS_CSV)
+    labels = pd.read_csv(predictions_csv)
     labels["predicted_flag"] = (labels["llm_status"] == LLM_STATUS_PRESENT).astype(int)
     clusters = []
     for cluster, features in HEURISTIC_TO_LYNGS.items():
@@ -212,14 +215,26 @@ def llm_section(llm_metrics: pd.DataFrame | None) -> list[str]:
     if llm_metrics is None:
         return []
     return [
-        "## LLM extractor on the same apps",
-        "",
-        "`llm/feature_llm.py` read the same descriptions. A cluster counts as present when the model",
-        "asserts it, or a feature mapped to it, and its evidence quote appears in the listing. These",
-        "labels predate the four features added in taxonomy version 3 and need re-running.",
+        "## LLM extractor on today's listings of the surviving apps",
         "",
         to_markdown(llm_metrics.set_index("feature")[REPORT_COLUMNS]),
         "",
+    ]
+
+
+def llm_2018_section(llm_metrics_2018: pd.DataFrame | None) -> list[str]:
+    if llm_metrics_2018 is None:
+        return []
+    return [
+        "## LLM extractor on the 2018 listings",
+        "",
+        "`llm/feature_llm.py` read the same descriptions. A cluster counts as present when the model",
+        "asserts it, or a feature mapped to it, and its evidence quote appears in the listing. The",
+        "model was not fitted to either half, but the feature definitions it is given were written",
+        "after looking at the development half, so the held-out half is again the figure to quote.",
+        "",
+        *fold_section(llm_metrics_2018, FOLD_HELD_OUT, "Held-out half"),
+        *fold_section(llm_metrics_2018, FOLD_DEVELOPMENT, "Development half"),
     ]
 
 
@@ -233,8 +248,8 @@ def fold_section(metrics_2018: pd.DataFrame, fold: str, heading: str) -> list[st
     ]
 
 
-def write_report(metrics_2018: pd.DataFrame, metrics: pd.DataFrame, llm_metrics: pd.DataFrame | None,
-                 listings: pd.DataFrame, n_survivors: int) -> None:
+def write_report(metrics_2018: pd.DataFrame, llm_metrics_2018: pd.DataFrame | None, metrics: pd.DataFrame,
+                 llm_metrics: pd.DataFrame | None, listings: pd.DataFrame, n_survivors: int) -> None:
     by_store = listings["store"].value_counts().to_dict()
     table = metrics.set_index("feature")[REPORT_COLUMNS]
     REPORT_MD.write_text("\n".join([
@@ -252,6 +267,7 @@ def write_report(metrics_2018: pd.DataFrame, metrics: pd.DataFrame, llm_metrics:
         "",
         *fold_section(metrics_2018, FOLD_HELD_OUT, "Held-out half"),
         *fold_section(metrics_2018, FOLD_DEVELOPMENT, "Development half (tuned on, so optimistic)"),
+        *llm_2018_section(llm_metrics_2018),
         "## Keyword rules on today's listings of the surviving apps",
         "",
         f"Of the {n_survivors} apps from the study that are still listed, a current store description",
@@ -280,21 +296,27 @@ def main() -> None:
     listings = pd.read_csv(LISTINGS_CSV)
 
     RESULTS_CSV.parent.mkdir(parents=True, exist_ok=True)
-    metrics_2018 = score_2018_listings(apps)
+    listings_from_2018 = listings_2018(apps)
+    listings_from_2018.to_csv(LISTINGS_2018_CSV, index=False)
+    metrics_2018 = score_by_fold(apps, listings_from_2018, predicted_clusters(listings_from_2018))
     metrics_2018.to_csv(RESULTS_2018_CSV, index=False)
     metrics = score(apps, listings, predicted_clusters(listings))
     metrics.to_csv(RESULTS_CSV, index=False)
 
+    llm_metrics_2018 = None
+    if LLM_PREDICTIONS_2018_CSV.exists():
+        llm_metrics_2018 = score_by_fold(apps, listings_from_2018, llm_predicted_clusters(LLM_PREDICTIONS_2018_CSV))
+        llm_metrics_2018.to_csv(LLM_RESULTS_2018_CSV, index=False)
     llm_metrics = None
     if LLM_PREDICTIONS_CSV.exists():
-        llm_metrics = score(apps, listings, llm_predicted_clusters())
+        llm_metrics = score(apps, listings, llm_predicted_clusters(LLM_PREDICTIONS_CSV))
         llm_metrics.to_csv(LLM_RESULTS_CSV, index=False)
 
-    write_report(metrics_2018, metrics, llm_metrics, listings, len(survivors))
-    print(metrics_2018[["fold", "feature", *REPORT_COLUMNS]].to_string(index=False))
-    print(metrics[["feature", *REPORT_COLUMNS]].to_string(index=False))
-    if llm_metrics is not None:
-        print(llm_metrics[["feature", *REPORT_COLUMNS]].to_string(index=False))
+    write_report(metrics_2018, llm_metrics_2018, metrics, llm_metrics, listings, len(survivors))
+    fold_columns = ["fold", "feature", *REPORT_COLUMNS]
+    for table in (metrics_2018[fold_columns], llm_metrics_2018, metrics, llm_metrics):
+        if table is not None:
+            print(table[[column for column in fold_columns if column in table.columns]].to_string(index=False))
     print(f"Saved: {REPORT_MD.relative_to(PROJECT_ROOT)}")
 
 

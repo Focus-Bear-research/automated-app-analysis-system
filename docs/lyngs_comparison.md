@@ -30,6 +30,33 @@ the held-out half was scored afterwards and is the figure to quote.
 | self_tracking | 179 | 60 | 16 | 11 | 92 | 0.789 | 0.845 | 0.689 | 0.849 | 0.603 |
 | ALL | 716 | 236 | 40 | 82 | 358 | 0.855 | 0.742 | 0.65 | 0.83 | 0.556 |
 
+## LLM extractor on the 2018 listings
+
+`llm/feature_llm.py` read the same descriptions. A cluster counts as present when the model
+asserts it, or a feature mapped to it, and its evidence quote appears in the listing. The
+model was not fitted to either half, but the feature definitions it is given were written
+after looking at the development half, so the held-out half is again the figure to quote.
+
+### Held-out half (188 apps)
+
+| feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| block_removal | 188 | 128 | 24 | 12 | 24 | 0.842 | 0.914 | 0.451 | 0.809 | 0.745 |
+| goal_advancement | 188 | 45 | 13 | 16 | 114 | 0.776 | 0.738 | 0.644 | 0.846 | 0.676 |
+| reward_punishment | 188 | 24 | 4 | 16 | 144 | 0.857 | 0.6 | 0.643 | 0.894 | 0.787 |
+| self_tracking | 188 | 58 | 20 | 11 | 99 | 0.744 | 0.841 | 0.655 | 0.835 | 0.633 |
+| ALL | 752 | 255 | 61 | 55 | 381 | 0.807 | 0.823 | 0.683 | 0.846 | 0.588 |
+
+### Development half (179 apps)
+
+| feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| block_removal | 179 | 127 | 15 | 11 | 26 | 0.894 | 0.92 | 0.574 | 0.855 | 0.771 |
+| goal_advancement | 179 | 40 | 11 | 29 | 99 | 0.784 | 0.58 | 0.504 | 0.777 | 0.615 |
+| reward_punishment | 179 | 22 | 5 | 18 | 134 | 0.815 | 0.55 | 0.581 | 0.872 | 0.777 |
+| self_tracking | 179 | 62 | 24 | 9 | 84 | 0.721 | 0.873 | 0.628 | 0.816 | 0.603 |
+| ALL | 716 | 251 | 55 | 67 | 343 | 0.82 | 0.789 | 0.654 | 0.83 | 0.556 |
+
 ## Keyword rules on today's listings of the surviving apps
 
 Of the 72 apps from the study that are still listed, a current store description
@@ -44,19 +71,15 @@ half above, so this table is partly in-sample.
 | self_tracking | 72 | 29 | 11 | 8 | 24 | 0.725 | 0.784 | 0.471 | 0.736 | 0.514 |
 | ALL | 288 | 107 | 31 | 30 | 120 | 0.775 | 0.781 | 0.576 | 0.788 | 0.524 |
 
-## LLM extractor on the same apps
-
-`llm/feature_llm.py` read the same descriptions. A cluster counts as present when the model
-asserts it, or a feature mapped to it, and its evidence quote appears in the listing. These
-labels predate the four features added in taxonomy version 3 and need re-running.
+## LLM extractor on today's listings of the surviving apps
 
 | feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| block_removal | 72 | 49 | 6 | 8 | 9 | 0.891 | 0.86 | 0.438 | 0.806 | 0.792 |
-| goal_advancement | 72 | 13 | 7 | 14 | 38 | 0.65 | 0.481 | 0.344 | 0.708 | 0.625 |
-| reward_punishment | 72 | 9 | 0 | 7 | 56 | 1.0 | 0.562 | 0.667 | 0.903 | 0.778 |
-| self_tracking | 72 | 31 | 8 | 6 | 27 | 0.795 | 0.838 | 0.61 | 0.806 | 0.514 |
-| ALL | 288 | 102 | 21 | 35 | 130 | 0.829 | 0.745 | 0.608 | 0.806 | 0.524 |
+| block_removal | 72 | 49 | 7 | 8 | 8 | 0.875 | 0.86 | 0.384 | 0.792 | 0.792 |
+| goal_advancement | 72 | 19 | 7 | 8 | 38 | 0.731 | 0.704 | 0.552 | 0.792 | 0.625 |
+| reward_punishment | 72 | 14 | 2 | 2 | 54 | 0.875 | 0.875 | 0.839 | 0.944 | 0.778 |
+| self_tracking | 72 | 32 | 8 | 5 | 27 | 0.8 | 0.865 | 0.638 | 0.819 | 0.514 |
+| ALL | 288 | 114 | 24 | 23 | 127 | 0.826 | 0.832 | 0.673 | 0.837 | 0.524 |
 
 Limits: the study coded what an app *does* (from using it) while we read what its listing
 *says*, so features a listing never mentions (a blocker's praise or blame messages, for

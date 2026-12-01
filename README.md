@@ -57,7 +57,7 @@ flags reviews that mention an ND condition (`etl/nd_detection.py`); and detects 
 | Sentiment | Star rating (`etl/sentiment.py`) | 89% agreement with hand labels on 150 multilingual reviews; VADER scored 32% | `docs/sentiment_validation.md` |
 | Complaint themes | Jev (`etl/complaint_themes.py`) | 82% agreement, kappa 0.77, on 100 hand-labelled reviews | `data/labels/complaint_analysis_agreement_report.md` |
 | ND mentions | Keyword rules (`etl/nd_detection.py`) | 199 of 200 randomly sampled flagged reviews are real mentions; recall not measured | `docs/nd_detection_validation.md` |
-| Features | Keyword rules over listings (`llm/feature_flags.py`) | Keyword rules: 79% agreement, kappa 0.56, with the Lyngs hand coding on 188 held-out apps (2018 listings). On the 72 surviving apps: keyword rules 79%, kappa 0.58; LLM extractor (older taxonomy) 81%, kappa 0.61 | `docs/lyngs_comparison.md`, `docs/feature_validation.md` |
+| Features | Keyword rules over listings (`llm/feature_flags.py`) | Against the Lyngs hand coding on 188 held-out apps (2018 listings): keyword rules 79% agreement, kappa 0.56; LLM extractor 85%, kappa 0.68. On the 72 surviving apps: keyword rules 79%, kappa 0.58; LLM extractor 84%, kappa 0.67 | `docs/lyngs_comparison.md`, `docs/feature_validation.md` |
 | App survival | One rule per store (`scripts/survivorship_scraper.py`) | Spot-checked against live store pages | - |
 | 2018 baseline for the Lyngs apps | The study's own store scrape from OSF (`scripts/build_lyngs_2018_snapshot.py`) | All 380 apps matched by store id | - |
 
