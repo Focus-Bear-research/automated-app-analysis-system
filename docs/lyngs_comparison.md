@@ -57,6 +57,23 @@ after looking at the development half, so the held-out half is again the figure 
 | self_tracking | 179 | 62 | 24 | 9 | 84 | 0.721 | 0.873 | 0.628 | 0.816 | 0.603 |
 | ALL | 716 | 251 | 55 | 67 | 343 | 0.82 | 0.789 | 0.654 | 0.83 | 0.556 |
 
+## Lyngs coder on the 2018 listings
+
+`llm/lyngs_coder.py` imitates the study rather than applying our own definitions: the model
+gets the study's codebook and, for each app, the 25 most similar apps the study coded with
+their codes. Only the held-out half was coded, and its examples came from the development
+half alone, so no held-out app or code was seen.
+
+### Held-out half (188 apps)
+
+| feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| block_removal | 188 | 136 | 6 | 4 | 42 | 0.958 | 0.971 | 0.858 | 0.947 | 0.745 |
+| goal_advancement | 188 | 54 | 12 | 7 | 115 | 0.818 | 0.885 | 0.774 | 0.899 | 0.676 |
+| reward_punishment | 188 | 27 | 1 | 13 | 147 | 0.964 | 0.675 | 0.75 | 0.926 | 0.787 |
+| self_tracking | 188 | 58 | 13 | 11 | 106 | 0.817 | 0.841 | 0.727 | 0.872 | 0.633 |
+| ALL | 752 | 275 | 32 | 35 | 410 | 0.896 | 0.887 | 0.816 | 0.911 | 0.588 |
+
 ## Keyword rules on today's listings of the surviving apps
 
 Of the 72 apps from the study that are still listed, a current store description

@@ -32,6 +32,10 @@ SEED = 20260101
 # 24 features x (flag + short quote) fits comfortably; the old limit of 400
 # truncated replies mid-JSON.
 MAX_OUTPUT_TOKENS = 3000
+# Reasoning models reject a temperature and spend output tokens on thinking
+# before the answer, so they get their own limit and no sampling settings.
+REASONING_MODEL_PREFIXES: tuple[str, ...] = ("gpt-5", "o3")
+MAX_REASONING_OUTPUT_TOKENS = 12000
 REQUEST_TIMEOUT_SECONDS = 120.0
 
 MAX_ATTEMPTS = 5
@@ -107,18 +111,22 @@ class ResponseCache:
         self._path(request.cache_key()).write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def is_reasoning_model(model: str) -> bool:
+    return model.startswith(REASONING_MODEL_PREFIXES)
+
+
 def build_payload(request: ChatRequest) -> dict[str, object]:
-    return {
+    payload: dict[str, object] = {
         "model": request.model,
         "messages": [
             {"role": "system", "content": request.system_prompt},
             {"role": "user", "content": request.user_prompt},
         ],
-        "temperature": TEMPERATURE,
-        "seed": SEED,
-        "max_tokens": MAX_OUTPUT_TOKENS,
         "response_format": RESPONSE_FORMAT_JSON,
     }
+    if is_reasoning_model(request.model):
+        return {**payload, "max_completion_tokens": MAX_REASONING_OUTPUT_TOKENS}
+    return {**payload, "temperature": TEMPERATURE, "seed": SEED, "max_tokens": MAX_OUTPUT_TOKENS}
 
 
 def is_transient_status(status_code: int) -> bool:
@@ -173,6 +181,6 @@ def complete(request: ChatRequest, send: SendChat, cache: ResponseCache) -> Chat
         return cached
     reply = send(request)
     if reply.finish_reason == FINISH_REASON_LENGTH:
-        raise LlmTruncatedError(f"reply truncated at {MAX_OUTPUT_TOKENS} output tokens")
+        raise LlmTruncatedError("reply truncated at the output-token limit")
     cache.put(request, reply)
     return reply
