@@ -99,6 +99,7 @@ class FlagSource(StrEnum):
     HEURISTIC = "heuristic"
     LLM = "llm"
     HEURISTIC_DERIVED = "heuristic_derived"
+    LYNGS_CODER = "lyngs_coder"
 
 
 class LlmStatus(StrEnum):
@@ -122,6 +123,7 @@ FLAG_ABSENT = 0
 # File names (all relative to the curated data directory).
 FEATURES_HEURISTIC_CSV = "features_heuristic.csv"
 FEATURES_LLM_CSV = "features_llm.csv"
+FEATURES_LYNGS_CODER_CSV = "features_lyngs_coder.csv"
 FEATURES_LONG_CSV = "features_long.csv"
 FEATURES_MATRIX_FLAGS_CSV = "features_matrix_flags.csv"
 FEATURES_MATRIX_CONFIDENCE_CSV = "features_matrix_confidence.csv"

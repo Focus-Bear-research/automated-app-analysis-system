@@ -36,6 +36,7 @@ git lfs install && git lfs pull
 | `reviews` | `scrapers.reviews_pipeline all` | `data/curated/reviews_latest.csv` (merged into the corpus on load) |
 | `features` | `llm.feature_flags` | `data/curated/features_heuristic.csv` |
 | `features-llm` (opt-in, `--use-llm`) | `llm.feature_llm` | `data/curated/features_llm.csv` |
+| `features-lyngs-coder` (opt-in, `--use-llm`) | `llm.lyngs_coder` | `data/curated/features_lyngs_coder.csv` (the four Lyngs clusters; preferred over the other two sources) |
 | `feature-matrix` | `etl.build_feature_matrix` | `data/curated/features_matrix_*.csv` |
 | `complaints` | `scripts/analyze_competitor_complaints.py` | `data/curated/competitor_complaints_*.csv` |
 | `dashboard` | `etl.build_dashboard_tables` | `data/dashboard/*` |
