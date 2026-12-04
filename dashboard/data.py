@@ -23,6 +23,7 @@ COMPETITOR_APPS_CSV = CURATED_DIR / "competitor_apps.csv"
 COMPLAINTS_BY_APP_CSV = CURATED_DIR / "competitor_complaints_summary.csv"
 COMPLAINTS_MARKET_CSV = CURATED_DIR / "competitor_complaints_market.csv"
 SURVIVORSHIP_CSV = CURATED_DIR / "survivorship_results.csv"
+LYNGS_2018_SNAPSHOT_CSV = CURATED_DIR / "lyngs_2018_store_snapshot.csv"
 
 CORPUS_SUMMARY_JSON = DASHBOARD_DIR / "corpus_summary.json"
 APP_REVIEW_STATS_CSV = DASHBOARD_DIR / "app_review_stats.csv"

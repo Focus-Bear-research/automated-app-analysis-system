@@ -5,7 +5,7 @@
 #
 # `version` is part of the prompt, and therefore of the response-cache key:
 # bump it whenever a definition changes so old cached answers are not reused.
-version: 2
+version: 3
 
 # The four clusters of Lyngs et al. (2019), "Self-Control in Cyberspace", CHI '19.
 lyngs_clusters:
@@ -115,3 +115,19 @@ features:
     definition: "Caps how long or how often an app, site or the device can be used."
     positive: ["daily app limit", "limit screen time", "app timer lock", "launch limit"]
     negative: ["limited free version", "a focus timer on its own"]
+  goal_setting:
+    definition: "Lets the user state a goal or target for their own use or work, or alerts them when they pass it."
+    positive: ["set a daily usage goal", "word goal", "alerts you when you exceed your limit"]
+    negative: ["'achieve your goals' as a benefit claim", "the developer's goal"]
+  motivational_prompts:
+    definition: "Shows the user a prompt that points them back to what they meant to do: motivational quotes, a reminder message in place of a feed, a redirect to a productive site."
+    positive: ["replaces the news feed with an inspiring quote", "redirects you to a productive site", "get back to work message"]
+    negative: ["a quote from a press review of the app"]
+  social_comparison:
+    definition: "Compares the user's behaviour with other people's or lets them compete: leaderboards, rankings, challenges with friends."
+    positive: ["compare your stats with friends", "leaderboard", "see where you rank"]
+    negative: ["share the app with your friends", "ranked by productivity level"]
+  penalties:
+    definition: "Punishes slipping: money lost, penalties, nagging or shaming messages when the user gives in."
+    positive: ["you lose your deposit", "exit penalty", "non-stop notifications until you return"]
+    negative: ["paying for a subscription"]

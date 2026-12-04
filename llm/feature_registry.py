@@ -38,6 +38,14 @@ class Feature(StrEnum):
     # outright blocking.
     DISTRACTION_REMOVAL = "distraction_removal"
     USAGE_LIMITS = "usage_limits"
+    # Lyngs' goal-advancement and reward/punishment clusters include mechanisms
+    # the product-feature list above has no word for: stating a goal, being
+    # prompted back towards it, being compared with other people, and being
+    # penalised for slipping.
+    GOAL_SETTING = "goal_setting"
+    MOTIVATIONAL_PROMPTS = "motivational_prompts"
+    SOCIAL_COMPARISON = "social_comparison"
+    PENALTIES = "penalties"
 
 
 class LyngsCluster(StrEnum):
@@ -53,9 +61,9 @@ HEURISTIC_FEATURES: tuple[str, ...] = tuple(feature.value for feature in Feature
 LYNGS_CLUSTERS: tuple[str, ...] = tuple(cluster.value for cluster in LyngsCluster)
 ALL_FEATURES: tuple[str, ...] = HEURISTIC_FEATURES + LYNGS_CLUSTERS
 
-# Which regex features count as evidence for each Lyngs cluster. Fixed a priori
-# from the cluster definitions in the paper (see docs/feature_validation.md);
-# it must not be tuned against the 14-app validation set.
+# Which regex features count as evidence for each Lyngs cluster. Set from the
+# cluster definitions in the paper and tuned only on the development half of
+# the study's apps; docs/lyngs_comparison.md reports the untouched half.
 HEURISTIC_TO_LYNGS: dict[LyngsCluster, tuple[Feature, ...]] = {
     LyngsCluster.BLOCK_REMOVAL: (
         Feature.BLOCKING,
@@ -73,10 +81,14 @@ HEURISTIC_TO_LYNGS: dict[LyngsCluster, tuple[Feature, ...]] = {
     LyngsCluster.GOAL_ADVANCEMENT: (
         Feature.REMINDERS,
         Feature.TODO_INTEGRATION,
+        Feature.GOAL_SETTING,
+        Feature.MOTIVATIONAL_PROMPTS,
     ),
     LyngsCluster.REWARD_PUNISHMENT: (
         Feature.GAMIFICATION,
         Feature.REWARDS,
+        Feature.SOCIAL_COMPARISON,
+        Feature.PENALTIES,
     ),
 }
 
@@ -87,6 +99,7 @@ class FlagSource(StrEnum):
     HEURISTIC = "heuristic"
     LLM = "llm"
     HEURISTIC_DERIVED = "heuristic_derived"
+    LYNGS_CODER = "lyngs_coder"
 
 
 class LlmStatus(StrEnum):
@@ -110,6 +123,7 @@ FLAG_ABSENT = 0
 # File names (all relative to the curated data directory).
 FEATURES_HEURISTIC_CSV = "features_heuristic.csv"
 FEATURES_LLM_CSV = "features_llm.csv"
+FEATURES_LYNGS_CODER_CSV = "features_lyngs_coder.csv"
 FEATURES_LONG_CSV = "features_long.csv"
 FEATURES_MATRIX_FLAGS_CSV = "features_matrix_flags.csv"
 FEATURES_MATRIX_CONFIDENCE_CSV = "features_matrix_confidence.csv"

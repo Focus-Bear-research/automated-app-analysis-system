@@ -3,9 +3,19 @@ import pytest
 
 from etl.survivorship import (
     ALL_STORES,
+    COLUMN_MONTHS_SINCE_UPDATE,
+    COLUMN_RATING_COUNT_2018,
+    COLUMN_USERS_2018,
+    USERS_2018_BANDS,
+    rated_enough,
+    store_adjusted_difference,
+    store_and_popularity_strata,
+    survival_by_band,
     survival_by_feature,
     survival_by_feature_across_stores,
     survival_by_store,
+    verified,
+    with_months_since_update,
 )
 
 PLAY = "Google Play"
@@ -60,3 +70,47 @@ def test_store_adjusted_difference_ignores_the_gap_between_stores():
     row = survival_by_feature_across_stores(apps, [FEATURE]).iloc[0]
     assert row["survival_rate"] == pytest.approx(0.25)
     assert row["store_adjusted_difference"] == pytest.approx(0.0)
+
+
+def test_survival_by_band_groups_apps_by_their_2018_value():
+    apps = pd.DataFrame({
+        "store": PLAY,
+        "Status": ["Operational", "Defunct", "Defunct", "Operational", "Unknown"],
+        COLUMN_USERS_2018: [50, 99, 100, 5_000_000, 50],
+    })
+    rates = survival_by_band(apps, COLUMN_USERS_2018, USERS_2018_BANDS).set_index("group")
+    assert rates.loc["Under 100", ["apps", "surviving"]].tolist() == [2, 1]
+    assert rates.loc["100 to 999", "apps"] == 1
+    assert rates.loc["100,000 or more", "survival_rate"] == 1.0
+    assert "1,000 to 9,999" not in rates.index
+
+
+def test_rating_bands_ignore_apps_with_too_few_ratings():
+    apps = pd.DataFrame({COLUMN_RATING_COUNT_2018: [3, 20, None]})
+    assert rated_enough(apps).index.tolist() == [1]
+
+
+def test_months_since_update_is_measured_from_the_2018_scrape():
+    apps = pd.DataFrame({"last_updated_2018": ["2018-08-27", "2017-08-27", "2018-09-30", None]})
+    months = with_months_since_update(apps)[COLUMN_MONTHS_SINCE_UPDATE]
+    assert months[0] == 0
+    assert months[1] == pytest.approx(12, abs=0.1)
+    assert months[2] == 0
+    assert pd.isna(months[3])
+
+
+def test_popularity_adjustment_removes_a_gap_that_popularity_explains():
+    """Every popular app has the feature and survives; within a popularity band there is no gap."""
+    popular = pd.DataFrame({"store": PLAY, "Status": ["Operational"] * 18 + ["Defunct"] * 2,
+                            COLUMN_RATING_COUNT_2018: 5_000, FEATURE: [1] * 10 + [None] * 10})
+    popular.loc[[0, 19], "Status"] = ["Defunct", "Operational"]
+    popular.loc[[9, 18], "Status"] = ["Operational", "Defunct"]
+    obscure = pd.DataFrame({"store": PLAY, "Status": ["Operational"] * 4 + ["Defunct"] * 36,
+                            COLUMN_RATING_COUNT_2018: 2, FEATURE: [1, None] * 20})
+    apps = verified(pd.concat([popular, obscure, obscure.assign(**{FEATURE: None})], ignore_index=True))
+    has_feature = apps[FEATURE] == 1
+
+    by_store = store_adjusted_difference(apps, has_feature)
+    by_popularity = store_adjusted_difference(apps, has_feature, store_and_popularity_strata(apps))
+    assert by_store > 0.15
+    assert abs(by_popularity) < 0.05

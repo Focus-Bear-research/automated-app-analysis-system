@@ -29,6 +29,7 @@ WEBSITES_CSV = CURATED_DIR / "websites.csv"
 # The fresh scrape; etl/review_corpus.py merges it into the committed corpus.
 REVIEWS_LATEST_CSV = CURATED_DIR / "reviews_latest.csv"
 FEATURES_LLM_CSV = CURATED_DIR / "features_llm.csv"
+FEATURES_LYNGS_CODER_CSV = CURATED_DIR / "features_lyngs_coder.csv"
 
 STEP_SCRAPE = "scrape"
 STEP_NORMALIZE = "normalize"
@@ -37,6 +38,7 @@ STEP_WEBSITES = "websites"
 STEP_REVIEWS = "reviews"
 STEP_FEATURES = "features"
 STEP_FEATURES_LLM = "features-llm"
+STEP_FEATURES_LYNGS_CODER = "features-lyngs-coder"
 STEP_FEATURE_MATRIX = "feature-matrix"
 STEP_COMPLAINTS = "complaints"
 STEP_DASHBOARD = "dashboard"
@@ -89,6 +91,8 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
     if args.use_llm:
         steps.append(Step(STEP_FEATURES_LLM, python_module(
             "llm.feature_llm", "--apps", APPS_CLEAN_CSV, "--web", WEBSITES_CSV, "--out", FEATURES_LLM_CSV, "--resume")))
+        steps.append(Step(STEP_FEATURES_LYNGS_CODER, python_module(
+            "llm.lyngs_coder", "--apps", APPS_CLEAN_CSV, "--out", FEATURES_LYNGS_CODER_CSV)))
     steps += [
         Step(STEP_FEATURE_MATRIX, python_module("etl.build_feature_matrix", "--in-dir", CURATED_DIR,
                                                 "--out-dir", CURATED_DIR, "--apps-csv", APPS_CLEAN_CSV)),

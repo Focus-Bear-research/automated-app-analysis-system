@@ -6,10 +6,12 @@ from llm.feature_registry import (
     ALL_FEATURES,
     FEATURES_HEURISTIC_CSV,
     FEATURES_LLM_CSV,
+    FEATURES_LYNGS_CODER_CSV,
     FEATURES_MATRIX_FLAGS_CSV,
     HEURISTIC_FEATURES,
     FlagSource,
     LlmStatus,
+    LyngsCluster,
 )
 
 APP_WITH_BLOCKING = "ios:blocker"
@@ -115,6 +117,20 @@ def test_llm_judgement_overrides_regex_but_llm_failure_does_not(in_dir):
     assert long.loc[(APP_WITH_BLOCKING, "rewards"), "source"] == FlagSource.HEURISTIC.value
     assert long.loc[(APP_PLAIN, "timer"), "flag"] == 0
     assert long.loc[(APP_PLAIN, "pomodoro"), "flag"] == 1
+
+
+def test_lyngs_coder_label_wins_for_clusters_and_a_failed_app_falls_back(in_dir):
+    cluster = LyngsCluster.BLOCK_REMOVAL.value
+    coder_rows = [
+        {"app_key": APP_WITH_BLOCKING, "feature": cluster, "predicted_flag": 0, "error": ""},
+        {"app_key": APP_PLAIN, "feature": cluster, "predicted_flag": None, "error": "HTTP 400"},
+    ]
+    pd.DataFrame(coder_rows).to_csv(in_dir / FEATURES_LYNGS_CODER_CSV, index=False)
+    long = matrix.build_long_table(in_dir, NO_THRESHOLD, None).set_index(["app_key", "feature"])
+    assert long.loc[(APP_WITH_BLOCKING, cluster), "flag"] == 0
+    assert long.loc[(APP_WITH_BLOCKING, cluster), "source"] == FlagSource.LYNGS_CODER.value
+    assert long.loc[(APP_PLAIN, cluster), "source"] == FlagSource.HEURISTIC_DERIVED.value
+    assert long.loc[(APP_WITH_BLOCKING, "blocking"), "source"] == FlagSource.HEURISTIC.value
 
 
 def test_bundle_carries_app_metadata_and_app_level_sentiment(in_dir):

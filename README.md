@@ -36,6 +36,7 @@ git lfs install && git lfs pull
 | `reviews` | `scrapers.reviews_pipeline all` | `data/curated/reviews_latest.csv` (merged into the corpus on load) |
 | `features` | `llm.feature_flags` | `data/curated/features_heuristic.csv` |
 | `features-llm` (opt-in, `--use-llm`) | `llm.feature_llm` | `data/curated/features_llm.csv` |
+| `features-lyngs-coder` (opt-in, `--use-llm`) | `llm.lyngs_coder` | `data/curated/features_lyngs_coder.csv` (the four Lyngs clusters; preferred over the other two sources) |
 | `feature-matrix` | `etl.build_feature_matrix` | `data/curated/features_matrix_*.csv` |
 | `complaints` | `scripts/analyze_competitor_complaints.py` | `data/curated/competitor_complaints_*.csv` |
 | `dashboard` | `etl.build_dashboard_tables` | `data/dashboard/*` |
@@ -57,8 +58,9 @@ flags reviews that mention an ND condition (`etl/nd_detection.py`); and detects 
 | Sentiment | Star rating (`etl/sentiment.py`) | 89% agreement with hand labels on 150 multilingual reviews; VADER scored 32% | `docs/sentiment_validation.md` |
 | Complaint themes | Jev (`etl/complaint_themes.py`) | 82% agreement, kappa 0.77, on 100 hand-labelled reviews | `data/labels/complaint_analysis_agreement_report.md` |
 | ND mentions | Keyword rules (`etl/nd_detection.py`) | 199 of 200 randomly sampled flagged reviews are real mentions; recall not measured | `docs/nd_detection_validation.md` |
-| Features | Keyword rules over listings (`llm/feature_flags.py`) | Keyword rules: 76% agreement, kappa 0.52, with the Lyngs hand coding of 72 apps. LLM extractor on the same apps: 81%, kappa 0.61 | `docs/lyngs_comparison.md`, `docs/feature_validation.md` |
+| Features | Keyword rules over listings (`llm/feature_flags.py`) | Against the Lyngs hand coding on 188 held-out apps (2018 listings): keyword rules 79% agreement, kappa 0.56; LLM extractor 85%, kappa 0.68; Lyngs coder (`llm/lyngs_coder.py`, the study's codebook plus its most similar coded apps as examples) 91%, kappa 0.82. On the 72 surviving apps: keyword rules 79%, kappa 0.58; LLM extractor 84%, kappa 0.67 | `docs/lyngs_comparison.md`, `docs/feature_validation.md` |
 | App survival | One rule per store (`scripts/survivorship_scraper.py`) | Spot-checked against live store pages | - |
+| 2018 baseline for the Lyngs apps | The study's own store scrape from OSF (`scripts/build_lyngs_2018_snapshot.py`) | All 380 apps matched by store id | - |
 
 The earlier "78.57% LLM match rate" does not hold up: most of the predictions behind it were failed
 API calls recorded as "absent" or copies of the answer key. See `docs/feature_validation.md`.
