@@ -130,7 +130,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--from", dest="start_from", metavar="STEP", help="start at this step")
     parser.add_argument("--skip", nargs="+", default=[], metavar="STEP", help="leave these steps out")
     parser.add_argument("--discover", action="store_true", help="search the stores for apps beyond the seed list")
-    parser.add_argument("--use-llm", action="store_true", help="also label features with the LLM (needs OPENAI_API_KEY)")
+    parser.add_argument("--use-llm", action="store_true", help="also label features with the LLM (AWS Bedrock; needs AWS credentials)")
     parser.add_argument("--classify-complaints", action="store_true",
                         help="send unclassified 1-2 star reviews to Jev (needs TYPESAFE_API_KEY)")
     parser.add_argument("--stores", default=DEFAULT_STORES)

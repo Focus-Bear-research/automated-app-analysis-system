@@ -41,7 +41,7 @@ git lfs install && git lfs pull
 | `complaints` | `scripts/analyze_competitor_complaints.py` | `data/curated/competitor_complaints_*.csv` |
 | `dashboard` | `etl.build_dashboard_tables` | `data/dashboard/*` |
 
-Steps that call a paid API are off by default: `--use-llm` needs `OPENAI_API_KEY`, and
+Steps that call a paid API are off by default: `--use-llm` calls AWS Bedrock (set `AWS_PROFILE`, run `aws sso login`; each run prints the tokens it used; `--provider openai` with `OPENAI_API_KEY` is still available on the two LLM modules), and
 `--classify-complaints` needs `TYPESAFE_API_KEY` (Jev).
 
 ## The review corpus

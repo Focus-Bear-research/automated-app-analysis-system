@@ -13,6 +13,12 @@ stays unseen):
     python -m llm.lyngs_coder --apps data/validation/lyngs_2018_listings.csv \
         --apps-fold held_out --examples-fold development \
         --out data/validation/lyngs_2018_coder.csv
+
+Calls go to AWS Bedrock by default. The 91% in docs/lyngs_comparison.md was
+measured with ``--provider openai --model gpt-5.5-2026-04-23``, which is not
+the default because coding all 729 apps with it cost tens of dollars; those
+replies are in the cache, so that command still reproduces the figure for free.
+Each run ends by printing how many paid calls and tokens it used.
 """
 from __future__ import annotations
 
@@ -31,17 +37,19 @@ import pandas as pd
 
 from llm.feature_registry import COL_APP_KEY, COL_FEATURE, LyngsCluster
 from llm.llm_client import (
-    API_KEY_ENV_VAR,
     DEFAULT_CACHE_DIR,
+    DEFAULT_MODEL_BY_PROVIDER,
+    DEFAULT_PROVIDER,
+    PROVIDERS,
     ChatRequest,
     LlmRequestError,
     LlmTransientError,
     LlmTruncatedError,
     ResponseCache,
     SendChat,
+    TokenMeter,
     complete,
-    make_http_sender,
-    read_api_key,
+    make_sender,
     read_base_url,
 )
 from llm.llm_json import LlmParseError, extract_json_object
@@ -50,9 +58,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LYNGS_CODING_CSV = PROJECT_ROOT / "data" / "curated" / "survivorship_results.csv"
 LYNGS_LISTINGS_CSV = PROJECT_ROOT / "data" / "validation" / "lyngs_2018_listings.csv"
 
-# Pinned snapshot so the labels do not drift. The small default model of the
-# general extractor scored 3 points lower on the development half.
-DEFAULT_CODER_MODEL = "gpt-5.5-2026-04-23"
 DEFAULT_EXAMPLE_COUNT = 25
 MAX_WORKERS = 12
 
@@ -262,26 +267,27 @@ def main() -> None:
     parser.add_argument("--examples-fold", choices=(FOLD_DEVELOPMENT, FOLD_HELD_OUT),
                         help="draw examples from this half only (for validation)")
     parser.add_argument("--example-count", type=int, default=DEFAULT_EXAMPLE_COUNT)
-    parser.add_argument("--model", default=DEFAULT_CODER_MODEL)
+    parser.add_argument("--provider", choices=PROVIDERS, default=DEFAULT_PROVIDER)
+    parser.add_argument("--model", help="defaults to the provider's default model")
     parser.add_argument("--base-url", default=read_base_url())
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     args = parser.parse_args()
 
-    api_key = read_api_key()
-    if not api_key:
-        raise SystemExit(f"{API_KEY_ENV_VAR} is not set")
+    model = args.model or DEFAULT_MODEL_BY_PROVIDER[args.provider]
+    meter = TokenMeter(make_sender(args.provider, args.base_url))
     apps = pd.read_csv(args.apps)
     example_listings = pd.read_csv(args.examples)
     examples = load_examples(example_listings[in_fold(example_listings[COL_APP_KEY], args.examples_fold)],
                              pd.read_csv(args.coding))
     listings = to_listings(apps[in_fold(apps[COL_APP_KEY], args.apps_fold)])
 
-    coded = code_listings(listings, ExampleIndex(examples), args.example_count, args.model,
-                          make_http_sender(api_key, args.base_url), ResponseCache(args.cache_dir))
+    coded = code_listings(listings, ExampleIndex(examples), args.example_count, model, meter,
+                          ResponseCache(args.cache_dir))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     coded.to_csv(args.out, index=False)
     failed = coded.loc[coded[COL_ERROR] != "", COL_APP_KEY].nunique()
     print(f"[lyngs-coder] coded {len(listings)} apps from {len(examples)} examples -> {args.out} ({failed} apps failed)")
+    print(f"[lyngs-coder] {model}: {meter.summary()}")
 
 
 if __name__ == "__main__":

@@ -44,18 +44,19 @@ from llm.feature_registry import (
     LlmStatus,
 )
 from llm.llm_client import (
-    API_KEY_ENV_VAR,
     DEFAULT_CACHE_DIR,
-    DEFAULT_MODEL,
+    DEFAULT_MODEL_BY_PROVIDER,
+    DEFAULT_PROVIDER,
+    PROVIDERS,
     ChatRequest,
     LlmRequestError,
     LlmTransientError,
     LlmTruncatedError,
     ResponseCache,
     SendChat,
+    TokenMeter,
     complete,
-    make_http_sender,
-    read_api_key,
+    make_sender,
     read_base_url,
 )
 from llm.llm_json import LlmParseError, extract_json_object
@@ -417,15 +418,15 @@ def run_labelling(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="LLM feature extraction against llm/taxonomy.yml (OpenAI-compatible).")
+    parser = argparse.ArgumentParser(description="LLM feature extraction against llm/taxonomy.yml (Bedrock or OpenAI-compatible).")
     parser.add_argument("--apps", required=True, type=Path)
     parser.add_argument("--web", default=None, type=Path, help="Optional website text CSV.")
     parser.add_argument("--reviews", default=None, type=Path, help="Optional reviews CSV (small fixed sample per app).")
     parser.add_argument("--out", default=DEFAULT_OUT_CSV, type=Path)
     parser.add_argument("--taxonomy", default=DEFAULT_TAXONOMY_PATH, type=Path)
-    parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--provider", choices=PROVIDERS, default=DEFAULT_PROVIDER)
+    parser.add_argument("--model", help="defaults to the provider's default model")
     parser.add_argument("--base-url", default=read_base_url())
-    parser.add_argument("--api-key", default=None, help=f"Defaults to ${API_KEY_ENV_VAR}; prefer the env var.")
     parser.add_argument("--cache-dir", default=DEFAULT_CACHE_DIR, type=Path, help="Raw reply cache directory.")
     parser.add_argument("--resume", action="store_true", help="Keep existing rows; only label unfinished apps.")
     parser.add_argument("--limit", type=int, default=None, help="Label at most this many apps.")
@@ -437,18 +438,10 @@ def main() -> None:
     if args.dry_run:
         print(build_user_prompt(taxonomy, contexts[0]) if contexts else "[llm-features] no apps")
         return
-    api_key = args.api_key or read_api_key()
-    if not api_key:
-        raise SystemExit(f"No API key: set ${API_KEY_ENV_VAR}")
-    run_labelling(
-        contexts,
-        taxonomy,
-        args.model,
-        make_http_sender(api_key, args.base_url),
-        ResponseCache(args.cache_dir),
-        args.out,
-        args.resume,
-    )
+    model = args.model or DEFAULT_MODEL_BY_PROVIDER[args.provider]
+    meter = TokenMeter(make_sender(args.provider, args.base_url))
+    run_labelling(contexts, taxonomy, model, meter, ResponseCache(args.cache_dir), args.out, args.resume)
+    print(f"[llm-features] {model}: {meter.summary()}")
 
 
 if __name__ == "__main__":
