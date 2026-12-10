@@ -60,6 +60,16 @@ LLM_PREDICTIONS_2018_CSV = VALIDATION_DIR / "lyngs_2018_llm.csv"
 LLM_RESULTS_2018_CSV = VALIDATION_DIR / "results" / "lyngs_2018_listings_llm.csv"
 # Made by llm/lyngs_coder.py on the held-out half, with examples from the development half only.
 CODER_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder.csv"
+# The same run with --jev-first: Jev codes the apps it is confident about, gpt-5.5 the rest.
+CODER_JEV_FIRST_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder_jev_first.csv"
+# --jev-first --jev-min-confidence 0: Jev codes every app.
+CODER_JEV_ONLY_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder_jev_only.csv"
+COL_CODER = "coder"
+CODER_RUNS: dict[str, Path] = {
+    "gpt-5.5 codes every app": CODER_PREDICTIONS_CSV,
+    "Jev first, gpt-5.5 for the apps Jev is unsure about": CODER_JEV_FIRST_PREDICTIONS_CSV,
+    "Jev codes every app": CODER_JEV_ONLY_PREDICTIONS_CSV,
+}
 CODER_RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_2018_listings_coder.csv"
 LLM_STATUS_PRESENT = "present"
 REPORT_MD = PROJECT_ROOT / "docs" / "lyngs_comparison.md"
@@ -197,14 +207,21 @@ def llm_predicted_clusters(predictions_csv: Path) -> pd.DataFrame:
     return pd.concat(clusters, ignore_index=True)
 
 
-def coder_predicted_clusters() -> pd.DataFrame:
+def coder_predicted_clusters(predictions_csv: Path) -> pd.DataFrame:
     """The Lyngs coder's flags. An app whose call failed has no flag and is dropped, not scored as absent."""
-    predictions = pd.read_csv(CODER_PREDICTIONS_CSV)
+    predictions = pd.read_csv(predictions_csv)
     return predictions[predictions[COL_ERROR].isna()][["app_key", "feature", COL_PREDICTED_FLAG]]
 
 
-def score_coder(apps: pd.DataFrame, listings: pd.DataFrame) -> pd.DataFrame:
-    predictions = coder_predicted_clusters()
+def score_coder_runs(apps: pd.DataFrame, listings: pd.DataFrame) -> pd.DataFrame | None:
+    """Metrics of every coder run whose predictions exist, one block of rows per run."""
+    scored = [score_coder(apps, listings, predictions_csv).assign(**{COL_CODER: label})
+              for label, predictions_csv in CODER_RUNS.items() if predictions_csv.exists()]
+    return pd.concat(scored, ignore_index=True) if scored else None
+
+
+def score_coder(apps: pd.DataFrame, listings: pd.DataFrame, predictions_csv: Path) -> pd.DataFrame:
+    predictions = coder_predicted_clusters(predictions_csv)
     coded_listings = listings[listings["app_key"].isin(predictions["app_key"])]
     metrics = score(apps, coded_listings, predictions)
     metrics.insert(0, "apps", len(coded_listings))
@@ -258,7 +275,12 @@ def coder_section(coder_metrics: pd.DataFrame | None) -> list[str]:
         "their codes. Only the held-out half was coded, and its examples came from the development",
         "half alone, so no held-out app or code was seen.",
         "",
-        *fold_section(coder_metrics, FOLD_HELD_OUT, "Held-out half"),
+        "Jev (`llm/jev_client.py`) answers yes/no with a probability and costs about 7 US cents for",
+        "this half, against tens of dollars for gpt-5.5. With `--jev-first` it codes the apps where",
+        "it is at least 0.5 confident on all four clusters and gpt-5.5 codes the rest.",
+        "",
+        *[line for label, run_metrics in coder_metrics.groupby(COL_CODER, sort=False)
+          for line in fold_section(run_metrics, FOLD_HELD_OUT, f"Held-out half, {label}")],
     ]
 
 
@@ -333,9 +355,8 @@ def main() -> None:
     if LLM_PREDICTIONS_2018_CSV.exists():
         llm_metrics_2018 = score_by_fold(apps, listings_from_2018, llm_predicted_clusters(LLM_PREDICTIONS_2018_CSV))
         llm_metrics_2018.to_csv(LLM_RESULTS_2018_CSV, index=False)
-    coder_metrics = None
-    if CODER_PREDICTIONS_CSV.exists():
-        coder_metrics = score_coder(apps, listings_from_2018)
+    coder_metrics = score_coder_runs(apps, listings_from_2018)
+    if coder_metrics is not None:
         coder_metrics.to_csv(CODER_RESULTS_CSV, index=False)
     llm_metrics = None
     if LLM_PREDICTIONS_CSV.exists():

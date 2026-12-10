@@ -4,7 +4,15 @@ import pandas as pd
 import pytest
 
 from llm.feature_registry import LyngsCluster
-from llm.llm_client import ChatReply, ChatRequest, LlmRequestError, ResponseCache, build_payload
+from llm.jev_client import JevCache, JevReply, JevRequest
+from llm.llm_client import (
+    ChatReply,
+    ChatRequest,
+    LlmRequestError,
+    LlmTransientError,
+    ResponseCache,
+    build_payload,
+)
 from llm.llm_json import LlmParseError
 from llm.lyngs_coder import (
     COL_ERROR,
@@ -12,8 +20,11 @@ from llm.lyngs_coder import (
     FOLD_DEVELOPMENT,
     FOLD_HELD_OUT,
     CodedExample,
+    Coder,
     ExampleIndex,
+    JevFirstPass,
     Listing,
+    build_jev_request,
     build_user_prompt,
     code_listings,
     coded_sub_features,
@@ -110,11 +121,66 @@ def test_a_failed_call_is_recorded_as_an_error_not_as_absent(tmp_path):
         return ChatReply(text=json.dumps({**ALL_FALSE_REPLY, "self_tracking": True}), finish_reason="stop")
 
     listings = [Listing("ok", "ok", "usage charts"), Listing("broken", "broken", "anything")]
-    coded = code_listings(listings, INDEX, 2, MODEL, send, ResponseCache(tmp_path)).set_index(["app_key", "feature"])
+    coded = code_listings(listings, Coder(INDEX, 2, MODEL, send, ResponseCache(tmp_path))).set_index(["app_key", "feature"])
     assert coded.loc[("ok", "self_tracking"), COL_PREDICTED_FLAG] == 1
     assert coded.loc[("ok", "block_removal"), COL_PREDICTED_FLAG] == 0
     assert coded.loc["broken", COL_PREDICTED_FLAG].isna().all()
     assert (coded.loc["broken", COL_ERROR] == "HTTP 400").all()
+
+
+JEV_MODEL = "test-jev"
+MIN_CONFIDENCE = 0.5
+SURE_NO, SURE_YES, UNSURE = 0.02, 0.97, 0.6
+
+
+def jev_coder(tmp_path, yes_probabilities: dict[str, float] | Exception, chat_calls: list[str]) -> Coder:
+    def ask(request: JevRequest) -> JevReply:
+        if isinstance(yes_probabilities, Exception):
+            raise yes_probabilities
+        return JevReply({cluster.value: SURE_NO for cluster in LyngsCluster} | yes_probabilities)
+
+    def send(request: ChatRequest) -> ChatReply:
+        chat_calls.append(request.user_prompt)
+        return ChatReply(text=json.dumps({**ALL_FALSE_REPLY, "reward_punishment": True}), finish_reason="stop")
+
+    first_pass = JevFirstPass(ask, JevCache(tmp_path / "jev"), JEV_MODEL, MIN_CONFIDENCE)
+    return Coder(INDEX, 2, MODEL, send, ResponseCache(tmp_path / "chat"), first_pass)
+
+
+def test_jev_request_asks_one_question_per_cluster_about_the_listing():
+    request = build_jev_request(Listing("new", "New tool", "blocks sites"), [BLOCKER], JEV_MODEL)
+    assert set(request.questions) == {cluster.value for cluster in LyngsCluster}
+    assert request.state["tool_to_code"] == {"title": "New tool", "listing": "blocks sites"}
+    assert "Title: blocker" in request.state["worked_examples"]
+
+
+def test_a_confident_jev_answer_is_used_without_calling_the_chat_model(tmp_path):
+    chat_calls: list[str] = []
+    coder = jev_coder(tmp_path, {"block_removal": SURE_YES}, chat_calls)
+    coded = code_listings([Listing("app", "app", "blocks sites")], coder).set_index("feature")
+    assert coded.loc["block_removal", COL_PREDICTED_FLAG] == 1
+    assert coded.loc["self_tracking", COL_PREDICTED_FLAG] == 0
+    assert (coded["model"] == JEV_MODEL).all()
+    assert chat_calls == []
+
+
+def test_one_unsure_cluster_sends_the_whole_app_to_the_chat_model(tmp_path):
+    chat_calls: list[str] = []
+    coder = jev_coder(tmp_path, {"block_removal": SURE_YES, "goal_advancement": UNSURE}, chat_calls)
+    coded = code_listings([Listing("app", "app", "blocks sites")], coder).set_index("feature")
+    assert len(chat_calls) == 1
+    assert (coded["model"] == MODEL).all()
+    assert coded.loc["reward_punishment", COL_PREDICTED_FLAG] == 1
+    assert coded.loc["block_removal", COL_PREDICTED_FLAG] == 0
+
+
+def test_a_jev_failure_falls_back_to_the_chat_model(tmp_path):
+    chat_calls: list[str] = []
+    coder = jev_coder(tmp_path, LlmTransientError("Jev HTTP 503"), chat_calls)
+    coded = code_listings([Listing("app", "app", "blocks sites")], coder)
+    assert len(chat_calls) == 1
+    assert (coded["model"] == MODEL).all()
+    assert (coded[COL_ERROR] == "").all()
 
 
 def test_reasoning_models_get_no_temperature():

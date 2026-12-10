@@ -64,7 +64,11 @@ gets the study's codebook and, for each app, the 25 most similar apps the study 
 their codes. Only the held-out half was coded, and its examples came from the development
 half alone, so no held-out app or code was seen.
 
-### Held-out half (188 apps)
+Jev (`llm/jev_client.py`) answers yes/no with a probability and costs about 7 US cents for
+this half, against tens of dollars for gpt-5.5. With `--jev-first` it codes the apps where
+it is at least 0.5 confident on all four clusters and gpt-5.5 codes the rest.
+
+### Held-out half, gpt-5.5 codes every app (188 apps)
 
 | feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -73,6 +77,26 @@ half alone, so no held-out app or code was seen.
 | reward_punishment | 188 | 27 | 1 | 13 | 147 | 0.964 | 0.675 | 0.75 | 0.926 | 0.787 |
 | self_tracking | 188 | 58 | 13 | 11 | 106 | 0.817 | 0.841 | 0.727 | 0.872 | 0.633 |
 | ALL | 752 | 275 | 32 | 35 | 410 | 0.896 | 0.887 | 0.816 | 0.911 | 0.588 |
+
+### Held-out half, Jev first, gpt-5.5 for the apps Jev is unsure about (188 apps)
+
+| feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| block_removal | 188 | 136 | 6 | 4 | 42 | 0.958 | 0.971 | 0.858 | 0.947 | 0.745 |
+| goal_advancement | 188 | 53 | 10 | 8 | 117 | 0.841 | 0.869 | 0.783 | 0.904 | 0.676 |
+| reward_punishment | 188 | 26 | 1 | 14 | 147 | 0.963 | 0.65 | 0.73 | 0.92 | 0.787 |
+| self_tracking | 188 | 55 | 11 | 14 | 108 | 0.833 | 0.797 | 0.711 | 0.867 | 0.633 |
+| ALL | 752 | 270 | 28 | 40 | 414 | 0.906 | 0.871 | 0.812 | 0.91 | 0.588 |
+
+### Held-out half, Jev codes every app (188 apps)
+
+| feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| block_removal | 188 | 136 | 7 | 4 | 41 | 0.951 | 0.971 | 0.843 | 0.941 | 0.745 |
+| goal_advancement | 188 | 50 | 10 | 11 | 117 | 0.833 | 0.82 | 0.744 | 0.888 | 0.676 |
+| reward_punishment | 188 | 25 | 1 | 15 | 147 | 0.962 | 0.625 | 0.709 | 0.915 | 0.787 |
+| self_tracking | 188 | 47 | 3 | 22 | 116 | 0.94 | 0.681 | 0.696 | 0.867 | 0.633 |
+| ALL | 752 | 258 | 21 | 52 | 421 | 0.925 | 0.832 | 0.797 | 0.903 | 0.588 |
 
 ## Keyword rules on today's listings of the surviving apps
 

@@ -19,6 +19,14 @@ measured with ``--provider openai --model gpt-5.5-2026-04-23``, which is not
 the default because coding all 729 apps with it cost tens of dollars; those
 replies are in the cache, so that command still reproduces the figure for free.
 Each run ends by printing how many paid calls and tokens it used.
+
+``--jev-first`` asks Jev (``llm/jev_client.py``) before the chat model and only
+sends on the apps Jev is unsure about. On the held-out half Jev alone agrees
+with the study about 90% of the time for about 7 US cents; with gpt-5.5 coding
+the 41% of apps where Jev is under 0.5 confident on any cluster, agreement is
+91.0%, against 91.1% for gpt-5.5 coding every app. Jev's probabilities vary a
+little between calls (about half a point of agreement), so its replies are
+cached too.
 """
 from __future__ import annotations
 
@@ -36,6 +44,18 @@ import numpy as np
 import pandas as pd
 
 from llm.feature_registry import COL_APP_KEY, COL_FEATURE, LyngsCluster
+from llm.jev_client import (
+    DEFAULT_JEV_CACHE_DIR,
+    DEFAULT_JEV_MODEL,
+    AskJev,
+    JevCache,
+    JevMeter,
+    JevRequest,
+    ask_jev,
+    confidence,
+    make_jev_asker,
+    read_jev_api_key,
+)
 from llm.llm_client import (
     DEFAULT_CACHE_DIR,
     DEFAULT_MODEL_BY_PROVIDER,
@@ -60,6 +80,13 @@ LYNGS_LISTINGS_CSV = PROJECT_ROOT / "data" / "validation" / "lyngs_2018_listings
 
 DEFAULT_EXAMPLE_COUNT = 25
 MAX_WORKERS = 12
+
+# Jev's answer stands only when it is at least this confident on all four
+# clusters. Measured on the held-out half: 59% of apps clear 0.5, and sending
+# the rest to gpt-5.5 costs 0.1 points against gpt-5.5 alone; 0.8 keeps only
+# about a quarter of apps on Jev for the same agreement.
+DEFAULT_JEV_MIN_CONFIDENCE = 0.5
+YES_PROBABILITY_THRESHOLD = 0.5
 
 FOLD_DEVELOPMENT = "development"
 FOLD_HELD_OUT = "held_out"
@@ -101,6 +128,19 @@ The clusters and the sub-features the coders used:
 
 The coding has conventions that are not obvious, so follow the worked examples closely: they are tools the original coders coded, chosen for similarity to the tool you are coding. When a similar example's listing mentions something and the coders still did not code a cluster, apply the same convention."""
 
+JEV_CLUSTER_DEFINITIONS: dict[LyngsCluster, str] = {
+    LyngsCluster.BLOCK_REMOVAL: "it blocks or removes distractions",
+    LyngsCluster.SELF_TRACKING: "it shows the user their own behaviour",
+    LyngsCluster.GOAL_ADVANCEMENT: "it reminds the user of, or helps them act on, their goals",
+    LyngsCluster.REWARD_PUNISHMENT: "it rewards or punishes behaviour",
+}
+JEV_STATE_CODEBOOK = "codebook"
+JEV_STATE_EXAMPLES = "worked_examples"
+JEV_STATE_TOOL = "tool_to_code"
+JEV_JUDGING_INSTRUCTION = (
+    f"Judge `{JEV_STATE_TOOL}` under `{JEV_STATE_CODEBOOK}`, following the conventions shown in `{JEV_STATE_EXAMPLES}`."
+)
+
 REPLY_INSTRUCTION = (
     'Reply with JSON: {"reasoning": "<two or three sentences comparing with the closest examples>", '
     + ", ".join(f'"{cluster.value}": true/false' for cluster in LyngsCluster)
@@ -125,6 +165,16 @@ class CodedExample:
 
     listing: Listing
     sub_features: dict[LyngsCluster, tuple[str, ...]]
+
+
+@dataclass(frozen=True)
+class JevFirstPass:
+    """Jev codes the app first; the chat model is only asked when Jev is unsure."""
+
+    ask: AskJev
+    cache: JevCache
+    model: str
+    min_confidence: float
 
 
 def fold_of(app_key: str) -> str:
@@ -206,13 +256,46 @@ def format_example(example: CodedExample) -> str:
 
 
 def build_user_prompt(listing: Listing, nearest_examples: list[CodedExample]) -> str:
-    # The closest example goes last, next to the listing being coded.
-    examples_text = "\n\n".join(format_example(example) for example in reversed(nearest_examples))
     return (
-        f"Worked examples coded by the original coders:\n\n{examples_text}\n\n"
+        f"Worked examples coded by the original coders:\n\n{format_examples(nearest_examples)}\n\n"
         f"Now code this tool.\n\nTitle: {listing.title}\nListing: {listing.description[:MAX_TARGET_LISTING_CHARS]}\n\n"
         f"{REPLY_INSTRUCTION}"
     )
+
+
+def format_examples(nearest_examples: list[CodedExample]) -> str:
+    # The closest example goes last, next to the listing being coded.
+    return "\n\n".join(format_example(example) for example in reversed(nearest_examples))
+
+
+def build_jev_request(listing: Listing, nearest_examples: list[CodedExample], model: str) -> JevRequest:
+    """The codebook, examples and listing go in the state once; each cluster is one yes/no question."""
+    state = {
+        JEV_STATE_CODEBOOK: SYSTEM_PROMPT,
+        JEV_STATE_EXAMPLES: format_examples(nearest_examples),
+        JEV_STATE_TOOL: {COL_TITLE: listing.title, "listing": listing.description[:MAX_TARGET_LISTING_CHARS]},
+    }
+    questions = {
+        cluster.value: f"Would the original coders code this tool as {cluster.value} ({definition})? {JEV_JUDGING_INSTRUCTION}"
+        for cluster, definition in JEV_CLUSTER_DEFINITIONS.items()
+    }
+    return JevRequest(model=model, state=state, questions=questions)
+
+
+def confident_jev_flags(
+    listing: Listing, nearest_examples: list[CodedExample], first_pass: JevFirstPass
+) -> tuple[dict[LyngsCluster, int], str] | None:
+    """Jev's flags and a note of its confidence, or None when the chat model should code the app instead."""
+    request = build_jev_request(listing, nearest_examples, first_pass.model)
+    try:
+        yes_probabilities = ask_jev(request, first_pass.ask, first_pass.cache).yes_probabilities
+    except (LlmRequestError, LlmTransientError):
+        return None
+    lowest_confidence = min(confidence(probability) for probability in yes_probabilities.values())
+    if lowest_confidence < first_pass.min_confidence:
+        return None
+    flags = {cluster: int(yes_probabilities[cluster.value] >= YES_PROBABILITY_THRESHOLD) for cluster in LyngsCluster}
+    return flags, f"Jev, lowest confidence {lowest_confidence:.2f}"
 
 
 def parse_reply(reply_text: str) -> tuple[dict[LyngsCluster, int], str]:
@@ -230,30 +313,47 @@ def parse_reply(reply_text: str) -> tuple[dict[LyngsCluster, int], str]:
     return flags, str(answer.get(COL_REASONING, ""))
 
 
-def code_listing(
-    listing: Listing, index: ExampleIndex, example_count: int, model: str, send: SendChat, cache: ResponseCache
-) -> list[dict[str, object]]:
-    """One output row per cluster. A failed call gives rows with no flag and the error, never a silent 'absent'."""
+def chat_flags(
+    listing: Listing, nearest_examples: list[CodedExample], model: str, send: SendChat, cache: ResponseCache
+) -> tuple[dict[LyngsCluster, int], str, str]:
+    """Flags, reasoning and error. A failed call gives no flags and the error, never a silent 'absent'."""
     request = ChatRequest(model=model, system_prompt=SYSTEM_PROMPT,
-                          user_prompt=build_user_prompt(listing, index.nearest(listing, example_count)))
+                          user_prompt=build_user_prompt(listing, nearest_examples))
     try:
         flags, reasoning = parse_reply(complete(request, send, cache).text)
-        error = ""
     except (LlmRequestError, LlmTransientError, LlmTruncatedError, LlmParseError) as failure:
-        flags, reasoning, error = {}, "", str(failure)
-    return [
-        {COL_APP_KEY: listing.app_key, COL_FEATURE: cluster.value, COL_PREDICTED_FLAG: flags.get(cluster),
-         COL_MODEL: model, COL_REASONING: reasoning, COL_ERROR: error}
-        for cluster in LyngsCluster
-    ]
+        return {}, "", str(failure)
+    return flags, reasoning, ""
 
 
-def code_listings(
-    listings: list[Listing], index: ExampleIndex, example_count: int, model: str, send: SendChat, cache: ResponseCache
-) -> pd.DataFrame:
+@dataclass(frozen=True)
+class Coder:
+    index: ExampleIndex
+    example_count: int
+    model: str
+    send: SendChat
+    cache: ResponseCache
+    first_pass: JevFirstPass | None = None
+
+    def code(self, listing: Listing) -> list[dict[str, object]]:
+        """One output row per cluster, naming the model that decided it."""
+        nearest_examples = self.index.nearest(listing, self.example_count)
+        confident = confident_jev_flags(listing, nearest_examples, self.first_pass) if self.first_pass else None
+        if confident is not None:
+            (flags, reasoning), deciding_model, error = confident, self.first_pass.model, ""
+        else:
+            flags, reasoning, error = chat_flags(listing, nearest_examples, self.model, self.send, self.cache)
+            deciding_model = self.model
+        return [
+            {COL_APP_KEY: listing.app_key, COL_FEATURE: cluster.value, COL_PREDICTED_FLAG: flags.get(cluster),
+             COL_MODEL: deciding_model, COL_REASONING: reasoning, COL_ERROR: error}
+            for cluster in LyngsCluster
+        ]
+
+
+def code_listings(listings: list[Listing], coder: Coder) -> pd.DataFrame:
     with ThreadPoolExecutor(MAX_WORKERS) as pool:
-        rows_per_listing = pool.map(lambda listing: code_listing(listing, index, example_count, model, send, cache), listings)
-        rows = [row for listing_rows in rows_per_listing for row in listing_rows]
+        rows = [row for listing_rows in pool.map(coder.code, listings) for row in listing_rows]
     return pd.DataFrame(rows, columns=OUTPUT_COLUMNS)
 
 
@@ -271,6 +371,11 @@ def main() -> None:
     parser.add_argument("--model", help="defaults to the provider's default model")
     parser.add_argument("--base-url", default=read_base_url())
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    parser.add_argument("--jev-first", action="store_true",
+                        help="ask Jev first and send only the apps it is unsure about to the chat model")
+    parser.add_argument("--jev-model", default=DEFAULT_JEV_MODEL)
+    parser.add_argument("--jev-min-confidence", type=float, default=DEFAULT_JEV_MIN_CONFIDENCE)
+    parser.add_argument("--jev-cache-dir", type=Path, default=DEFAULT_JEV_CACHE_DIR)
     args = parser.parse_args()
 
     model = args.model or DEFAULT_MODEL_BY_PROVIDER[args.provider]
@@ -281,13 +386,18 @@ def main() -> None:
                              pd.read_csv(args.coding))
     listings = to_listings(apps[in_fold(apps[COL_APP_KEY], args.apps_fold)])
 
-    coded = code_listings(listings, ExampleIndex(examples), args.example_count, model, meter,
-                          ResponseCache(args.cache_dir))
+    jev_meter = JevMeter(make_jev_asker(read_jev_api_key())) if args.jev_first else None
+    first_pass = JevFirstPass(jev_meter, JevCache(args.jev_cache_dir), args.jev_model, args.jev_min_confidence) if jev_meter else None
+    coded = code_listings(listings, Coder(ExampleIndex(examples), args.example_count, model, meter,
+                                          ResponseCache(args.cache_dir), first_pass))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     coded.to_csv(args.out, index=False)
     failed = coded.loc[coded[COL_ERROR] != "", COL_APP_KEY].nunique()
     print(f"[lyngs-coder] coded {len(listings)} apps from {len(examples)} examples -> {args.out} ({failed} apps failed)")
     print(f"[lyngs-coder] {model}: {meter.summary()}")
+    if jev_meter:
+        coded_by_jev = coded.loc[coded[COL_MODEL] == args.jev_model, COL_APP_KEY].nunique()
+        print(f"[lyngs-coder] {args.jev_model}: coded {coded_by_jev} apps alone; {jev_meter.summary()}")
 
 
 if __name__ == "__main__":
