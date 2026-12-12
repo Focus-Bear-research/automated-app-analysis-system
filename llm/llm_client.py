@@ -58,7 +58,7 @@ SEED = 20260101
 MAX_OUTPUT_TOKENS = 3000
 # Reasoning models reject a temperature and spend output tokens on thinking
 # before the answer, so they get their own limit and no sampling settings.
-REASONING_MODEL_PREFIXES: tuple[str, ...] = ("gpt-5", "o3")
+REASONING_MODEL_PREFIXES: tuple[str, ...] = ("gpt-5", "gpt-6", "o3")
 MAX_REASONING_OUTPUT_TOKENS = 12000
 REQUEST_TIMEOUT_SECONDS = 120.0
 

@@ -184,9 +184,11 @@ def test_a_jev_failure_falls_back_to_the_chat_model(tmp_path):
 
 
 def test_reasoning_models_get_no_temperature():
-    reasoning_payload = build_payload(ChatRequest("gpt-5.5-2026-04-23", "system", "user"))
-    assert "temperature" not in reasoning_payload
-    assert "max_completion_tokens" in reasoning_payload
+    for reasoning_model in ("gpt-5.5-2026-04-23", "gpt-6.2-sol"):
+        reasoning_payload = build_payload(ChatRequest(reasoning_model, "system", "user"))
+        assert "temperature" not in reasoning_payload
+        assert "max_tokens" not in reasoning_payload
+        assert "max_completion_tokens" in reasoning_payload
     chat_payload = build_payload(ChatRequest("gpt-4.1-mini-2025-04-14", "system", "user"))
     assert chat_payload["temperature"] == 0.0
     assert "max_tokens" in chat_payload
