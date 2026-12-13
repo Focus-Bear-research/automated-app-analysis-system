@@ -129,7 +129,10 @@ def fetch_http(url: str, attempts: int = 3) -> tuple[int | None, str, str | None
                 html = r.text
                 page_title = _title_from_html(html)
                 break
-        except Exception:
+        # Only network and protocol failures are worth retrying; anything else
+        # (a missing dependency, a bug) must surface rather than silently
+        # turn every site into an empty page.
+        except httpx.HTTPError:
             pass
         time.sleep(0.8 * (attempt + 1))
     return last_status, html, last_final, page_title
