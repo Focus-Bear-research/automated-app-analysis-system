@@ -43,8 +43,9 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from typesafe_sdk import AsyncTypeSafeClient, RetryPolicy, TypeSafeError  # noqa: E402
 
 from etl.app_names import load_app_names  # noqa: E402
-from etl.complaint_summary import assign_themes, summarise_by_app, summarise_market  # noqa: E402
+from etl.complaint_summary import assign_themes, sample_per_app, summarise_by_app, summarise_market  # noqa: E402
 from etl.complaint_themes import JEV_MODEL, PROMPT_VERSION, QUESTION  # noqa: E402
+from etl.praised_features import CORE_COMPETITOR_GROUPS  # noqa: E402
 from etl.review_corpus import load_review_corpus  # noqa: E402
 from etl.review_filters import filter_reviews  # noqa: E402
 
@@ -52,6 +53,7 @@ CURATED_DIR = Path(os.environ.get("CURATED_DIR", PROJECT_ROOT / "data" / "curate
 LABELS_CSV = CURATED_DIR / "competitor_complaint_labels.csv"
 SUMMARY_CSV = CURATED_DIR / "competitor_complaints_summary.csv"
 MARKET_CSV = CURATED_DIR / "competitor_complaints_market.csv"
+COMPETITOR_APPS_CSV = CURATED_DIR / "competitor_apps.csv"
 
 SAVE_EVERY = 100       # write answers to disk after this many new ones
 
@@ -160,6 +162,11 @@ async def classify(todo: pd.DataFrame, saved: pd.DataFrame, concurrency: int) ->
 # ---------------------------------------------------------------------
 # 3. Add up per app and theme
 # ---------------------------------------------------------------------
+def core_app_keys() -> set[str]:
+    groups = pd.read_csv(COMPETITOR_APPS_CSV, usecols=["app_key", "group"])
+    return set(groups.loc[groups["group"].isin(CORE_COMPETITOR_GROUPS), "app_key"])
+
+
 def summarise(bad: pd.DataFrame, labels: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     classified = assign_themes(bad, labels)
     if classified.empty:
@@ -178,6 +185,10 @@ def main():
                         help="only classify this many new reviews (cheap test run)")
     parser.add_argument("--concurrency", type=int, default=10,
                         help="how many Jev requests run at the same time (default 10)")
+    parser.add_argument("--max-per-app", type=int, default=None,
+                        help="classify at most this many (randomly chosen) new reviews per app")
+    parser.add_argument("--core-groups-only", action="store_true",
+                        help="only classify blockers, timers, habit, planner and ADHD apps")
     parser.add_argument("--summary-only", action="store_true",
                         help="don't call Jev; just rebuild the summary from saved answers")
     args = parser.parse_args()
@@ -187,6 +198,9 @@ def main():
 
     if not args.summary_only:
         todo = bad[~bad["review_id"].isin(labels["review_id"])]
+        if args.core_groups_only:
+            todo = todo[todo["app_key"].isin(core_app_keys())]
+        todo = sample_per_app(todo, args.max_per_app)
         if args.limit is not None:
             todo = todo.sample(n=min(args.limit, len(todo)), random_state=42)
         print(f"{len(labels):,} already classified, {len(todo):,} to send to Jev now.")

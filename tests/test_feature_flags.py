@@ -64,6 +64,11 @@ def test_no_feature_fires_on_a_bare_everyday_word(feature, word):
         (Feature.CROSS_DEVICE_SYNC, "sync with Google Calendar"),
         (Feature.REMINDERS, "block notifications from other apps"),
         (Feature.FOCUS_MODE, "improve your concentration"),
+        (Feature.REMINDERS, "silences rings, calls, alarms and other noise"),
+        (Feature.SOCIAL_COMPARISON, "please share with your friends; ranked by productivity level"),
+        (Feature.MOTIVATIONAL_PROMPTS, "a quote from our users: best app ever"),
+        (Feature.GOAL_SETTING, "our goal is to help you focus"),
+        (Feature.PENALTIES, "pay for a subscription"),
     ],
 )
 def test_known_false_positives_do_not_match(feature, text):
@@ -95,6 +100,18 @@ def test_known_false_positives_do_not_match(feature, text):
         (Feature.SCHEDULING, "Set a schedule to block apps at bedtime"),
         (Feature.CROSS_DEVICE_SYNC, "Sync across all your devices"),
         (Feature.FOCUS_MUSIC_NOISE, "White noise and lo-fi soundscapes"),
+        (Feature.BLOCKING, "Facebook feed blocking; lock the screen of the smartphone"),
+        (Feature.DISTRACTION_REMOVAL, "This extension hides the right sidebar"),
+        (Feature.DISTRACTION_REMOVAL, "A clean custom new tab page"),
+        (Feature.SCREEN_TIME, "keeps track of how much time you've spent on various sites"),
+        (Feature.TIMER, "a real-time counter showing your age"),
+        (Feature.GAMIFICATION, "30 minutes without your phone give you 1 point"),
+        (Feature.REWARDS, "collect cats in a cozy virtual home"),
+        (Feature.GOAL_SETTING, "Set goals for your digital life and get usage alerts"),
+        (Feature.MOTIVATIONAL_PROMPTS, "replaces your news feed with an inspiring quote"),
+        (Feature.MOTIVATIONAL_PROMPTS, "you will be redirected to a productive site"),
+        (Feature.SOCIAL_COMPARISON, "compare your stats with friends and see where you rank"),
+        (Feature.PENALTIES, "Punish yourself for wasting time; more exit penalty options"),
     ],
 )
 def test_explicit_feature_mentions_match(feature, text):

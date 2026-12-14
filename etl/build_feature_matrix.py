@@ -3,6 +3,11 @@
 Inputs, read from ``--in-dir`` by their registry file names only:
     features_heuristic.csv   required, from ``llm.feature_flags``
     features_llm.csv         optional, from ``llm.feature_llm``
+    features_lyngs_coder.csv optional, from ``llm.lyngs_coder``: the four Lyngs clusters only
+
+For a Lyngs cluster the coder's label wins, then the LLM's, then the one derived
+from the regex features: that is their order of agreement with the study's hand
+coding (docs/lyngs_comparison.md).
 
 Outputs, written to ``--out-dir``:
     features_long.csv                 one row per (app, feature) with its source
@@ -41,6 +46,7 @@ from llm.feature_registry import (
     FEATURES_HEURISTIC_CSV,
     FEATURES_LLM_CSV,
     FEATURES_LONG_CSV,
+    FEATURES_LYNGS_CODER_CSV,
     FEATURES_MATRIX_CONFIDENCE_CSV,
     FEATURES_MATRIX_FLAGS_CSV,
     FEATURES_MATRIX_REVIEW_HITS_CSV,
@@ -49,8 +55,10 @@ from llm.feature_registry import (
     HEURISTIC_FEATURES,
     HEURISTIC_TO_LYNGS,
     LLM_JUDGEMENT_STATUSES,
+    LYNGS_CLUSTERS,
     FlagSource,
 )
+from llm.lyngs_coder import COL_PREDICTED_FLAG
 
 LONG_COLUMNS: tuple[str, ...] = (COL_APP_KEY, COL_FEATURE, COL_FLAG, COL_CONFIDENCE, COL_REVIEW_HITS, COL_SOURCE)
 FEATURE_KEY: list[str] = [COL_APP_KEY, COL_FEATURE]
@@ -126,14 +134,34 @@ def load_llm_long(in_dir: Path) -> pd.DataFrame:
     )
 
 
-def combine_sources(heuristic: pd.DataFrame, llm: pd.DataFrame) -> pd.DataFrame:
-    """An LLM judgement replaces the regex flag for the same (app, feature) but
-    keeps the regex review-hit count, which the LLM does not produce."""
-    if llm.empty:
-        return heuristic
-    review_hits = heuristic.set_index(FEATURE_KEY)[COL_REVIEW_HITS]
-    llm = llm.drop(columns=COL_REVIEW_HITS).join(review_hits, on=FEATURE_KEY)
-    combined = pd.concat([heuristic, llm[list(LONG_COLUMNS)]], ignore_index=True)
+def load_lyngs_coder_long(in_dir: Path) -> pd.DataFrame:
+    """Lyngs coder labels in the long schema. Apps whose call failed have no
+    flag and are left out, so they fall back to the next source."""
+    path = in_dir / FEATURES_LYNGS_CODER_CSV
+    if not path.exists():
+        return pd.DataFrame(columns=list(LONG_COLUMNS))
+    coded = pd.read_csv(path).dropna(subset=[COL_PREDICTED_FLAG])
+    coded = coded[coded[COL_FEATURE].isin(LYNGS_CLUSTERS)]
+    return pd.DataFrame(
+        {
+            COL_APP_KEY: coded[COL_APP_KEY],
+            COL_FEATURE: coded[COL_FEATURE],
+            COL_FLAG: coded[COL_PREDICTED_FLAG].astype("Int64"),
+            COL_CONFIDENCE: pd.NA,
+            COL_REVIEW_HITS: pd.NA,
+            COL_SOURCE: FlagSource.LYNGS_CODER.value,
+        }
+    )
+
+
+def combine_sources(base: pd.DataFrame, preferred: pd.DataFrame) -> pd.DataFrame:
+    """A preferred judgement replaces the base flag for the same (app, feature)
+    but keeps the base review-hit count, which only the regex pass produces."""
+    if preferred.empty:
+        return base
+    review_hits = base.set_index(FEATURE_KEY)[COL_REVIEW_HITS]
+    preferred = preferred.drop(columns=COL_REVIEW_HITS).join(review_hits, on=FEATURE_KEY)
+    combined = pd.concat([base, preferred[list(LONG_COLUMNS)]], ignore_index=True)
     return combined.drop_duplicates(FEATURE_KEY, keep="last")
 
 
@@ -150,7 +178,7 @@ def complete_app_feature_grid(long: pd.DataFrame, app_keys: list[str]) -> pd.Dat
 def build_long_table(in_dir: Path, min_confidence: float, app_keys: list[str] | None) -> pd.DataFrame:
     heuristic = load_heuristic_long(in_dir, min_confidence)
     with_clusters = pd.concat([heuristic, derive_lyngs_clusters(heuristic)], ignore_index=True)
-    combined = combine_sources(with_clusters, load_llm_long(in_dir))
+    combined = combine_sources(combine_sources(with_clusters, load_llm_long(in_dir)), load_lyngs_coder_long(in_dir))
     all_app_keys = app_keys if app_keys is not None else sorted(combined[COL_APP_KEY].unique())
     return complete_app_feature_grid(combined, all_app_keys)
 

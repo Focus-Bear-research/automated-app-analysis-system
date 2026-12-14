@@ -98,3 +98,18 @@ def summarise_market(
     market["n_apps"] = len(app_shares)
     market = market.sort_values("mean_app_share", ascending=False).reset_index(names="theme")
     return market[MARKET_SUMMARY_COLUMNS]
+
+
+SAMPLE_SEED = 42
+
+
+def sample_per_app(reviews: pd.DataFrame, max_per_app: int | None, seed: int = SAMPLE_SEED) -> pd.DataFrame:
+    """At most `max_per_app` randomly chosen reviews of each app.
+
+    A random sample keeps each app's theme shares unbiased while bounding the
+    cost of classifying apps that have thousands of bad reviews.
+    """
+    if max_per_app is None:
+        return reviews
+    shuffled = reviews.sample(frac=1, random_state=seed)
+    return shuffled.groupby("app_key").head(max_per_app).sort_index()

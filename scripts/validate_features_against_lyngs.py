@@ -1,9 +1,15 @@
 """Compare our feature detection with the Lyngs et al. (2019) hand coding.
 
-The earlier check used 14 apps that the LLM prompt had been tuned on. This one
-uses every app from the original study that is still in its store: it fetches
-each app's current listing, runs the regex feature flags on it, derives the
-four Lyngs clusters, and scores them against the clusters the study coded.
+Two test sets, both scored on the study's four clusters:
+
+1. The August 2018 store listings of every app the study coded (from
+   scripts/build_lyngs_2018_snapshot.py): the text the coders had in front of
+   them. The apps are split in two by a hash of their URL. The keyword rules
+   are tuned on the development half only; the held-out half is the honest
+   figure.
+2. The current listings of the apps still in their store.
+
+The LLM extractor's labels are scored on both sets when its output files exist.
 
     .venv/bin/python scripts/validate_features_against_lyngs.py            # fetch listings, then score
     .venv/bin/python scripts/validate_features_against_lyngs.py --offline  # score the saved listings
@@ -29,12 +35,46 @@ from etl.agreement import to_markdown  # noqa: E402
 from etl.build_feature_matrix import derive_lyngs_clusters  # noqa: E402
 from etl.validate_feature_classification import PredictionStatus, score_predictions  # noqa: E402
 from llm.feature_flags import detect_features  # noqa: E402
-from llm.feature_registry import HEURISTIC_FEATURES, Feature, LyngsCluster  # noqa: E402
+from llm.feature_registry import HEURISTIC_FEATURES, HEURISTIC_TO_LYNGS, Feature  # noqa: E402
+from llm.lyngs_coder import (  # noqa: E402
+    COL_ERROR,
+    COL_PREDICTED_FLAG,
+    FEATURE_PRESENT,
+    FOLD_DEVELOPMENT,
+    FOLD_HELD_OUT,
+    LYNGS_COLUMN_PREFIXES,
+    fold_of,
+)
 
 SURVIVORSHIP_CSV = PROJECT_ROOT / "data" / "curated" / "survivorship_results.csv"
+SNAPSHOT_2018_CSV = PROJECT_ROOT / "data" / "curated" / "lyngs_2018_store_snapshot.csv"
 VALIDATION_DIR = PROJECT_ROOT / "data" / "validation"
 LISTINGS_CSV = VALIDATION_DIR / "lyngs_survivor_listings.csv"
 RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_survivors_regex.csv"
+RESULTS_2018_CSV = VALIDATION_DIR / "results" / "lyngs_2018_listings_regex.csv"
+LISTINGS_2018_CSV = VALIDATION_DIR / "lyngs_2018_listings.csv"
+# Each predictions file is made by: python -m llm.feature_llm --apps <the listings file> --out <this file>
+LLM_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_survivor_llm.csv"
+LLM_RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_survivors_llm.csv"
+LLM_PREDICTIONS_2018_CSV = VALIDATION_DIR / "lyngs_2018_llm.csv"
+LLM_RESULTS_2018_CSV = VALIDATION_DIR / "results" / "lyngs_2018_listings_llm.csv"
+# Made by llm/lyngs_coder.py on the held-out half, with examples from the development half only.
+CODER_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder.csv"
+# The same run with --jev-first: Jev codes the apps it is confident about, gpt-5.5 the rest.
+CODER_JEV_FIRST_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder_jev_first.csv"
+# --jev-first --jev-min-confidence 0: Jev codes every app.
+CODER_JEV_ONLY_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder_jev_only.csv"
+# --jev-first --provider claude-cli: what refresh_all.py runs.
+CODER_JEV_SONNET_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder_jev_sonnet.csv"
+COL_CODER = "coder"
+CODER_RUNS: dict[str, Path] = {
+    "gpt-5.5 codes every app": CODER_PREDICTIONS_CSV,
+    "Jev first, gpt-5.5 for the apps Jev is unsure about": CODER_JEV_FIRST_PREDICTIONS_CSV,
+    "Jev codes every app": CODER_JEV_ONLY_PREDICTIONS_CSV,
+    "Jev first, Sonnet 5.5 for the apps Jev is unsure about (the pipeline's coder)": CODER_JEV_SONNET_PREDICTIONS_CSV,
+}
+CODER_RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_2018_listings_coder.csv"
+LLM_STATUS_PRESENT = "present"
 REPORT_MD = PROJECT_ROOT / "docs" / "lyngs_comparison.md"
 
 STATUS_OPERATIONAL = "Operational"
@@ -43,15 +83,6 @@ STORE_APP_STORE = "Apple App Store"
 STORE_CHROME_WEB_STORE = "Chrome Web Store"
 # Store names as the feature detector expects them.
 DETECTOR_STORE = {STORE_GOOGLE_PLAY: "playstore", STORE_APP_STORE: "appstore", STORE_CHROME_WEB_STORE: "chromews"}
-
-# Column-name prefixes in the study's coding sheet -> cluster.
-LYNGS_COLUMN_PREFIXES: dict[LyngsCluster, tuple[str, ...]] = {
-    LyngsCluster.BLOCK_REMOVAL: ("Block", "Feature min", "Blacklist", "Whitelist"),
-    LyngsCluster.SELF_TRACKING: ("Self-tracking",),
-    LyngsCluster.GOAL_ADVANCEMENT: ("Goal-advancement",),
-    LyngsCluster.REWARD_PUNISHMENT: ("Reward/punish",),
-}
-FEATURE_PRESENT = 1
 
 PLAY_ID_PATTERN = re.compile(r"id=([\w.]+)")
 IOS_ID_PATTERN = re.compile(r"/id(\d+)")
@@ -123,6 +154,28 @@ def fetch_listings(apps: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=LISTING_COLUMNS)
 
 
+def listings_2018(apps: pd.DataFrame) -> pd.DataFrame:
+    """The 2018 listing of every app the study coded (it excluded a few after screening)."""
+    coded = apps[apps["Exclude"].isna()]
+    snapshot = pd.read_csv(SNAPSHOT_2018_CSV, usecols=["url", "description_2018"]).dropna()
+    merged = coded[["url", "store", "title"]].merge(snapshot, on="url")
+    return pd.DataFrame({"app_key": merged["url"], "store": merged["store"].map(DETECTOR_STORE),
+                         "title": merged["title"], "description": merged["description_2018"]})
+
+
+def score_by_fold(apps: pd.DataFrame, listings: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
+    """Metrics for one set of predictions on the 2018 listings, one block of rows per fold."""
+    folds = listings["app_key"].map(fold_of)
+    blocks = []
+    for fold in (FOLD_HELD_OUT, FOLD_DEVELOPMENT):
+        fold_listings = listings[folds == fold]
+        metrics = score(apps, fold_listings, predictions)
+        metrics.insert(0, "apps", len(fold_listings))
+        metrics.insert(0, "fold", fold)
+        blocks.append(metrics)
+    return pd.concat(blocks, ignore_index=True)
+
+
 def lyngs_clusters(apps: pd.DataFrame) -> pd.DataFrame:
     """Long table (app_key, feature, expected_flag): a cluster is present when
     the study coded any feature in it."""
@@ -145,15 +198,108 @@ def predicted_clusters(listings: pd.DataFrame) -> pd.DataFrame:
     return clusters.rename(columns={"flag": "predicted_flag"})[["app_key", "feature", "predicted_flag"]]
 
 
-def score(apps: pd.DataFrame, listings: pd.DataFrame) -> pd.DataFrame:
+def llm_predicted_clusters(predictions_csv: Path) -> pd.DataFrame:
+    """A cluster is present when the LLM asserts it, or any feature mapped to it, with a verified quote."""
+    labels = pd.read_csv(predictions_csv)
+    labels["predicted_flag"] = (labels["llm_status"] == LLM_STATUS_PRESENT).astype(int)
+    clusters = []
+    for cluster, features in HEURISTIC_TO_LYNGS.items():
+        evidence_for_cluster = [cluster.value, *(feature.value for feature in features)]
+        flags = labels[labels["feature"].isin(evidence_for_cluster)].groupby("app_key", as_index=False)["predicted_flag"].max()
+        clusters.append(flags.assign(feature=cluster.value))
+    return pd.concat(clusters, ignore_index=True)
+
+
+def coder_predicted_clusters(predictions_csv: Path) -> pd.DataFrame:
+    """The Lyngs coder's flags. An app whose call failed has no flag and is dropped, not scored as absent."""
+    predictions = pd.read_csv(predictions_csv)
+    return predictions[predictions[COL_ERROR].isna()][["app_key", "feature", COL_PREDICTED_FLAG]]
+
+
+def score_coder_runs(apps: pd.DataFrame, listings: pd.DataFrame) -> pd.DataFrame | None:
+    """Metrics of every coder run whose predictions exist, one block of rows per run."""
+    scored = [score_coder(apps, listings, predictions_csv).assign(**{COL_CODER: label})
+              for label, predictions_csv in CODER_RUNS.items() if predictions_csv.exists()]
+    return pd.concat(scored, ignore_index=True) if scored else None
+
+
+def score_coder(apps: pd.DataFrame, listings: pd.DataFrame, predictions_csv: Path) -> pd.DataFrame:
+    predictions = coder_predicted_clusters(predictions_csv)
+    coded_listings = listings[listings["app_key"].isin(predictions["app_key"])]
+    metrics = score(apps, coded_listings, predictions)
+    metrics.insert(0, "apps", len(coded_listings))
+    metrics.insert(0, "fold", FOLD_HELD_OUT)
+    return metrics
+
+
+def score(apps: pd.DataFrame, listings: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
     truth = lyngs_clusters(apps[apps["url"].isin(listings["app_key"])])
-    joined = truth.merge(predicted_clusters(listings), on=["app_key", "feature"], how="left")
+    joined = truth.merge(predictions, on=["app_key", "feature"], how="left")
     joined["prediction_status"] = PredictionStatus.OK.value
-    joined["predicted_flag"] = joined["predicted_flag"].astype(int)
+    joined["predicted_flag"] = joined["predicted_flag"].fillna(0).astype(int)
     return score_predictions(joined)
 
 
-def write_report(metrics: pd.DataFrame, listings: pd.DataFrame, n_survivors: int) -> None:
+def llm_section(llm_metrics: pd.DataFrame | None) -> list[str]:
+    if llm_metrics is None:
+        return []
+    return [
+        "## LLM extractor on today's listings of the surviving apps",
+        "",
+        to_markdown(llm_metrics.set_index("feature")[REPORT_COLUMNS]),
+        "",
+    ]
+
+
+def llm_2018_section(llm_metrics_2018: pd.DataFrame | None) -> list[str]:
+    if llm_metrics_2018 is None:
+        return []
+    return [
+        "## LLM extractor on the 2018 listings",
+        "",
+        "`llm/feature_llm.py` read the same descriptions. A cluster counts as present when the model",
+        "asserts it, or a feature mapped to it, and its evidence quote appears in the listing. The",
+        "model was not fitted to either half, but the feature definitions it is given were written",
+        "after looking at the development half, so the held-out half is again the figure to quote.",
+        "",
+        *fold_section(llm_metrics_2018, FOLD_HELD_OUT, "Held-out half"),
+        *fold_section(llm_metrics_2018, FOLD_DEVELOPMENT, "Development half"),
+    ]
+
+
+def coder_section(coder_metrics: pd.DataFrame | None) -> list[str]:
+    if coder_metrics is None:
+        return []
+    return [
+        "## Lyngs coder on the 2018 listings",
+        "",
+        "`llm/lyngs_coder.py` imitates the study rather than applying our own definitions: the model",
+        "gets the study's codebook and, for each app, the 25 most similar apps the study coded with",
+        "their codes. Only the held-out half was coded, and its examples came from the development",
+        "half alone, so no held-out app or code was seen.",
+        "",
+        "Jev (`llm/jev_client.py`) answers yes/no with a probability and costs about 7 US cents for",
+        "this half, against tens of dollars for gpt-5.5. With `--jev-first` it codes the apps where",
+        "it is at least 0.5 confident on all four clusters and gpt-5.5 codes the rest.",
+        "",
+        *[line for label, run_metrics in coder_metrics.groupby(COL_CODER, sort=False)
+          for line in fold_section(run_metrics, FOLD_HELD_OUT, f"Held-out half, {label}")],
+    ]
+
+
+def fold_section(metrics_2018: pd.DataFrame, fold: str, heading: str) -> list[str]:
+    fold_metrics = metrics_2018[metrics_2018["fold"] == fold]
+    return [
+        f"### {heading} ({int(fold_metrics['apps'].iloc[0])} apps)",
+        "",
+        to_markdown(fold_metrics.set_index("feature")[REPORT_COLUMNS]),
+        "",
+    ]
+
+
+def write_report(metrics_2018: pd.DataFrame, llm_metrics_2018: pd.DataFrame | None,
+                 coder_metrics: pd.DataFrame | None, metrics: pd.DataFrame, llm_metrics: pd.DataFrame | None,
+                 listings: pd.DataFrame, n_survivors: int) -> None:
     by_store = listings["store"].value_counts().to_dict()
     table = metrics.set_index("feature")[REPORT_COLUMNS]
     REPORT_MD.write_text("\n".join([
@@ -161,17 +307,30 @@ def write_report(metrics: pd.DataFrame, listings: pd.DataFrame, n_survivors: int
         "",
         "Generated by `scripts/validate_features_against_lyngs.py`.",
         "",
+        "Every table compares our four Lyngs clusters with the clusters the study's authors coded by hand.",
+        "",
+        "## Keyword rules on the 2018 listings",
+        "",
+        "The study's own August 2018 store scrape gives the listing text its coders saw. The apps are",
+        "split in half by a hash of their URL. The keyword rules were tuned on the development half;",
+        "the held-out half was scored afterwards and is the figure to quote.",
+        "",
+        *fold_section(metrics_2018, FOLD_HELD_OUT, "Held-out half"),
+        *fold_section(metrics_2018, FOLD_DEVELOPMENT, "Development half (tuned on, so optimistic)"),
+        *llm_2018_section(llm_metrics_2018),
+        *coder_section(coder_metrics),
+        "## Keyword rules on today's listings of the surviving apps",
+        "",
         f"Of the {n_survivors} apps from the study that are still listed, a current store description",
-        f"could be fetched for {len(listings)} ({by_store}). The regex feature flags were run on each",
-        "description and rolled up into the study's four clusters, then compared with the clusters the",
-        "study's authors coded by hand.",
+        f"could be fetched for {len(listings)} ({by_store}). Half of these apps are in the development",
+        "half above, so this table is partly in-sample.",
         "",
         to_markdown(table),
         "",
-        "Read with these limits in mind: the study coded the apps in 2018 and listings have changed since;",
-        "the study coded what an app *does* (from using it), while we read what its listing *says*; and",
-        "the `distraction_removal` and `usage_limits` patterns were added after reading the misses on",
-        "these same apps, so the block/removal row is partly in-sample.",
+        *llm_section(llm_metrics),
+        "Limits: the study coded what an app *does* (from using it) while we read what its listing",
+        "*says*, so features a listing never mentions (a blocker's praise or blame messages, for",
+        "example) cannot be found; and today's listings describe apps that have changed since 2018.",
         "",
     ]))
 
@@ -187,11 +346,31 @@ def main() -> None:
         fetch_listings(survivors).to_csv(LISTINGS_CSV, index=False)
     listings = pd.read_csv(LISTINGS_CSV)
 
-    metrics = score(apps, listings)
     RESULTS_CSV.parent.mkdir(parents=True, exist_ok=True)
+    listings_from_2018 = listings_2018(apps)
+    listings_from_2018.to_csv(LISTINGS_2018_CSV, index=False)
+    metrics_2018 = score_by_fold(apps, listings_from_2018, predicted_clusters(listings_from_2018))
+    metrics_2018.to_csv(RESULTS_2018_CSV, index=False)
+    metrics = score(apps, listings, predicted_clusters(listings))
     metrics.to_csv(RESULTS_CSV, index=False)
-    write_report(metrics, listings, len(survivors))
-    print(metrics.to_string(index=False))
+
+    llm_metrics_2018 = None
+    if LLM_PREDICTIONS_2018_CSV.exists():
+        llm_metrics_2018 = score_by_fold(apps, listings_from_2018, llm_predicted_clusters(LLM_PREDICTIONS_2018_CSV))
+        llm_metrics_2018.to_csv(LLM_RESULTS_2018_CSV, index=False)
+    coder_metrics = score_coder_runs(apps, listings_from_2018)
+    if coder_metrics is not None:
+        coder_metrics.to_csv(CODER_RESULTS_CSV, index=False)
+    llm_metrics = None
+    if LLM_PREDICTIONS_CSV.exists():
+        llm_metrics = score(apps, listings, llm_predicted_clusters(LLM_PREDICTIONS_CSV))
+        llm_metrics.to_csv(LLM_RESULTS_CSV, index=False)
+
+    write_report(metrics_2018, llm_metrics_2018, coder_metrics, metrics, llm_metrics, listings, len(survivors))
+    fold_columns = ["fold", "feature", *REPORT_COLUMNS]
+    for table in (metrics_2018[fold_columns], llm_metrics_2018, coder_metrics, metrics, llm_metrics):
+        if table is not None:
+            print(table[[column for column in fold_columns if column in table.columns]].to_string(index=False))
     print(f"Saved: {REPORT_MD.relative_to(PROJECT_ROOT)}")
 
 
