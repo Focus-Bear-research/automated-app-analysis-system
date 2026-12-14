@@ -192,3 +192,18 @@ def test_reasoning_models_get_no_temperature():
     chat_payload = build_payload(ChatRequest("gpt-4.1-mini-2025-04-14", "system", "user"))
     assert chat_payload["temperature"] == 0.0
     assert "max_tokens" in chat_payload
+
+
+SUMMARISED = CodedExample(BLOCKER.listing, BLOCKER.sub_features, summary="blocks sites; shows an angry face when blocked")
+
+
+def test_the_chat_prompt_shows_the_coders_summary_and_the_jev_request_does_not():
+    listing = Listing("new", "New tool", "blocks sites")
+    assert "Coders' one-line summary: blocks sites; shows an angry face" in build_user_prompt(listing, [SUMMARISED])
+    assert "angry face" not in build_jev_request(listing, [SUMMARISED], JEV_MODEL).state["worked_examples"]
+
+
+def test_examples_carry_the_summary_from_the_coding_sheet():
+    listings = pd.DataFrame({"app_key": ["a"], "title": ["A"], "description": ["blocks sites"]})
+    coding = pd.DataFrame({"url": ["a"], "summary": ["blocks sites on a list"], "Block": [1]})
+    assert load_examples(listings, coding)[0].summary == "blocks sites on a list"

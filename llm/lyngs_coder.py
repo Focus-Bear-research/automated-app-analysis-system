@@ -14,19 +14,30 @@ stays unseen):
         --apps-fold held_out --examples-fold development \
         --out data/validation/lyngs_2018_coder.csv
 
-Calls go to AWS Bedrock by default. The 91% in docs/lyngs_comparison.md was
-measured with ``--provider openai --model gpt-5.5-2026-04-23``, which is not
-the default because coding all 729 apps with it cost tens of dollars; those
-replies are in the cache, so that command still reproduces the figure for free.
-Each run ends by printing how many paid calls and tokens it used.
+The pipeline's coder is Jev first, then Sonnet 5.5 for the apps Jev is unsure about:
 
-``--jev-first`` asks Jev (``llm/jev_client.py``) before the chat model and only
-sends on the apps Jev is unsure about. On the held-out half Jev alone agrees
-with the study about 90% of the time for about 7 US cents; with gpt-5.5 coding
-the 41% of apps where Jev is under 0.5 confident on any cluster, agreement is
-91.0%, against 91.1% for gpt-5.5 coding every app. Jev's probabilities vary a
-little between calls (about half a point of agreement), so its replies are
-cached too.
+    python -m llm.lyngs_coder --jev-first --provider claude-cli --apps ... --out ...
+
+Jev (``llm/jev_client.py``) answers the four cluster questions with a
+probability for a fraction of a cent per app. An app goes to the chat model
+only when Jev is under 0.5 confident on any cluster. Held-out half (188 apps;
+tables in docs/lyngs_comparison.md):
+
+    gpt-5.5 on every app                   91.1%  kappa 0.82
+    Jev on every app                       90.3%  kappa 0.80
+    Jev first, gpt-5.5 for unsure apps     91.0%  kappa 0.81
+    Jev first, Sonnet 5.5 for unsure apps  92.3%  kappa 0.84
+
+``--provider claude-cli`` calls the local ``claude`` CLI, so it needs a Claude
+Code login and no API key; ``bedrock`` (the default) and ``openai`` also work.
+The chat model's examples include the coders' one-line summary of each tool.
+The gpt-5.5 rows were measured before that was added, so their cached replies
+no longer replay; their predictions are kept in data/validation/.
+
+About 92% is the ceiling from listing text: the coders installed each tool and
+coded what they saw in use (block-page messages, countdowns), which listings,
+developer websites and store screenshots mostly do not show. Stronger models
+(Opus 5.5, Fable 5.2) score the same as Sonnet.
 """
 from __future__ import annotations
 
@@ -92,6 +103,7 @@ FOLD_DEVELOPMENT = "development"
 FOLD_HELD_OUT = "held_out"
 
 COL_URL = "url"
+COL_SUMMARY = "summary"
 COL_TITLE = "title"
 COL_DESCRIPTION = "description"
 COL_PREDICTED_FLAG = "predicted_flag"
@@ -165,6 +177,8 @@ class CodedExample:
 
     listing: Listing
     sub_features: dict[LyngsCluster, tuple[str, ...]]
+    # The coders' own one-line description of the tool, written after using it.
+    summary: str = ""
 
 
 @dataclass(frozen=True)
@@ -207,7 +221,9 @@ def coded_sub_features(coding_row: pd.Series) -> dict[LyngsCluster, tuple[str, .
 def load_examples(listings: pd.DataFrame, coding: pd.DataFrame) -> list[CodedExample]:
     coding_by_url = coding.drop_duplicates(COL_URL).set_index(COL_URL)
     coded = listings[listings[COL_APP_KEY].isin(coding_by_url.index)]
-    return [CodedExample(listing, coded_sub_features(coding_by_url.loc[listing.app_key])) for listing in to_listings(coded)]
+    summaries = coding_by_url[COL_SUMMARY].fillna("") if COL_SUMMARY in coding_by_url else {}
+    return [CodedExample(listing, coded_sub_features(coding_by_url.loc[listing.app_key]), summaries.get(listing.app_key, ""))
+            for listing in to_listings(coded)]
 
 
 class ExampleIndex:
@@ -242,13 +258,16 @@ class ExampleIndex:
         return [example for example in ranked if example.listing.app_key != listing.app_key][:count]
 
 
-def format_example(example: CodedExample) -> str:
+def format_example(example: CodedExample, with_summary: bool = False) -> str:
+    """``with_summary`` adds the coders' description, which shows what they saw in use that the listing omits."""
     answer = {cluster.value: bool(sub_features) for cluster, sub_features in example.sub_features.items()}
     coded = "; ".join(name for sub_features in example.sub_features.values() for name in sub_features) or "none"
+    summary_lines = [f"Coders' one-line summary: {example.summary}"] if with_summary else []
     return "\n".join([
         "<example>",
         f"Title: {example.listing.title}",
         f"Listing: {example.listing.description[:MAX_EXAMPLE_LISTING_CHARS]}",
+        *summary_lines,
         f"Coded sub-features: {coded}",
         f"Answer: {json.dumps(answer)}",
         "</example>",
@@ -257,15 +276,15 @@ def format_example(example: CodedExample) -> str:
 
 def build_user_prompt(listing: Listing, nearest_examples: list[CodedExample]) -> str:
     return (
-        f"Worked examples coded by the original coders:\n\n{format_examples(nearest_examples)}\n\n"
+        f"Worked examples coded by the original coders:\n\n{format_examples(nearest_examples, with_summary=True)}\n\n"
         f"Now code this tool.\n\nTitle: {listing.title}\nListing: {listing.description[:MAX_TARGET_LISTING_CHARS]}\n\n"
         f"{REPLY_INSTRUCTION}"
     )
 
 
-def format_examples(nearest_examples: list[CodedExample]) -> str:
+def format_examples(nearest_examples: list[CodedExample], with_summary: bool = False) -> str:
     # The closest example goes last, next to the listing being coded.
-    return "\n\n".join(format_example(example) for example in reversed(nearest_examples))
+    return "\n\n".join(format_example(example, with_summary) for example in reversed(nearest_examples))
 
 
 def build_jev_request(listing: Listing, nearest_examples: list[CodedExample], model: str) -> JevRequest:

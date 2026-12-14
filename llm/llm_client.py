@@ -14,6 +14,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import subprocess
+import tempfile
 import threading
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
@@ -28,11 +30,27 @@ from tenacity import Retrying, retry_if_exception_type, stop_after_attempt, wait
 DEFAULT_MODEL = "gpt-4.1-mini-2025-04-14"
 PROVIDER_BEDROCK = "bedrock"
 PROVIDER_OPENAI = "openai"
-PROVIDERS: tuple[str, ...] = (PROVIDER_BEDROCK, PROVIDER_OPENAI)
+# The local Claude Code CLI in print mode: uses the machine's Claude login, so
+# it needs no API key and bills the Claude plan, not an API account.
+PROVIDER_CLAUDE_CLI = "claude-cli"
+PROVIDERS: tuple[str, ...] = (PROVIDER_BEDROCK, PROVIDER_OPENAI, PROVIDER_CLAUDE_CLI)
 DEFAULT_PROVIDER = PROVIDER_BEDROCK
 # Cross-region inference profile, as used by the systematic-review pipeline.
 DEFAULT_BEDROCK_MODEL = "us.anthropic.claude-sonnet-4-6"
-DEFAULT_MODEL_BY_PROVIDER: dict[str, str] = {PROVIDER_BEDROCK: DEFAULT_BEDROCK_MODEL, PROVIDER_OPENAI: DEFAULT_MODEL}
+DEFAULT_CLAUDE_CLI_MODEL = "claude-sonnet-5-5"
+DEFAULT_MODEL_BY_PROVIDER: dict[str, str] = {
+    PROVIDER_BEDROCK: DEFAULT_BEDROCK_MODEL,
+    PROVIDER_OPENAI: DEFAULT_MODEL,
+    PROVIDER_CLAUDE_CLI: DEFAULT_CLAUDE_CLI_MODEL,
+}
+CLAUDE_CLI_EXECUTABLE = "claude"
+CLAUDE_CLI_EFFORT = "high"
+CLAUDE_CLI_TIMEOUT_SECONDS = 900.0
+# No tools, no user or project settings and no MCP servers: the call must carry
+# only the two prompts, or CLAUDE.md files and memories would leak into coding.
+CLAUDE_CLI_ISOLATION_FLAGS: tuple[str, ...] = (
+    "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json",
+)
 BEDROCK_REGION_ENV_VAR = "AWS_REGION"
 DEFAULT_BEDROCK_REGION = "us-east-1"
 BEDROCK_SERVICE = "bedrock-runtime"
@@ -267,10 +285,53 @@ def read_bedrock_region() -> str:
     return os.environ.get(BEDROCK_REGION_ENV_VAR, DEFAULT_BEDROCK_REGION)
 
 
+def build_claude_cli_command(request: ChatRequest) -> list[str]:
+    return [CLAUDE_CLI_EXECUTABLE, "-p", "--model", request.model, "--effort", CLAUDE_CLI_EFFORT,
+            "--system-prompt", request.system_prompt, *CLAUDE_CLI_ISOLATION_FLAGS]
+
+
+def parse_claude_cli_output(stdout: str) -> ChatReply:
+    """
+    Raises:
+        LlmTransientError: the CLI printed no JSON or reported an error (rate limit, overload, login expired).
+    """
+    try:
+        result = json.loads(stdout)
+        if result["is_error"]:
+            raise LlmTransientError(f"claude CLI error: {str(result.get('result'))[:200]}")
+        usage = result.get("usage", {})
+        input_tokens = sum(usage.get(key, 0) for key in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+        return ChatReply(text=result["result"], finish_reason="stop",
+                         input_tokens=input_tokens, output_tokens=usage.get("output_tokens", 0))
+    except (json.JSONDecodeError, KeyError, TypeError) as error:
+        raise LlmTransientError(f"unreadable claude CLI output: {stdout[:200]!r}") from error
+
+
+def run_claude_cli_once(request: ChatRequest) -> ChatReply:
+    try:
+        # A fresh temporary directory, so no CLAUDE.md is discovered from the working directory.
+        with tempfile.TemporaryDirectory() as empty_directory:
+            completed = subprocess.run(build_claude_cli_command(request), input=request.user_prompt, capture_output=True,
+                                       text=True, cwd=empty_directory, timeout=CLAUDE_CLI_TIMEOUT_SECONDS, check=False)
+    except FileNotFoundError as error:
+        raise LlmRequestError(f"the {CLAUDE_CLI_EXECUTABLE!r} CLI is not installed") from error
+    except subprocess.TimeoutExpired as error:
+        raise LlmTransientError("claude CLI timed out") from error
+    return parse_claude_cli_output(completed.stdout)
+
+
+def make_claude_cli_sender() -> SendChat:
+    """A sender that retries transient failures with exponential backoff."""
+    retrying = retry_transient_failures()
+    return lambda request: retrying(run_claude_cli_once, request)
+
+
 def make_sender(provider: str, base_url: str) -> SendChat:
     """The sender for a provider. Exits with a clear message when OpenAI is chosen without a key."""
     if provider == PROVIDER_BEDROCK:
         return make_bedrock_sender(make_bedrock_client(read_bedrock_region()))
+    if provider == PROVIDER_CLAUDE_CLI:
+        return make_claude_cli_sender()
     api_key = read_api_key()
     if not api_key:
         raise SystemExit(f"{API_KEY_ENV_VAR} is not set")

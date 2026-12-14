@@ -98,6 +98,16 @@ it is at least 0.5 confident on all four clusters and gpt-5.5 codes the rest.
 | self_tracking | 188 | 47 | 3 | 22 | 116 | 0.94 | 0.681 | 0.696 | 0.867 | 0.633 |
 | ALL | 752 | 258 | 21 | 52 | 421 | 0.925 | 0.832 | 0.797 | 0.903 | 0.588 |
 
+### Held-out half, Jev first, Sonnet 5.5 for the apps Jev is unsure about (the pipeline's coder) (188 apps)
+
+| feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| block_removal | 188 | 137 | 4 | 3 | 44 | 0.972 | 0.979 | 0.901 | 0.963 | 0.745 |
+| goal_advancement | 188 | 53 | 7 | 8 | 120 | 0.883 | 0.869 | 0.817 | 0.92 | 0.676 |
+| reward_punishment | 188 | 27 | 3 | 13 | 145 | 0.9 | 0.675 | 0.72 | 0.915 | 0.787 |
+| self_tracking | 188 | 55 | 6 | 14 | 113 | 0.902 | 0.797 | 0.765 | 0.894 | 0.633 |
+| ALL | 752 | 272 | 20 | 38 | 422 | 0.932 | 0.877 | 0.839 | 0.923 | 0.588 |
+
 ## Keyword rules on today's listings of the surviving apps
 
 Of the 72 apps from the study that are still listed, a current store description

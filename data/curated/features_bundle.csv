@@ -25,7 +25,7 @@ play:ai.momental,goal_setting,0,0.9,0,llm,playstore,Momental: Meditation & Sleep
 play:ai.momental,motivational_prompts,0,0.9,0,llm,playstore,Momental: Meditation & Sleep,4.4,0,1000,0.75
 play:ai.momental,social_comparison,0,0.9,0,llm,playstore,Momental: Meditation & Sleep,4.4,0,1000,0.75
 play:ai.momental,penalties,0,0.9,0,llm,playstore,Momental: Meditation & Sleep,4.4,0,1000,0.75
-play:ai.momental,block_removal,1,,0,lyngs_coder,playstore,Momental: Meditation & Sleep,4.4,0,1000,0.75
+play:ai.momental,block_removal,0,,0,lyngs_coder,playstore,Momental: Meditation & Sleep,4.4,0,1000,0.75
 play:ai.momental,self_tracking,1,,0,lyngs_coder,playstore,Momental: Meditation & Sleep,4.4,0,1000,0.75
 play:ai.momental,goal_advancement,0,,0,lyngs_coder,playstore,Momental: Meditation & Sleep,4.4,0,1000,0.75
 play:ai.momental,reward_punishment,1,,0,lyngs_coder,playstore,Momental: Meditation & Sleep,4.4,0,1000,0.75
@@ -207,7 +207,7 @@ play:app.kids360.parent,social_comparison,0,1.0,0,llm,playstore,Kids360: Parenta
 play:app.kids360.parent,penalties,0,1.0,0,llm,playstore,Kids360: Parental Control App,4.5,202000,5000000,1.0
 play:app.kids360.parent,block_removal,1,,0,lyngs_coder,playstore,Kids360: Parental Control App,4.5,202000,5000000,1.0
 play:app.kids360.parent,self_tracking,1,,0,lyngs_coder,playstore,Kids360: Parental Control App,4.5,202000,5000000,1.0
-play:app.kids360.parent,goal_advancement,0,,0,lyngs_coder,playstore,Kids360: Parental Control App,4.5,202000,5000000,1.0
+play:app.kids360.parent,goal_advancement,1,,0,lyngs_coder,playstore,Kids360: Parental Control App,4.5,202000,5000000,1.0
 play:app.kids360.parent,reward_punishment,0,,0,lyngs_coder,playstore,Kids360: Parental Control App,4.5,202000,5000000,1.0
 play:app.routineflow.routineflow,blocking,0,0.95,0,llm,playstore,RoutineFlow: Routine for ADHD,4.3,15000,500000,1.0
 play:app.routineflow.routineflow,timer,1,1.0,0,llm,playstore,RoutineFlow: Routine for ADHD,4.3,15000,500000,1.0
@@ -387,7 +387,7 @@ play:cc.forestapp,social_comparison,0,0.0,0,heuristic,playstore,Forest: Focus fo
 play:cc.forestapp,penalties,1,0.95,0,llm,playstore,Forest: Focus for Productivity,4.5,785000,10000000,1.0
 play:cc.forestapp,block_removal,1,,0,lyngs_coder,playstore,Forest: Focus for Productivity,4.5,785000,10000000,1.0
 play:cc.forestapp,self_tracking,1,,0,lyngs_coder,playstore,Forest: Focus for Productivity,4.5,785000,10000000,1.0
-play:cc.forestapp,goal_advancement,0,,0,lyngs_coder,playstore,Forest: Focus for Productivity,4.5,785000,10000000,1.0
+play:cc.forestapp,goal_advancement,1,,0,lyngs_coder,playstore,Forest: Focus for Productivity,4.5,785000,10000000,1.0
 play:cc.forestapp,reward_punishment,1,,0,lyngs_coder,playstore,Forest: Focus for Productivity,4.5,785000,10000000,1.0
 play:cn.wps.moffice_eng,blocking,0,1.0,0,llm,playstore,"WPS Office-PDF, Word, Sheet",4.6,5740000,50000000,0.2
 play:cn.wps.moffice_eng,timer,0,1.0,0,llm,playstore,"WPS Office-PDF, Word, Sheet",4.6,5740000,50000000,0.2
@@ -536,7 +536,7 @@ play:co.thefabulous.app,motivational_prompts,1,0.9,0,llm,playstore,Fabulous Dail
 play:co.thefabulous.app,social_comparison,1,0.9,0,llm,playstore,Fabulous Daily Routine Planner,4.1,581000,10000000,1.0
 play:co.thefabulous.app,penalties,0,0.95,0,llm,playstore,Fabulous Daily Routine Planner,4.1,581000,10000000,1.0
 play:co.thefabulous.app,block_removal,0,,0,lyngs_coder,playstore,Fabulous Daily Routine Planner,4.1,581000,10000000,1.0
-play:co.thefabulous.app,self_tracking,1,,0,lyngs_coder,playstore,Fabulous Daily Routine Planner,4.1,581000,10000000,1.0
+play:co.thefabulous.app,self_tracking,0,,0,lyngs_coder,playstore,Fabulous Daily Routine Planner,4.1,581000,10000000,1.0
 play:co.thefabulous.app,goal_advancement,1,,0,lyngs_coder,playstore,Fabulous Daily Routine Planner,4.1,581000,10000000,1.0
 play:co.thefabulous.app,reward_punishment,0,,0,lyngs_coder,playstore,Fabulous Daily Routine Planner,4.1,581000,10000000,1.0
 play:co.zeitic.focusmeter,blocking,0,1.0,0,llm,playstore,Focusmeter: Pomodoro Timer,4.6,3620,100000,1.0
@@ -716,7 +716,7 @@ play:com.alarmclock.xtreme.free,motivational_prompts,0,1.0,0,llm,playstore,Alarm
 play:com.alarmclock.xtreme.free,social_comparison,0,1.0,0,llm,playstore,Alarm Clock Xtreme & Timer,4.5,1210000,50000000,0.2
 play:com.alarmclock.xtreme.free,penalties,0,1.0,0,llm,playstore,Alarm Clock Xtreme & Timer,4.5,1210000,50000000,0.2
 play:com.alarmclock.xtreme.free,block_removal,0,,0,lyngs_coder,playstore,Alarm Clock Xtreme & Timer,4.5,1210000,50000000,0.2
-play:com.alarmclock.xtreme.free,self_tracking,0,,0,lyngs_coder,playstore,Alarm Clock Xtreme & Timer,4.5,1210000,50000000,0.2
+play:com.alarmclock.xtreme.free,self_tracking,1,,0,lyngs_coder,playstore,Alarm Clock Xtreme & Timer,4.5,1210000,50000000,0.2
 play:com.alarmclock.xtreme.free,goal_advancement,1,,0,lyngs_coder,playstore,Alarm Clock Xtreme & Timer,4.5,1210000,50000000,0.2
 play:com.alarmclock.xtreme.free,reward_punishment,0,,0,lyngs_coder,playstore,Alarm Clock Xtreme & Timer,4.5,1210000,50000000,0.2
 play:com.alt.goodmorning,blocking,0,0.9,0,llm,playstore,"Routine Planner, Habit Tracker",4.4,16100,1000000,1.0
@@ -806,7 +806,7 @@ play:com.apalon.to.do.list,motivational_prompts,1,0.8,0,llm,playstore,Productive
 play:com.apalon.to.do.list,social_comparison,0,0.9,0,llm,playstore,Productive - Habit tracker,3.7,20100,1000000,1.0
 play:com.apalon.to.do.list,penalties,0,0.9,0,llm,playstore,Productive - Habit tracker,3.7,20100,1000000,1.0
 play:com.apalon.to.do.list,block_removal,0,,0,lyngs_coder,playstore,Productive - Habit tracker,3.7,20100,1000000,1.0
-play:com.apalon.to.do.list,self_tracking,0,,0,lyngs_coder,playstore,Productive - Habit tracker,3.7,20100,1000000,1.0
+play:com.apalon.to.do.list,self_tracking,1,,0,lyngs_coder,playstore,Productive - Habit tracker,3.7,20100,1000000,1.0
 play:com.apalon.to.do.list,goal_advancement,1,,0,lyngs_coder,playstore,Productive - Habit tracker,3.7,20100,1000000,1.0
 play:com.apalon.to.do.list,reward_punishment,1,,0,lyngs_coder,playstore,Productive - Habit tracker,3.7,20100,1000000,1.0
 play:com.app.floatingapptimer.com,blocking,1,0.95,0,llm,playstore,Screen time: App blocking,4.1,15800,1000000,0.9
@@ -1078,7 +1078,7 @@ play:com.camhart.pornblocker,penalties,0,1.0,0,llm,playstore,Truple Porn Filter 
 play:com.camhart.pornblocker,block_removal,1,,0,lyngs_coder,playstore,Truple Porn Filter / Blocker,4.4,2500,100000,0.8
 play:com.camhart.pornblocker,self_tracking,0,,0,lyngs_coder,playstore,Truple Porn Filter / Blocker,4.4,2500,100000,0.8
 play:com.camhart.pornblocker,goal_advancement,0,,0,lyngs_coder,playstore,Truple Porn Filter / Blocker,4.4,2500,100000,0.8
-play:com.camhart.pornblocker,reward_punishment,1,,0,lyngs_coder,playstore,Truple Porn Filter / Blocker,4.4,2500,100000,0.8
+play:com.camhart.pornblocker,reward_punishment,0,,0,lyngs_coder,playstore,Truple Porn Filter / Blocker,4.4,2500,100000,0.8
 play:com.canopy.vpn.filter.parent,blocking,1,1.0,0,llm,playstore,Canopy - Parental Control App,4.1,1070,100000,1.0
 play:com.canopy.vpn.filter.parent,timer,0,0.9,0,llm,playstore,Canopy - Parental Control App,4.1,1070,100000,1.0
 play:com.canopy.vpn.filter.parent,pomodoro,0,1.0,0,llm,playstore,Canopy - Parental Control App,4.1,1070,100000,1.0
@@ -1136,7 +1136,7 @@ play:com.changecollective.tenpercenthappier,motivational_prompts,0,0.9,0,llm,pla
 play:com.changecollective.tenpercenthappier,social_comparison,0,0.9,0,llm,playstore,Happier Meditation,4.8,18500,500000,0.35
 play:com.changecollective.tenpercenthappier,penalties,0,0.9,0,llm,playstore,Happier Meditation,4.8,18500,500000,0.35
 play:com.changecollective.tenpercenthappier,block_removal,0,,0,lyngs_coder,playstore,Happier Meditation,4.8,18500,500000,0.35
-play:com.changecollective.tenpercenthappier,self_tracking,1,,0,lyngs_coder,playstore,Happier Meditation,4.8,18500,500000,0.35
+play:com.changecollective.tenpercenthappier,self_tracking,0,,0,lyngs_coder,playstore,Happier Meditation,4.8,18500,500000,0.35
 play:com.changecollective.tenpercenthappier,goal_advancement,1,,0,lyngs_coder,playstore,Happier Meditation,4.8,18500,500000,0.35
 play:com.changecollective.tenpercenthappier,reward_punishment,0,,0,lyngs_coder,playstore,Happier Meditation,4.8,18500,500000,0.35
 play:com.chois.soulspace,blocking,0,0.9,0,llm,playstore,Soulspace Prayer & Meditation,4.8,5920,50000,0.3
@@ -1226,7 +1226,7 @@ play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatch
 play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,social_comparison,0,1.0,0,llm,playstore,Timer Stopwatch App - Sound,4.4,4720,1000000,1.0
 play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,penalties,0,1.0,0,llm,playstore,Timer Stopwatch App - Sound,4.4,4720,1000000,1.0
 play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,block_removal,0,,0,lyngs_coder,playstore,Timer Stopwatch App - Sound,4.4,4720,1000000,1.0
-play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,self_tracking,1,,0,lyngs_coder,playstore,Timer Stopwatch App - Sound,4.4,4720,1000000,1.0
+play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,self_tracking,0,,0,lyngs_coder,playstore,Timer Stopwatch App - Sound,4.4,4720,1000000,1.0
 play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,goal_advancement,0,,0,lyngs_coder,playstore,Timer Stopwatch App - Sound,4.4,4720,1000000,1.0
 play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,reward_punishment,0,,0,lyngs_coder,playstore,Timer Stopwatch App - Sound,4.4,4720,1000000,1.0
 play:com.digitalchemy.timerplus,blocking,0,1.0,0,llm,playstore,Multi Timer: Timer + Stopwatch,4.6,21100,1000000,1.0
@@ -1256,7 +1256,7 @@ play:com.digitalchemy.timerplus,motivational_prompts,0,1.0,0,llm,playstore,Multi
 play:com.digitalchemy.timerplus,social_comparison,0,1.0,0,llm,playstore,Multi Timer: Timer + Stopwatch,4.6,21100,1000000,1.0
 play:com.digitalchemy.timerplus,penalties,0,1.0,0,llm,playstore,Multi Timer: Timer + Stopwatch,4.6,21100,1000000,1.0
 play:com.digitalchemy.timerplus,block_removal,0,,0,lyngs_coder,playstore,Multi Timer: Timer + Stopwatch,4.6,21100,1000000,1.0
-play:com.digitalchemy.timerplus,self_tracking,1,,0,lyngs_coder,playstore,Multi Timer: Timer + Stopwatch,4.6,21100,1000000,1.0
+play:com.digitalchemy.timerplus,self_tracking,0,,0,lyngs_coder,playstore,Multi Timer: Timer + Stopwatch,4.6,21100,1000000,1.0
 play:com.digitalchemy.timerplus,goal_advancement,0,,0,lyngs_coder,playstore,Multi Timer: Timer + Stopwatch,4.6,21100,1000000,1.0
 play:com.digitalchemy.timerplus,reward_punishment,0,,0,lyngs_coder,playstore,Multi Timer: Timer + Stopwatch,4.6,21100,1000000,1.0
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,blocking,0,1.0,0,llm,playstore,Disney Magic Timer by Oral-B,4.2,59000,5000000,0.775
@@ -1286,9 +1286,9 @@ play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,motivational_prompts,0,1.0
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,social_comparison,0,1.0,0,llm,playstore,Disney Magic Timer by Oral-B,4.2,59000,5000000,0.775
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,penalties,0,1.0,0,llm,playstore,Disney Magic Timer by Oral-B,4.2,59000,5000000,0.775
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,block_removal,0,,0,lyngs_coder,playstore,Disney Magic Timer by Oral-B,4.2,59000,5000000,0.775
-play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,self_tracking,0,,0,lyngs_coder,playstore,Disney Magic Timer by Oral-B,4.2,59000,5000000,0.775
+play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,self_tracking,1,,0,lyngs_coder,playstore,Disney Magic Timer by Oral-B,4.2,59000,5000000,0.775
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,goal_advancement,0,,0,lyngs_coder,playstore,Disney Magic Timer by Oral-B,4.2,59000,5000000,0.775
-play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,reward_punishment,0,,0,lyngs_coder,playstore,Disney Magic Timer by Oral-B,4.2,59000,5000000,0.775
+play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,reward_punishment,1,,0,lyngs_coder,playstore,Disney Magic Timer by Oral-B,4.2,59000,5000000,0.775
 play:com.donutdog,blocking,0,0.9,0,llm,playstore,Focus Dog: Productivity Timer,4.5,2120,100000,1.0
 play:com.donutdog,timer,1,1.0,0,llm,playstore,Focus Dog: Productivity Timer,4.5,2120,100000,1.0
 play:com.donutdog,pomodoro,1,1.0,0,llm,playstore,Focus Dog: Productivity Timer,4.5,2120,100000,1.0
@@ -1527,7 +1527,7 @@ play:com.evgeniysharafan.tabatatimer,social_comparison,0,1.0,0,llm,playstore,Tab
 play:com.evgeniysharafan.tabatatimer,penalties,0,1.0,0,llm,playstore,Tabata Timer: Interval Timer,4.9,217000,5000000,1.0
 play:com.evgeniysharafan.tabatatimer,block_removal,0,,0,lyngs_coder,playstore,Tabata Timer: Interval Timer,4.9,217000,5000000,1.0
 play:com.evgeniysharafan.tabatatimer,self_tracking,1,,0,lyngs_coder,playstore,Tabata Timer: Interval Timer,4.9,217000,5000000,1.0
-play:com.evgeniysharafan.tabatatimer,goal_advancement,1,,0,lyngs_coder,playstore,Tabata Timer: Interval Timer,4.9,217000,5000000,1.0
+play:com.evgeniysharafan.tabatatimer,goal_advancement,0,,0,lyngs_coder,playstore,Tabata Timer: Interval Timer,4.9,217000,5000000,1.0
 play:com.evgeniysharafan.tabatatimer,reward_punishment,0,,0,lyngs_coder,playstore,Tabata Timer: Interval Timer,4.9,217000,5000000,1.0
 play:com.evoprox.morningroutines,blocking,0,0.9,0,llm,playstore,Happy Kids Timer Chores,4.2,21600,1000000,1.0
 play:com.evoprox.morningroutines,timer,1,0.95,0,llm,playstore,Happy Kids Timer Chores,4.2,21600,1000000,1.0
@@ -1916,7 +1916,7 @@ play:com.habitrpg.android.habitica,motivational_prompts,0,0.9,0,llm,playstore,Ha
 play:com.habitrpg.android.habitica,social_comparison,1,0.95,0,llm,playstore,Habitica: Gamify Your Tasks,4.7,68400,5000000,1.0
 play:com.habitrpg.android.habitica,penalties,0,0.9,0,llm,playstore,Habitica: Gamify Your Tasks,4.7,68400,5000000,1.0
 play:com.habitrpg.android.habitica,block_removal,0,,0,lyngs_coder,playstore,Habitica: Gamify Your Tasks,4.7,68400,5000000,1.0
-play:com.habitrpg.android.habitica,self_tracking,0,,0,lyngs_coder,playstore,Habitica: Gamify Your Tasks,4.7,68400,5000000,1.0
+play:com.habitrpg.android.habitica,self_tracking,1,,0,lyngs_coder,playstore,Habitica: Gamify Your Tasks,4.7,68400,5000000,1.0
 play:com.habitrpg.android.habitica,goal_advancement,1,,0,lyngs_coder,playstore,Habitica: Gamify Your Tasks,4.7,68400,5000000,1.0
 play:com.habitrpg.android.habitica,reward_punishment,1,,0,lyngs_coder,playstore,Habitica: Gamify Your Tasks,4.7,68400,5000000,1.0
 play:com.hamatim.podomoro,blocking,0,0.9,0,llm,playstore,Pomodoro Productivity Timer,4.7,5760,100000,1.0
@@ -2036,7 +2036,7 @@ play:com.hybrid.stopwatch,motivational_prompts,0,1.0,0,llm,playstore,Stopwatch T
 play:com.hybrid.stopwatch,social_comparison,0,1.0,0,llm,playstore,Stopwatch Timer,4.6,249000,10000000,0.95
 play:com.hybrid.stopwatch,penalties,0,1.0,0,llm,playstore,Stopwatch Timer,4.6,249000,10000000,0.95
 play:com.hybrid.stopwatch,block_removal,0,,0,lyngs_coder,playstore,Stopwatch Timer,4.6,249000,10000000,0.95
-play:com.hybrid.stopwatch,self_tracking,0,,0,lyngs_coder,playstore,Stopwatch Timer,4.6,249000,10000000,0.95
+play:com.hybrid.stopwatch,self_tracking,1,,0,lyngs_coder,playstore,Stopwatch Timer,4.6,249000,10000000,0.95
 play:com.hybrid.stopwatch,goal_advancement,0,,0,lyngs_coder,playstore,Stopwatch Timer,4.6,249000,10000000,0.95
 play:com.hybrid.stopwatch,reward_punishment,0,,0,lyngs_coder,playstore,Stopwatch Timer,4.6,249000,10000000,0.95
 play:com.hyperfocusacademy.adhdeasydo,blocking,0,0.95,0,llm,playstore,ADHD Easy-Do your ADHD Planner,4.6,0,1000,1.0
@@ -2095,7 +2095,7 @@ play:com.ibragunduz.applockpro,goal_setting,0,1.0,0,llm,playstore,Applock Pro - 
 play:com.ibragunduz.applockpro,motivational_prompts,0,1.0,0,llm,playstore,Applock Pro - App Lock & Guard,4.6,1900000,100000000,0.325
 play:com.ibragunduz.applockpro,social_comparison,0,1.0,0,llm,playstore,Applock Pro - App Lock & Guard,4.6,1900000,100000000,0.325
 play:com.ibragunduz.applockpro,penalties,1,0.9,0,llm,playstore,Applock Pro - App Lock & Guard,4.6,1900000,100000000,0.325
-play:com.ibragunduz.applockpro,block_removal,0,,0,lyngs_coder,playstore,Applock Pro - App Lock & Guard,4.6,1900000,100000000,0.325
+play:com.ibragunduz.applockpro,block_removal,1,,0,lyngs_coder,playstore,Applock Pro - App Lock & Guard,4.6,1900000,100000000,0.325
 play:com.ibragunduz.applockpro,self_tracking,0,,0,lyngs_coder,playstore,Applock Pro - App Lock & Guard,4.6,1900000,100000000,0.325
 play:com.ibragunduz.applockpro,goal_advancement,0,,0,lyngs_coder,playstore,Applock Pro - App Lock & Guard,4.6,1900000,100000000,0.325
 play:com.ibragunduz.applockpro,reward_punishment,0,,0,lyngs_coder,playstore,Applock Pro - App Lock & Guard,4.6,1900000,100000000,0.325
@@ -2157,7 +2157,7 @@ play:com.interval.timer.workout.tabata.hiit.free,social_comparison,0,0.9,0,llm,p
 play:com.interval.timer.workout.tabata.hiit.free,penalties,0,0.9,0,llm,playstore,Interval Timer & Tabata Timer,4.9,20400,1000000,1.0
 play:com.interval.timer.workout.tabata.hiit.free,block_removal,0,,0,lyngs_coder,playstore,Interval Timer & Tabata Timer,4.9,20400,1000000,1.0
 play:com.interval.timer.workout.tabata.hiit.free,self_tracking,1,,0,lyngs_coder,playstore,Interval Timer & Tabata Timer,4.9,20400,1000000,1.0
-play:com.interval.timer.workout.tabata.hiit.free,goal_advancement,1,,0,lyngs_coder,playstore,Interval Timer & Tabata Timer,4.9,20400,1000000,1.0
+play:com.interval.timer.workout.tabata.hiit.free,goal_advancement,0,,0,lyngs_coder,playstore,Interval Timer & Tabata Timer,4.9,20400,1000000,1.0
 play:com.interval.timer.workout.tabata.hiit.free,reward_punishment,0,,0,lyngs_coder,playstore,Interval Timer & Tabata Timer,4.9,20400,1000000,1.0
 play:com.intsig.camscanner,blocking,0,1.0,0,llm,playstore,"CamScanner- scanner, PDF maker",4.7,4920000,500000000,0.45
 play:com.intsig.camscanner,timer,0,1.0,0,llm,playstore,"CamScanner- scanner, PDF maker",4.7,4920000,500000000,0.45
@@ -2307,7 +2307,7 @@ play:com.kiddoware.safebrowsingvpn,social_comparison,0,1.0,0,llm,playstore,Safe 
 play:com.kiddoware.safebrowsingvpn,penalties,0,0.9,0,llm,playstore,Safe Internet: Porn Blocker,4.0,65,10000,1.0
 play:com.kiddoware.safebrowsingvpn,block_removal,1,,0,lyngs_coder,playstore,Safe Internet: Porn Blocker,4.0,65,10000,1.0
 play:com.kiddoware.safebrowsingvpn,self_tracking,1,,0,lyngs_coder,playstore,Safe Internet: Porn Blocker,4.0,65,10000,1.0
-play:com.kiddoware.safebrowsingvpn,goal_advancement,1,,0,lyngs_coder,playstore,Safe Internet: Porn Blocker,4.0,65,10000,1.0
+play:com.kiddoware.safebrowsingvpn,goal_advancement,0,,0,lyngs_coder,playstore,Safe Internet: Porn Blocker,4.0,65,10000,1.0
 play:com.kiddoware.safebrowsingvpn,reward_punishment,0,,0,lyngs_coder,playstore,Safe Internet: Porn Blocker,4.0,65,10000,1.0
 play:com.kidslox.app,blocking,1,1.0,0,llm,playstore,Parental Control - Kidslox,4.3,35800,1000000,1.0
 play:com.kidslox.app,timer,0,1.0,0,llm,playstore,Parental Control - Kidslox,4.3,35800,1000000,1.0
@@ -2517,7 +2517,7 @@ play:com.meditationmoments.meditationmoments,social_comparison,0,1.0,0,llm,plays
 play:com.meditationmoments.meditationmoments,penalties,0,1.0,0,llm,playstore,Meditation Moments,4.4,19300,1000000,1.0
 play:com.meditationmoments.meditationmoments,block_removal,0,,0,lyngs_coder,playstore,Meditation Moments,4.4,19300,1000000,1.0
 play:com.meditationmoments.meditationmoments,self_tracking,0,,0,lyngs_coder,playstore,Meditation Moments,4.4,19300,1000000,1.0
-play:com.meditationmoments.meditationmoments,goal_advancement,1,,0,lyngs_coder,playstore,Meditation Moments,4.4,19300,1000000,1.0
+play:com.meditationmoments.meditationmoments,goal_advancement,0,,0,lyngs_coder,playstore,Meditation Moments,4.4,19300,1000000,1.0
 play:com.meditationmoments.meditationmoments,reward_punishment,0,,0,lyngs_coder,playstore,Meditation Moments,4.4,19300,1000000,1.0
 play:com.microsoft.copilot,blocking,0,0.9,0,llm,playstore,​​Microsoft Copilot,4.7,1710000,10000000,0.325
 play:com.microsoft.copilot,timer,0,0.9,0,llm,playstore,​​Microsoft Copilot,4.7,1710000,10000000,0.325
@@ -2695,7 +2695,7 @@ play:com.mindefy.phoneaddiction.mobilepe,goal_setting,0,0.9,0,llm,playstore,Your
 play:com.mindefy.phoneaddiction.mobilepe,motivational_prompts,0,0.9,0,llm,playstore,YourHour - ScreenTime App,4.3,76700,1000000,1.0
 play:com.mindefy.phoneaddiction.mobilepe,social_comparison,0,0.9,0,llm,playstore,YourHour - ScreenTime App,4.3,76700,1000000,1.0
 play:com.mindefy.phoneaddiction.mobilepe,penalties,0,0.9,0,llm,playstore,YourHour - ScreenTime App,4.3,76700,1000000,1.0
-play:com.mindefy.phoneaddiction.mobilepe,block_removal,1,,0,lyngs_coder,playstore,YourHour - ScreenTime App,4.3,76700,1000000,1.0
+play:com.mindefy.phoneaddiction.mobilepe,block_removal,0,,0,lyngs_coder,playstore,YourHour - ScreenTime App,4.3,76700,1000000,1.0
 play:com.mindefy.phoneaddiction.mobilepe,self_tracking,1,,0,lyngs_coder,playstore,YourHour - ScreenTime App,4.3,76700,1000000,1.0
 play:com.mindefy.phoneaddiction.mobilepe,goal_advancement,1,,0,lyngs_coder,playstore,YourHour - ScreenTime App,4.3,76700,1000000,1.0
 play:com.mindefy.phoneaddiction.mobilepe,reward_punishment,0,,0,lyngs_coder,playstore,YourHour - ScreenTime App,4.3,76700,1000000,1.0
@@ -3027,7 +3027,7 @@ play:com.ourpact.androidparent,social_comparison,0,0.9,0,llm,playstore,OurPact �
 play:com.ourpact.androidparent,penalties,0,0.9,0,llm,playstore,OurPact – Parental Control App,2.6,2000,1000000,1.0
 play:com.ourpact.androidparent,block_removal,1,,0,lyngs_coder,playstore,OurPact – Parental Control App,2.6,2000,1000000,1.0
 play:com.ourpact.androidparent,self_tracking,1,,0,lyngs_coder,playstore,OurPact – Parental Control App,2.6,2000,1000000,1.0
-play:com.ourpact.androidparent,goal_advancement,1,,0,lyngs_coder,playstore,OurPact – Parental Control App,2.6,2000,1000000,1.0
+play:com.ourpact.androidparent,goal_advancement,0,,0,lyngs_coder,playstore,OurPact – Parental Control App,2.6,2000,1000000,1.0
 play:com.ourpact.androidparent,reward_punishment,0,,0,lyngs_coder,playstore,OurPact – Parental Control App,2.6,2000,1000000,1.0
 play:com.persapps.multitimer,blocking,0,1.0,0,llm,playstore,MultiTimer: Multiple timers,4.7,3200,100000,1.0
 play:com.persapps.multitimer,timer,1,1.0,0,llm,playstore,MultiTimer: Multiple timers,4.7,3200,100000,1.0
@@ -3177,7 +3177,7 @@ play:com.qqlabs.minimalistlauncher,social_comparison,0,0.9,0,llm,playstore,minim
 play:com.qqlabs.minimalistlauncher,penalties,0,0.9,0,llm,playstore,minimalist phone®: Launcher,4.5,43400,5000000,0.15
 play:com.qqlabs.minimalistlauncher,block_removal,1,,0,lyngs_coder,playstore,minimalist phone®: Launcher,4.5,43400,5000000,0.15
 play:com.qqlabs.minimalistlauncher,self_tracking,0,,0,lyngs_coder,playstore,minimalist phone®: Launcher,4.5,43400,5000000,0.15
-play:com.qqlabs.minimalistlauncher,goal_advancement,1,,0,lyngs_coder,playstore,minimalist phone®: Launcher,4.5,43400,5000000,0.15
+play:com.qqlabs.minimalistlauncher,goal_advancement,0,,0,lyngs_coder,playstore,minimalist phone®: Launcher,4.5,43400,5000000,0.15
 play:com.qqlabs.minimalistlauncher,reward_punishment,0,,0,lyngs_coder,playstore,minimalist phone®: Launcher,4.5,43400,5000000,0.15
 play:com.qustodio.family.parental.control.app.screentime,blocking,1,0.6,0,heuristic,playstore,Qustodio Parental Control App,3.6,19900,5000000,1.0
 play:com.qustodio.family.parental.control.app.screentime,timer,0,0.9,0,llm,playstore,Qustodio Parental Control App,3.6,19900,5000000,1.0
@@ -3207,7 +3207,7 @@ play:com.qustodio.family.parental.control.app.screentime,social_comparison,0,0.9
 play:com.qustodio.family.parental.control.app.screentime,penalties,0,0.9,0,llm,playstore,Qustodio Parental Control App,3.6,19900,5000000,1.0
 play:com.qustodio.family.parental.control.app.screentime,block_removal,1,,0,lyngs_coder,playstore,Qustodio Parental Control App,3.6,19900,5000000,1.0
 play:com.qustodio.family.parental.control.app.screentime,self_tracking,1,,0,lyngs_coder,playstore,Qustodio Parental Control App,3.6,19900,5000000,1.0
-play:com.qustodio.family.parental.control.app.screentime,goal_advancement,1,,0,lyngs_coder,playstore,Qustodio Parental Control App,3.6,19900,5000000,1.0
+play:com.qustodio.family.parental.control.app.screentime,goal_advancement,0,,0,lyngs_coder,playstore,Qustodio Parental Control App,3.6,19900,5000000,1.0
 play:com.qustodio.family.parental.control.app.screentime,reward_punishment,0,,0,lyngs_coder,playstore,Qustodio Parental Control App,3.6,19900,5000000,1.0
 play:com.revokevpnapp,blocking,1,0.95,0,llm,playstore,BLOKK: Privacy VPN & Blocker,4.0,4160,500000,0.8
 play:com.revokevpnapp,timer,0,0.9,0,llm,playstore,BLOKK: Privacy VPN & Blocker,4.0,4160,500000,0.8
@@ -3235,7 +3235,7 @@ play:com.revokevpnapp,goal_setting,0,0.9,0,llm,playstore,BLOKK: Privacy VPN & Bl
 play:com.revokevpnapp,motivational_prompts,0,0.9,0,llm,playstore,BLOKK: Privacy VPN & Blocker,4.0,4160,500000,0.8
 play:com.revokevpnapp,social_comparison,0,0.9,0,llm,playstore,BLOKK: Privacy VPN & Blocker,4.0,4160,500000,0.8
 play:com.revokevpnapp,penalties,0,0.9,0,llm,playstore,BLOKK: Privacy VPN & Blocker,4.0,4160,500000,0.8
-play:com.revokevpnapp,block_removal,0,,0,lyngs_coder,playstore,BLOKK: Privacy VPN & Blocker,4.0,4160,500000,0.8
+play:com.revokevpnapp,block_removal,1,,0,lyngs_coder,playstore,BLOKK: Privacy VPN & Blocker,4.0,4160,500000,0.8
 play:com.revokevpnapp,self_tracking,0,,0,lyngs_coder,playstore,BLOKK: Privacy VPN & Blocker,4.0,4160,500000,0.8
 play:com.revokevpnapp,goal_advancement,0,,0,lyngs_coder,playstore,BLOKK: Privacy VPN & Blocker,4.0,4160,500000,0.8
 play:com.revokevpnapp,reward_punishment,0,,0,lyngs_coder,playstore,BLOKK: Privacy VPN & Blocker,4.0,4160,500000,0.8
@@ -3358,7 +3358,7 @@ play:com.safesurfer,penalties,1,1.0,0,llm,playstore,Safe Surfer: Block Porn & Ap
 play:com.safesurfer,block_removal,1,,0,lyngs_coder,playstore,Safe Surfer: Block Porn & Apps,3.8,4950,500000,1.0
 play:com.safesurfer,self_tracking,1,,0,lyngs_coder,playstore,Safe Surfer: Block Porn & Apps,3.8,4950,500000,1.0
 play:com.safesurfer,goal_advancement,0,,0,lyngs_coder,playstore,Safe Surfer: Block Porn & Apps,3.8,4950,500000,1.0
-play:com.safesurfer,reward_punishment,1,,0,lyngs_coder,playstore,Safe Surfer: Block Porn & Apps,3.8,4950,500000,1.0
+play:com.safesurfer,reward_punishment,0,,0,lyngs_coder,playstore,Safe Surfer: Block Porn & Apps,3.8,4950,500000,1.0
 play:com.sand.airdroidkidp,blocking,1,1.0,0,llm,playstore,AirDroid Parental Control,4.5,110000,10000000,1.0
 play:com.sand.airdroidkidp,timer,0,1.0,0,llm,playstore,AirDroid Parental Control,4.5,110000,10000000,1.0
 play:com.sand.airdroidkidp,pomodoro,0,1.0,0,llm,playstore,AirDroid Parental Control,4.5,110000,10000000,1.0
@@ -3418,7 +3418,7 @@ play:com.screentime.rc,penalties,0,0.9,0,llm,playstore,Screen Time - Parental Co
 play:com.screentime.rc,block_removal,1,,0,lyngs_coder,playstore,Screen Time - Parental Control,3.1,49400,1000000,1.0
 play:com.screentime.rc,self_tracking,1,,0,lyngs_coder,playstore,Screen Time - Parental Control,3.1,49400,1000000,1.0
 play:com.screentime.rc,goal_advancement,1,,0,lyngs_coder,playstore,Screen Time - Parental Control,3.1,49400,1000000,1.0
-play:com.screentime.rc,reward_punishment,1,,0,lyngs_coder,playstore,Screen Time - Parental Control,3.1,49400,1000000,1.0
+play:com.screentime.rc,reward_punishment,0,,0,lyngs_coder,playstore,Screen Time - Parental Control,3.1,49400,1000000,1.0
 play:com.screenzen,blocking,1,0.95,0,llm,playstore,ScreenZen・Screen Time Control,4.8,17400,500000,0.85
 play:com.screenzen,timer,0,0.9,0,llm,playstore,ScreenZen・Screen Time Control,4.8,17400,500000,0.85
 play:com.screenzen,pomodoro,0,0.95,0,llm,playstore,ScreenZen・Screen Time Control,4.8,17400,500000,0.85
@@ -3568,7 +3568,7 @@ play:com.shikudo.focusapp.google,penalties,0,0.9,0,llm,playstore,Striving: Pomod
 play:com.shikudo.focusapp.google,block_removal,1,,0,lyngs_coder,playstore,Striving: Pomodoro study timer,4.6,8480,500000,1.0
 play:com.shikudo.focusapp.google,self_tracking,1,,0,lyngs_coder,playstore,Striving: Pomodoro study timer,4.6,8480,500000,1.0
 play:com.shikudo.focusapp.google,goal_advancement,0,,0,lyngs_coder,playstore,Striving: Pomodoro study timer,4.6,8480,500000,1.0
-play:com.shikudo.focusapp.google,reward_punishment,0,,0,lyngs_coder,playstore,Striving: Pomodoro study timer,4.6,8480,500000,1.0
+play:com.shikudo.focusapp.google,reward_punishment,1,,0,lyngs_coder,playstore,Striving: Pomodoro study timer,4.6,8480,500000,1.0
 play:com.simplehabit.simplehabitapp,blocking,0,0.9,0,llm,playstore,Simple Habit: Meditation,4.6,45200,1000000,1.0
 play:com.simplehabit.simplehabitapp,timer,0,0.9,0,llm,playstore,Simple Habit: Meditation,4.6,45200,1000000,1.0
 play:com.simplehabit.simplehabitapp,pomodoro,0,0.9,0,llm,playstore,Simple Habit: Meditation,4.6,45200,1000000,1.0
@@ -3627,7 +3627,7 @@ play:com.skillfoxapps.qhabit,social_comparison,0,1.0,0,llm,playstore,Qhabit: Dai
 play:com.skillfoxapps.qhabit,penalties,0,1.0,0,llm,playstore,Qhabit: Daily habit tracker,4.3,224,10000,1.0
 play:com.skillfoxapps.qhabit,block_removal,0,,0,lyngs_coder,playstore,Qhabit: Daily habit tracker,4.3,224,10000,1.0
 play:com.skillfoxapps.qhabit,self_tracking,1,,0,lyngs_coder,playstore,Qhabit: Daily habit tracker,4.3,224,10000,1.0
-play:com.skillfoxapps.qhabit,goal_advancement,1,,0,lyngs_coder,playstore,Qhabit: Daily habit tracker,4.3,224,10000,1.0
+play:com.skillfoxapps.qhabit,goal_advancement,0,,0,lyngs_coder,playstore,Qhabit: Daily habit tracker,4.3,224,10000,1.0
 play:com.skillfoxapps.qhabit,reward_punishment,0,,0,lyngs_coder,playstore,Qhabit: Daily habit tracker,4.3,224,10000,1.0
 play:com.smilingmind.app,blocking,0,0.9,0,llm,playstore,Smiling Mind: Mental Wellbeing,4.2,9150,1000000,0.475
 play:com.smilingmind.app,timer,0,0.9,0,llm,playstore,Smiling Mind: Mental Wellbeing,4.2,9150,1000000,0.475
@@ -3657,7 +3657,7 @@ play:com.smilingmind.app,social_comparison,0,0.9,0,llm,playstore,Smiling Mind: M
 play:com.smilingmind.app,penalties,0,0.9,0,llm,playstore,Smiling Mind: Mental Wellbeing,4.2,9150,1000000,0.475
 play:com.smilingmind.app,block_removal,0,,0,lyngs_coder,playstore,Smiling Mind: Mental Wellbeing,4.2,9150,1000000,0.475
 play:com.smilingmind.app,self_tracking,0,,0,lyngs_coder,playstore,Smiling Mind: Mental Wellbeing,4.2,9150,1000000,0.475
-play:com.smilingmind.app,goal_advancement,1,,0,lyngs_coder,playstore,Smiling Mind: Mental Wellbeing,4.2,9150,1000000,0.475
+play:com.smilingmind.app,goal_advancement,0,,0,lyngs_coder,playstore,Smiling Mind: Mental Wellbeing,4.2,9150,1000000,0.475
 play:com.smilingmind.app,reward_punishment,0,,0,lyngs_coder,playstore,Smiling Mind: Mental Wellbeing,4.2,9150,1000000,0.475
 play:com.spotlightsix.zentimerlite2,blocking,0,0.9,0,llm,playstore,Insight Timer - Meditation App,4.7,248000,10000000,1.0
 play:com.spotlightsix.zentimerlite2,timer,1,0.9,0,llm,playstore,Insight Timer - Meditation App,4.7,248000,10000000,1.0
@@ -3898,7 +3898,7 @@ play:com.teqtic.lockmeout,penalties,0,1.0,0,llm,playstore,Lock Me Out - App/Site
 play:com.teqtic.lockmeout,block_removal,1,,0,lyngs_coder,playstore,Lock Me Out - App/Site Blocker,4.7,9850,500000,1.0
 play:com.teqtic.lockmeout,self_tracking,1,,0,lyngs_coder,playstore,Lock Me Out - App/Site Blocker,4.7,9850,500000,1.0
 play:com.teqtic.lockmeout,goal_advancement,0,,0,lyngs_coder,playstore,Lock Me Out - App/Site Blocker,4.7,9850,500000,1.0
-play:com.teqtic.lockmeout,reward_punishment,1,,0,lyngs_coder,playstore,Lock Me Out - App/Site Blocker,4.7,9850,500000,1.0
+play:com.teqtic.lockmeout,reward_punishment,0,,0,lyngs_coder,playstore,Lock Me Out - App/Site Blocker,4.7,9850,500000,1.0
 play:com.thehungrywasp.iamsober,blocking,0,0.9,0,llm,playstore,I Am Sober,4.8,125000,5000000,0.65
 play:com.thehungrywasp.iamsober,timer,0,0.9,0,llm,playstore,I Am Sober,4.8,125000,5000000,0.65
 play:com.thehungrywasp.iamsober,pomodoro,0,1.0,0,llm,playstore,I Am Sober,4.8,125000,5000000,0.65
@@ -4587,7 +4587,7 @@ play:hdesign.theclock,social_comparison,0,0.9,0,llm,playstore,The Clock: Alarm C
 play:hdesign.theclock,penalties,0,0.9,0,llm,playstore,The Clock: Alarm Clock & Timer,4.5,70900,1000000,0.15
 play:hdesign.theclock,block_removal,0,,0,lyngs_coder,playstore,The Clock: Alarm Clock & Timer,4.5,70900,1000000,0.15
 play:hdesign.theclock,self_tracking,0,,0,lyngs_coder,playstore,The Clock: Alarm Clock & Timer,4.5,70900,1000000,0.15
-play:hdesign.theclock,goal_advancement,0,,0,lyngs_coder,playstore,The Clock: Alarm Clock & Timer,4.5,70900,1000000,0.15
+play:hdesign.theclock,goal_advancement,1,,0,lyngs_coder,playstore,The Clock: Alarm Clock & Timer,4.5,70900,1000000,0.15
 play:hdesign.theclock,reward_punishment,0,,0,lyngs_coder,playstore,The Clock: Alarm Clock & Timer,4.5,70900,1000000,0.15
 play:in.evolve.android,blocking,0,1.0,0,llm,playstore,Evolve: Self-Care & Meditation,4.5,16700,1000000,0.775
 play:in.evolve.android,timer,0,1.0,0,llm,playstore,Evolve: Self-Care & Meditation,4.5,16700,1000000,0.775
@@ -4617,7 +4617,7 @@ play:in.evolve.android,social_comparison,0,1.0,0,llm,playstore,Evolve: Self-Care
 play:in.evolve.android,penalties,0,1.0,0,llm,playstore,Evolve: Self-Care & Meditation,4.5,16700,1000000,0.775
 play:in.evolve.android,block_removal,0,,0,lyngs_coder,playstore,Evolve: Self-Care & Meditation,4.5,16700,1000000,0.775
 play:in.evolve.android,self_tracking,0,,0,lyngs_coder,playstore,Evolve: Self-Care & Meditation,4.5,16700,1000000,0.775
-play:in.evolve.android,goal_advancement,1,,0,lyngs_coder,playstore,Evolve: Self-Care & Meditation,4.5,16700,1000000,0.775
+play:in.evolve.android,goal_advancement,0,,0,lyngs_coder,playstore,Evolve: Self-Care & Meditation,4.5,16700,1000000,0.775
 play:in.evolve.android,reward_punishment,0,,0,lyngs_coder,playstore,Evolve: Self-Care & Meditation,4.5,16700,1000000,0.775
 play:inflow.adhd.productivity,blocking,0,0.9,0,llm,playstore,Inflow ADHD,3.9,1860,100000,1.0
 play:inflow.adhd.productivity,timer,0,0.9,0,llm,playstore,Inflow ADHD,3.9,1860,100000,1.0
@@ -4646,7 +4646,7 @@ play:inflow.adhd.productivity,motivational_prompts,0,0.9,0,llm,playstore,Inflow 
 play:inflow.adhd.productivity,social_comparison,0,1.0,0,llm,playstore,Inflow ADHD,3.9,1860,100000,1.0
 play:inflow.adhd.productivity,penalties,0,1.0,0,llm,playstore,Inflow ADHD,3.9,1860,100000,1.0
 play:inflow.adhd.productivity,block_removal,0,,0,lyngs_coder,playstore,Inflow ADHD,3.9,1860,100000,1.0
-play:inflow.adhd.productivity,self_tracking,1,,0,lyngs_coder,playstore,Inflow ADHD,3.9,1860,100000,1.0
+play:inflow.adhd.productivity,self_tracking,0,,0,lyngs_coder,playstore,Inflow ADHD,3.9,1860,100000,1.0
 play:inflow.adhd.productivity,goal_advancement,1,,0,lyngs_coder,playstore,Inflow ADHD,3.9,1860,100000,1.0
 play:inflow.adhd.productivity,reward_punishment,0,,0,lyngs_coder,playstore,Inflow ADHD,3.9,1860,100000,1.0
 play:io.funswitch.blocker,blocking,1,1.0,0,llm,playstore,BlockerX: Porn Blocker,4.4,241000,5000000,1.0
@@ -4677,8 +4677,8 @@ play:io.funswitch.blocker,social_comparison,1,0.9,0,llm,playstore,BlockerX: Porn
 play:io.funswitch.blocker,penalties,0,0.9,0,llm,playstore,BlockerX: Porn Blocker,4.4,241000,5000000,1.0
 play:io.funswitch.blocker,block_removal,1,,0,lyngs_coder,playstore,BlockerX: Porn Blocker,4.4,241000,5000000,1.0
 play:io.funswitch.blocker,self_tracking,0,,0,lyngs_coder,playstore,BlockerX: Porn Blocker,4.4,241000,5000000,1.0
-play:io.funswitch.blocker,goal_advancement,1,,0,lyngs_coder,playstore,BlockerX: Porn Blocker,4.4,241000,5000000,1.0
-play:io.funswitch.blocker,reward_punishment,1,,0,lyngs_coder,playstore,BlockerX: Porn Blocker,4.4,241000,5000000,1.0
+play:io.funswitch.blocker,goal_advancement,0,,0,lyngs_coder,playstore,BlockerX: Porn Blocker,4.4,241000,5000000,1.0
+play:io.funswitch.blocker,reward_punishment,0,,0,lyngs_coder,playstore,BlockerX: Porn Blocker,4.4,241000,5000000,1.0
 play:io.unorderly.structured,blocking,0,0.9,0,llm,playstore,Structured - Daily Planner,4.5,21200,1000000,0.275
 play:io.unorderly.structured,timer,0,0.9,0,llm,playstore,Structured - Daily Planner,4.5,21200,1000000,0.275
 play:io.unorderly.structured,pomodoro,0,0.9,0,llm,playstore,Structured - Daily Planner,4.5,21200,1000000,0.275
@@ -4767,7 +4767,7 @@ play:ipnossoft.rma.free,social_comparison,0,1.0,0,llm,playstore,BetterSleep: Sle
 play:ipnossoft.rma.free,penalties,0,1.0,0,llm,playstore,BetterSleep: Sleep tracker,4.5,393000,10000000,0.2
 play:ipnossoft.rma.free,block_removal,0,,0,lyngs_coder,playstore,BetterSleep: Sleep tracker,4.5,393000,10000000,0.2
 play:ipnossoft.rma.free,self_tracking,1,,0,lyngs_coder,playstore,BetterSleep: Sleep tracker,4.5,393000,10000000,0.2
-play:ipnossoft.rma.free,goal_advancement,1,,0,lyngs_coder,playstore,BetterSleep: Sleep tracker,4.5,393000,10000000,0.2
+play:ipnossoft.rma.free,goal_advancement,0,,0,lyngs_coder,playstore,BetterSleep: Sleep tracker,4.5,393000,10000000,0.2
 play:ipnossoft.rma.free,reward_punishment,0,,0,lyngs_coder,playstore,BetterSleep: Sleep tracker,4.5,393000,10000000,0.2
 play:kz.sirius.kidssecurity,blocking,0,0.9,0,llm,playstore,Parental Control App Blocker,4.3,72600,1000000,0.775
 play:kz.sirius.kidssecurity,timer,0,0.9,0,llm,playstore,Parental Control App Blocker,4.3,72600,1000000,0.775
@@ -4826,7 +4826,7 @@ play:meditofoundation.medito,motivational_prompts,0,1.0,0,llm,playstore,Medito: 
 play:meditofoundation.medito,social_comparison,0,1.0,0,llm,playstore,Medito: Meditation & Sleep,4.9,37400,1000000,0.4
 play:meditofoundation.medito,penalties,0,1.0,0,llm,playstore,Medito: Meditation & Sleep,4.9,37400,1000000,0.4
 play:meditofoundation.medito,block_removal,0,,0,lyngs_coder,playstore,Medito: Meditation & Sleep,4.9,37400,1000000,0.4
-play:meditofoundation.medito,self_tracking,1,,0,lyngs_coder,playstore,Medito: Meditation & Sleep,4.9,37400,1000000,0.4
+play:meditofoundation.medito,self_tracking,0,,0,lyngs_coder,playstore,Medito: Meditation & Sleep,4.9,37400,1000000,0.4
 play:meditofoundation.medito,goal_advancement,1,,0,lyngs_coder,playstore,Medito: Meditation & Sleep,4.9,37400,1000000,0.4
 play:meditofoundation.medito,reward_punishment,1,,0,lyngs_coder,playstore,Medito: Meditation & Sleep,4.9,37400,1000000,0.4
 play:milki.focus.timer,blocking,0,0.9,0,llm,playstore,Milki - Pomodoro Study Timer,4.6,13000,100000,1.0
@@ -5066,8 +5066,8 @@ play:org.atmana.websiteblocker,motivational_prompts,0,0.9,0,llm,playstore,Websit
 play:org.atmana.websiteblocker,social_comparison,0,1.0,0,llm,playstore,Website Blocker- Block Sites,4.3,3110,100000,1.0
 play:org.atmana.websiteblocker,penalties,0,1.0,0,llm,playstore,Website Blocker- Block Sites,4.3,3110,100000,1.0
 play:org.atmana.websiteblocker,block_removal,1,,0,lyngs_coder,playstore,Website Blocker- Block Sites,4.3,3110,100000,1.0
-play:org.atmana.websiteblocker,self_tracking,1,,0,lyngs_coder,playstore,Website Blocker- Block Sites,4.3,3110,100000,1.0
-play:org.atmana.websiteblocker,goal_advancement,1,,0,lyngs_coder,playstore,Website Blocker- Block Sites,4.3,3110,100000,1.0
+play:org.atmana.websiteblocker,self_tracking,0,,0,lyngs_coder,playstore,Website Blocker- Block Sites,4.3,3110,100000,1.0
+play:org.atmana.websiteblocker,goal_advancement,0,,0,lyngs_coder,playstore,Website Blocker- Block Sites,4.3,3110,100000,1.0
 play:org.atmana.websiteblocker,reward_punishment,0,,0,lyngs_coder,playstore,Website Blocker- Block Sites,4.3,3110,100000,1.0
 play:org.findmykids.app,blocking,0,0.9,0,llm,playstore,Findmykids: Kids GPS Tracker,4.6,1900000,50000000,0.325
 play:org.findmykids.app,timer,0,0.9,0,llm,playstore,Findmykids: Kids GPS Tracker,4.6,1900000,50000000,0.325
@@ -5126,9 +5126,9 @@ play:org.leadmenot,motivational_prompts,0,0.9,0,llm,playstore,LeadMeNot: App & P
 play:org.leadmenot,social_comparison,0,0.9,0,llm,playstore,LeadMeNot: App & Porn Blocker,4.0,625,100000,1.0
 play:org.leadmenot,penalties,0,0.9,0,llm,playstore,LeadMeNot: App & Porn Blocker,4.0,625,100000,1.0
 play:org.leadmenot,block_removal,1,,0,lyngs_coder,playstore,LeadMeNot: App & Porn Blocker,4.0,625,100000,1.0
-play:org.leadmenot,self_tracking,1,,0,lyngs_coder,playstore,LeadMeNot: App & Porn Blocker,4.0,625,100000,1.0
+play:org.leadmenot,self_tracking,0,,0,lyngs_coder,playstore,LeadMeNot: App & Porn Blocker,4.0,625,100000,1.0
 play:org.leadmenot,goal_advancement,1,,0,lyngs_coder,playstore,LeadMeNot: App & Porn Blocker,4.0,625,100000,1.0
-play:org.leadmenot,reward_punishment,1,,0,lyngs_coder,playstore,LeadMeNot: App & Porn Blocker,4.0,625,100000,1.0
+play:org.leadmenot,reward_punishment,0,,0,lyngs_coder,playstore,LeadMeNot: App & Porn Blocker,4.0,625,100000,1.0
 play:org.name.shimmerapp,blocking,0,0.9,0,llm,playstore,Shimmer: ADHD Coaching,4.3,61,5000,0.25
 play:org.name.shimmerapp,timer,0,0.9,0,llm,playstore,Shimmer: ADHD Coaching,4.3,61,5000,0.25
 play:org.name.shimmerapp,pomodoro,0,0.9,0,llm,playstore,Shimmer: ADHD Coaching,4.3,61,5000,0.25
@@ -5158,7 +5158,7 @@ play:org.name.shimmerapp,penalties,0,1.0,0,llm,playstore,Shimmer: ADHD Coaching,
 play:org.name.shimmerapp,block_removal,0,,0,lyngs_coder,playstore,Shimmer: ADHD Coaching,4.3,61,5000,0.25
 play:org.name.shimmerapp,self_tracking,0,,0,lyngs_coder,playstore,Shimmer: ADHD Coaching,4.3,61,5000,0.25
 play:org.name.shimmerapp,goal_advancement,1,,0,lyngs_coder,playstore,Shimmer: ADHD Coaching,4.3,61,5000,0.25
-play:org.name.shimmerapp,reward_punishment,1,,0,lyngs_coder,playstore,Shimmer: ADHD Coaching,4.3,61,5000,0.25
+play:org.name.shimmerapp,reward_punishment,0,,0,lyngs_coder,playstore,Shimmer: ADHD Coaching,4.3,61,5000,0.25
 play:org.wakingup.android,blocking,0,0.9,0,llm,playstore,Waking Up: Meditation & Wisdom,4.7,41300,1000000,0.525
 play:org.wakingup.android,timer,1,1.0,0,llm,playstore,Waking Up: Meditation & Wisdom,4.7,41300,1000000,0.525
 play:org.wakingup.android,pomodoro,0,0.9,0,llm,playstore,Waking Up: Meditation & Wisdom,4.7,41300,1000000,0.525
@@ -5216,7 +5216,7 @@ play:phosphorus.app.usage.screen.time,motivational_prompts,0,0.9,0,llm,playstore
 play:phosphorus.app.usage.screen.time,social_comparison,0,1.0,0,llm,playstore,Screen Time & Limits: Digitox,4.5,13100,1000000,1.0
 play:phosphorus.app.usage.screen.time,penalties,0,1.0,0,llm,playstore,Screen Time & Limits: Digitox,4.5,13100,1000000,1.0
 play:phosphorus.app.usage.screen.time,block_removal,1,,0,lyngs_coder,playstore,Screen Time & Limits: Digitox,4.5,13100,1000000,1.0
-play:phosphorus.app.usage.screen.time,self_tracking,1,,0,lyngs_coder,playstore,Screen Time & Limits: Digitox,4.5,13100,1000000,1.0
+play:phosphorus.app.usage.screen.time,self_tracking,0,,0,lyngs_coder,playstore,Screen Time & Limits: Digitox,4.5,13100,1000000,1.0
 play:phosphorus.app.usage.screen.time,goal_advancement,1,,0,lyngs_coder,playstore,Screen Time & Limits: Digitox,4.5,13100,1000000,1.0
 play:phosphorus.app.usage.screen.time,reward_punishment,0,,0,lyngs_coder,playstore,Screen Time & Limits: Digitox,4.5,13100,1000000,1.0
 play:pony.tothemoon.focusguard,blocking,1,0.95,0,llm,playstore,DetoxLock: cold turkey blocker,4.3,6600,100000,1.0
@@ -5335,7 +5335,7 @@ play:tech.miidii.offscreen_android,goal_setting,1,0.95,0,llm,playstore,OffScreen
 play:tech.miidii.offscreen_android,motivational_prompts,0,0.8,0,llm,playstore,OffScreen - Less Screen Time,3.4,555,100000,0.75
 play:tech.miidii.offscreen_android,social_comparison,0,0.8,0,llm,playstore,OffScreen - Less Screen Time,3.4,555,100000,0.75
 play:tech.miidii.offscreen_android,penalties,0,0.9,0,llm,playstore,OffScreen - Less Screen Time,3.4,555,100000,0.75
-play:tech.miidii.offscreen_android,block_removal,0,,0,lyngs_coder,playstore,OffScreen - Less Screen Time,3.4,555,100000,0.75
+play:tech.miidii.offscreen_android,block_removal,1,,0,lyngs_coder,playstore,OffScreen - Less Screen Time,3.4,555,100000,0.75
 play:tech.miidii.offscreen_android,self_tracking,1,,0,lyngs_coder,playstore,OffScreen - Less Screen Time,3.4,555,100000,0.75
 play:tech.miidii.offscreen_android,goal_advancement,1,,0,lyngs_coder,playstore,OffScreen - Less Screen Time,3.4,555,100000,0.75
 play:tech.miidii.offscreen_android,reward_punishment,1,,0,lyngs_coder,playstore,OffScreen - Less Screen Time,3.4,555,100000,0.75
@@ -5366,7 +5366,7 @@ play:to.freedom.android2,motivational_prompts,0,1.0,0,llm,playstore,Freedom: App
 play:to.freedom.android2,social_comparison,0,1.0,0,llm,playstore,Freedom: App & Website Blocker,4.1,6940,1000000,1.0
 play:to.freedom.android2,penalties,0,1.0,0,llm,playstore,Freedom: App & Website Blocker,4.1,6940,1000000,1.0
 play:to.freedom.android2,block_removal,1,,0,lyngs_coder,playstore,Freedom: App & Website Blocker,4.1,6940,1000000,1.0
-play:to.freedom.android2,self_tracking,1,,0,lyngs_coder,playstore,Freedom: App & Website Blocker,4.1,6940,1000000,1.0
+play:to.freedom.android2,self_tracking,0,,0,lyngs_coder,playstore,Freedom: App & Website Blocker,4.1,6940,1000000,1.0
 play:to.freedom.android2,goal_advancement,0,,0,lyngs_coder,playstore,Freedom: App & Website Blocker,4.1,6940,1000000,1.0
 play:to.freedom.android2,reward_punishment,0,,0,lyngs_coder,playstore,Freedom: App & Website Blocker,4.1,6940,1000000,1.0
 play:ua.com.tim_berners.parental_control,blocking,1,1.0,0,llm,playstore,Parental Control - Kroha,4.5,24900,1000000,1.0
@@ -5397,7 +5397,7 @@ play:ua.com.tim_berners.parental_control,social_comparison,0,1.0,0,llm,playstore
 play:ua.com.tim_berners.parental_control,penalties,0,1.0,0,llm,playstore,Parental Control - Kroha,4.5,24900,1000000,1.0
 play:ua.com.tim_berners.parental_control,block_removal,1,,0,lyngs_coder,playstore,Parental Control - Kroha,4.5,24900,1000000,1.0
 play:ua.com.tim_berners.parental_control,self_tracking,1,,0,lyngs_coder,playstore,Parental Control - Kroha,4.5,24900,1000000,1.0
-play:ua.com.tim_berners.parental_control,goal_advancement,1,,0,lyngs_coder,playstore,Parental Control - Kroha,4.5,24900,1000000,1.0
+play:ua.com.tim_berners.parental_control,goal_advancement,0,,0,lyngs_coder,playstore,Parental Control - Kroha,4.5,24900,1000000,1.0
 play:ua.com.tim_berners.parental_control,reward_punishment,0,,0,lyngs_coder,playstore,Parental Control - Kroha,4.5,24900,1000000,1.0
 play:uk.co.serenity.guided.meditation,blocking,0,0.9,0,llm,playstore,Serenity: Guided Meditation,4.8,54000,1000000,0.15
 play:uk.co.serenity.guided.meditation,timer,0,0.9,0,llm,playstore,Serenity: Guided Meditation,4.8,54000,1000000,0.15
@@ -5696,7 +5696,7 @@ play:app.vinztech.diaryit,motivational_prompts,0,1.0,0,llm,playstore,DiaryIt - D
 play:app.vinztech.diaryit,social_comparison,0,1.0,0,llm,playstore,DiaryIt - Daily Diary Journal,4.6,135,1000,0.0
 play:app.vinztech.diaryit,penalties,0,1.0,0,llm,playstore,DiaryIt - Daily Diary Journal,4.6,135,1000,0.0
 play:app.vinztech.diaryit,block_removal,0,,0,lyngs_coder,playstore,DiaryIt - Daily Diary Journal,4.6,135,1000,0.0
-play:app.vinztech.diaryit,self_tracking,0,,0,lyngs_coder,playstore,DiaryIt - Daily Diary Journal,4.6,135,1000,0.0
+play:app.vinztech.diaryit,self_tracking,1,,0,lyngs_coder,playstore,DiaryIt - Daily Diary Journal,4.6,135,1000,0.0
 play:app.vinztech.diaryit,goal_advancement,0,,0,lyngs_coder,playstore,DiaryIt - Daily Diary Journal,4.6,135,1000,0.0
 play:app.vinztech.diaryit,reward_punishment,0,,0,lyngs_coder,playstore,DiaryIt - Daily Diary Journal,4.6,135,1000,0.0
 play:betwixt.web.app,blocking,0,0.9,0,llm,playstore,Betwixt—The Mental Health Game,4.6,6180,100000,0.3
@@ -5727,7 +5727,7 @@ play:betwixt.web.app,social_comparison,0,0.9,0,llm,playstore,Betwixt—The Menta
 play:betwixt.web.app,penalties,0,0.9,0,llm,playstore,Betwixt—The Mental Health Game,4.6,6180,100000,0.3
 play:betwixt.web.app,block_removal,0,,0,lyngs_coder,playstore,Betwixt—The Mental Health Game,4.6,6180,100000,0.3
 play:betwixt.web.app,self_tracking,0,,0,lyngs_coder,playstore,Betwixt—The Mental Health Game,4.6,6180,100000,0.3
-play:betwixt.web.app,goal_advancement,0,,0,lyngs_coder,playstore,Betwixt—The Mental Health Game,4.6,6180,100000,0.3
+play:betwixt.web.app,goal_advancement,1,,0,lyngs_coder,playstore,Betwixt—The Mental Health Game,4.6,6180,100000,0.3
 play:betwixt.web.app,reward_punishment,0,,0,lyngs_coder,playstore,Betwixt—The Mental Health Game,4.6,6180,100000,0.3
 play:blueprint.project.management.time.tracker,blocking,0,0.9,0,llm,playstore,Blueprint: To Do List Pomodoro,4.9,2320,10000,1.0
 play:blueprint.project.management.time.tracker,timer,1,0.95,0,llm,playstore,Blueprint: To Do List Pomodoro,4.9,2320,10000,1.0
@@ -5846,8 +5846,8 @@ play:co.pixo.spoke,motivational_prompts,0,1.0,0,llm,playstore,Spoke: Shift Calen
 play:co.pixo.spoke,social_comparison,0,1.0,0,llm,playstore,Spoke: Shift Calendar Planner,4.2,116,10000,0.375
 play:co.pixo.spoke,penalties,0,1.0,0,llm,playstore,Spoke: Shift Calendar Planner,4.2,116,10000,0.375
 play:co.pixo.spoke,block_removal,0,,0,lyngs_coder,playstore,Spoke: Shift Calendar Planner,4.2,116,10000,0.375
-play:co.pixo.spoke,self_tracking,0,,0,lyngs_coder,playstore,Spoke: Shift Calendar Planner,4.2,116,10000,0.375
-play:co.pixo.spoke,goal_advancement,0,,0,lyngs_coder,playstore,Spoke: Shift Calendar Planner,4.2,116,10000,0.375
+play:co.pixo.spoke,self_tracking,1,,0,lyngs_coder,playstore,Spoke: Shift Calendar Planner,4.2,116,10000,0.375
+play:co.pixo.spoke,goal_advancement,1,,0,lyngs_coder,playstore,Spoke: Shift Calendar Planner,4.2,116,10000,0.375
 play:co.pixo.spoke,reward_punishment,0,,0,lyngs_coder,playstore,Spoke: Shift Calendar Planner,4.2,116,10000,0.375
 play:co.pixo.vico,blocking,0,1.0,0,llm,playstore,VICO: Video Editor & AI Reels,3.6,100,10000,0.0
 play:co.pixo.vico,timer,0,1.0,0,llm,playstore,VICO: Video Editor & AI Reels,3.6,100,10000,0.0
@@ -6446,7 +6446,7 @@ play:com.intelligentchange.fiveminutejournal,motivational_prompts,1,0.9,0,llm,pl
 play:com.intelligentchange.fiveminutejournal,social_comparison,0,1.0,0,llm,playstore,5 Minute Journal・Self-care,4.5,10600,100000,0.35
 play:com.intelligentchange.fiveminutejournal,penalties,0,1.0,0,llm,playstore,5 Minute Journal・Self-care,4.5,10600,100000,0.35
 play:com.intelligentchange.fiveminutejournal,block_removal,0,,0,lyngs_coder,playstore,5 Minute Journal・Self-care,4.5,10600,100000,0.35
-play:com.intelligentchange.fiveminutejournal,self_tracking,1,,0,lyngs_coder,playstore,5 Minute Journal・Self-care,4.5,10600,100000,0.35
+play:com.intelligentchange.fiveminutejournal,self_tracking,0,,0,lyngs_coder,playstore,5 Minute Journal・Self-care,4.5,10600,100000,0.35
 play:com.intelligentchange.fiveminutejournal,goal_advancement,1,,0,lyngs_coder,playstore,5 Minute Journal・Self-care,4.5,10600,100000,0.35
 play:com.intelligentchange.fiveminutejournal,reward_punishment,1,,0,lyngs_coder,playstore,5 Minute Journal・Self-care,4.5,10600,100000,0.35
 play:com.ishafoundation.app,blocking,0,1.0,0,llm,playstore,Sadhguru - Yoga & Meditation,4.9,143000,5000000,0.15
@@ -6536,7 +6536,7 @@ play:com.looploop.tody,motivational_prompts,1,0.9,0,llm,playstore,Tody - Smarter
 play:com.looploop.tody,social_comparison,0,1.0,0,llm,playstore,Tody - Smarter Cleaning,4.8,20100,1000000,0.15
 play:com.looploop.tody,penalties,0,1.0,0,llm,playstore,Tody - Smarter Cleaning,4.8,20100,1000000,0.15
 play:com.looploop.tody,block_removal,0,,0,lyngs_coder,playstore,Tody - Smarter Cleaning,4.8,20100,1000000,0.15
-play:com.looploop.tody,self_tracking,0,,0,lyngs_coder,playstore,Tody - Smarter Cleaning,4.8,20100,1000000,0.15
+play:com.looploop.tody,self_tracking,1,,0,lyngs_coder,playstore,Tody - Smarter Cleaning,4.8,20100,1000000,0.15
 play:com.looploop.tody,goal_advancement,1,,0,lyngs_coder,playstore,Tody - Smarter Cleaning,4.8,20100,1000000,0.15
 play:com.looploop.tody,reward_punishment,1,,0,lyngs_coder,playstore,Tody - Smarter Cleaning,4.8,20100,1000000,0.15
 play:com.mentallabs.mentalhealth,blocking,0,0.9,0,llm,playstore,Mental Health: Serene,4.7,1170,50000,0.175
@@ -6686,7 +6686,7 @@ play:com.museLIVE.quabbleapp,motivational_prompts,1,0.9,0,llm,playstore,Quabble:
 play:com.museLIVE.quabbleapp,social_comparison,0,0.9,0,llm,playstore,Quabble: Daily Mental Health,4.5,7540,500000,0.175
 play:com.museLIVE.quabbleapp,penalties,0,0.9,0,llm,playstore,Quabble: Daily Mental Health,4.5,7540,500000,0.175
 play:com.museLIVE.quabbleapp,block_removal,0,,0,lyngs_coder,playstore,Quabble: Daily Mental Health,4.5,7540,500000,0.175
-play:com.museLIVE.quabbleapp,self_tracking,1,,0,lyngs_coder,playstore,Quabble: Daily Mental Health,4.5,7540,500000,0.175
+play:com.museLIVE.quabbleapp,self_tracking,0,,0,lyngs_coder,playstore,Quabble: Daily Mental Health,4.5,7540,500000,0.175
 play:com.museLIVE.quabbleapp,goal_advancement,1,,0,lyngs_coder,playstore,Quabble: Daily Mental Health,4.5,7540,500000,0.175
 play:com.museLIVE.quabbleapp,reward_punishment,1,,0,lyngs_coder,playstore,Quabble: Daily Mental Health,4.5,7540,500000,0.175
 play:com.oremus.catholic.bible.rosary.prayer,blocking,0,1.0,0,llm,playstore,Oremus - Catholic Bible&Prayer,4.9,673000,5000000,0.15
@@ -6717,7 +6717,7 @@ play:com.oremus.catholic.bible.rosary.prayer,social_comparison,0,1.0,0,llm,plays
 play:com.oremus.catholic.bible.rosary.prayer,penalties,0,1.0,0,llm,playstore,Oremus - Catholic Bible&Prayer,4.9,673000,5000000,0.15
 play:com.oremus.catholic.bible.rosary.prayer,block_removal,0,,0,lyngs_coder,playstore,Oremus - Catholic Bible&Prayer,4.9,673000,5000000,0.15
 play:com.oremus.catholic.bible.rosary.prayer,self_tracking,0,,0,lyngs_coder,playstore,Oremus - Catholic Bible&Prayer,4.9,673000,5000000,0.15
-play:com.oremus.catholic.bible.rosary.prayer,goal_advancement,1,,0,lyngs_coder,playstore,Oremus - Catholic Bible&Prayer,4.9,673000,5000000,0.15
+play:com.oremus.catholic.bible.rosary.prayer,goal_advancement,0,,0,lyngs_coder,playstore,Oremus - Catholic Bible&Prayer,4.9,673000,5000000,0.15
 play:com.oremus.catholic.bible.rosary.prayer,reward_punishment,0,,0,lyngs_coder,playstore,Oremus - Catholic Bible&Prayer,4.9,673000,5000000,0.15
 play:com.prosper.routines.todo.productive.fabulous.habits.selfcare,blocking,0,0.9,0,llm,playstore,"SupaTask - Daily Planner, Todo",4.7,7740,100000,0.3
 play:com.prosper.routines.todo.productive.fabulous.habits.selfcare,timer,0,0.9,0,llm,playstore,"SupaTask - Daily Planner, Todo",4.7,7740,100000,0.3
@@ -6896,7 +6896,7 @@ play:global.gps.location.tracker.kids,motivational_prompts,0,1.0,0,llm,playstore
 play:global.gps.location.tracker.kids,social_comparison,0,1.0,0,llm,playstore,GPS Tracker: Location Tracking,4.5,101000,1000000,0.65
 play:global.gps.location.tracker.kids,penalties,0,1.0,0,llm,playstore,GPS Tracker: Location Tracking,4.5,101000,1000000,0.65
 play:global.gps.location.tracker.kids,block_removal,0,,0,lyngs_coder,playstore,GPS Tracker: Location Tracking,4.5,101000,1000000,0.65
-play:global.gps.location.tracker.kids,self_tracking,1,,0,lyngs_coder,playstore,GPS Tracker: Location Tracking,4.5,101000,1000000,0.65
+play:global.gps.location.tracker.kids,self_tracking,0,,0,lyngs_coder,playstore,GPS Tracker: Location Tracking,4.5,101000,1000000,0.65
 play:global.gps.location.tracker.kids,goal_advancement,0,,0,lyngs_coder,playstore,GPS Tracker: Location Tracking,4.5,101000,1000000,0.65
 play:global.gps.location.tracker.kids,reward_punishment,0,,0,lyngs_coder,playstore,GPS Tracker: Location Tracking,4.5,101000,1000000,0.65
 play:imagetopdf.pdfconverter.jpgtopdf.pdfeditor,blocking,0,1.0,0,llm,playstore,Image to PDF - PDF Maker,4.9,1900000,50000000,0.2
@@ -7046,7 +7046,7 @@ play:journaling.app,motivational_prompts,1,0.9,0,llm,playstore,Honestly: Wellbei
 play:journaling.app,social_comparison,0,1.0,0,llm,playstore,Honestly: Wellbeing Coaching,4.6,16100,100000,0.1
 play:journaling.app,penalties,0,1.0,0,llm,playstore,Honestly: Wellbeing Coaching,4.6,16100,100000,0.1
 play:journaling.app,block_removal,0,,0,lyngs_coder,playstore,Honestly: Wellbeing Coaching,4.6,16100,100000,0.1
-play:journaling.app,self_tracking,1,,0,lyngs_coder,playstore,Honestly: Wellbeing Coaching,4.6,16100,100000,0.1
+play:journaling.app,self_tracking,0,,0,lyngs_coder,playstore,Honestly: Wellbeing Coaching,4.6,16100,100000,0.1
 play:journaling.app,goal_advancement,0,,0,lyngs_coder,playstore,Honestly: Wellbeing Coaching,4.6,16100,100000,0.1
 play:journaling.app,reward_punishment,0,,0,lyngs_coder,playstore,Honestly: Wellbeing Coaching,4.6,16100,100000,0.1
 play:kr.co.rinasoft.yktime,blocking,0,0.9,0,llm,playstore,FLIP - Focus Timer for Study,4.4,37600,5000000,1.0
@@ -7525,8 +7525,8 @@ ios:id1631305261,goal_setting,0,0.8,0,llm,appstore,Focus Tree – Focus Timer,4.
 ios:id1631305261,motivational_prompts,0,0.8,0,llm,appstore,Focus Tree – Focus Timer,4.68771,3010,0,1.0
 ios:id1631305261,social_comparison,1,0.9,0,llm,appstore,Focus Tree – Focus Timer,4.68771,3010,0,1.0
 ios:id1631305261,penalties,0,0.9,0,llm,appstore,Focus Tree – Focus Timer,4.68771,3010,0,1.0
-ios:id1631305261,block_removal,1,,0,lyngs_coder,appstore,Focus Tree – Focus Timer,4.68771,3010,0,1.0
-ios:id1631305261,self_tracking,0,,0,lyngs_coder,appstore,Focus Tree – Focus Timer,4.68771,3010,0,1.0
+ios:id1631305261,block_removal,0,,0,lyngs_coder,appstore,Focus Tree – Focus Timer,4.68771,3010,0,1.0
+ios:id1631305261,self_tracking,1,,0,lyngs_coder,appstore,Focus Tree – Focus Timer,4.68771,3010,0,1.0
 ios:id1631305261,goal_advancement,0,,0,lyngs_coder,appstore,Focus Tree – Focus Timer,4.68771,3010,0,1.0
 ios:id1631305261,reward_punishment,1,,0,lyngs_coder,appstore,Focus Tree – Focus Timer,4.68771,3010,0,1.0
 ios:id1459096306,blocking,0,0.9,0,llm,appstore,Focus Plant: Forest phone lock,4.72327,5041,0,1.0
@@ -7946,7 +7946,7 @@ ios:id1346247457,motivational_prompts,0,1.0,0,llm,appstore,Endel: Focus & Sleep 
 ios:id1346247457,social_comparison,0,1.0,0,llm,appstore,Endel: Focus & Sleep Sounds,4.65108,29422,0,1.0
 ios:id1346247457,penalties,0,1.0,0,llm,appstore,Endel: Focus & Sleep Sounds,4.65108,29422,0,1.0
 ios:id1346247457,block_removal,0,,0,lyngs_coder,appstore,Endel: Focus & Sleep Sounds,4.65108,29422,0,1.0
-ios:id1346247457,self_tracking,1,,0,lyngs_coder,appstore,Endel: Focus & Sleep Sounds,4.65108,29422,0,1.0
+ios:id1346247457,self_tracking,0,,0,lyngs_coder,appstore,Endel: Focus & Sleep Sounds,4.65108,29422,0,1.0
 ios:id1346247457,goal_advancement,0,,0,lyngs_coder,appstore,Endel: Focus & Sleep Sounds,4.65108,29422,0,1.0
 ios:id1346247457,reward_punishment,0,,0,lyngs_coder,appstore,Endel: Focus & Sleep Sounds,4.65108,29422,0,1.0
 ios:id953426154,blocking,0,0.9,0,llm,appstore,Be Focused Pro - Focus Timer,4.63698,2953,0,1.0
@@ -8188,7 +8188,7 @@ ios:id1474340105,penalties,0,0.8,0,llm,appstore,OffScreen: Screen Time Control,4
 ios:id1474340105,block_removal,1,,0,lyngs_coder,appstore,OffScreen: Screen Time Control,4.49047,2308,0,1.0
 ios:id1474340105,self_tracking,1,,0,lyngs_coder,appstore,OffScreen: Screen Time Control,4.49047,2308,0,1.0
 ios:id1474340105,goal_advancement,1,,0,lyngs_coder,appstore,OffScreen: Screen Time Control,4.49047,2308,0,1.0
-ios:id1474340105,reward_punishment,0,,0,lyngs_coder,appstore,OffScreen: Screen Time Control,4.49047,2308,0,1.0
+ios:id1474340105,reward_punishment,1,,0,lyngs_coder,appstore,OffScreen: Screen Time Control,4.49047,2308,0,1.0
 ios:id1579390348,blocking,0,0.9,0,llm,appstore,Focused Pupa - Earn PupaCoin,4.0,3,0,1.0
 ios:id1579390348,timer,1,0.95,0,llm,appstore,Focused Pupa - Earn PupaCoin,4.0,3,0,1.0
 ios:id1579390348,pomodoro,0,0.9,0,llm,appstore,Focused Pupa - Earn PupaCoin,4.0,3,0,1.0
@@ -8336,7 +8336,7 @@ ios:id1499198946,motivational_prompts,0,0.9,0,llm,appstore,Structured - Daily Pl
 ios:id1499198946,social_comparison,0,0.9,0,llm,appstore,Structured - Daily Planner,4.80483,145364,0,0.975
 ios:id1499198946,penalties,0,0.9,0,llm,appstore,Structured - Daily Planner,4.80483,145364,0,0.975
 ios:id1499198946,block_removal,0,,0,lyngs_coder,appstore,Structured - Daily Planner,4.80483,145364,0,0.975
-ios:id1499198946,self_tracking,1,,0,lyngs_coder,appstore,Structured - Daily Planner,4.80483,145364,0,0.975
+ios:id1499198946,self_tracking,0,,0,lyngs_coder,appstore,Structured - Daily Planner,4.80483,145364,0,0.975
 ios:id1499198946,goal_advancement,1,,0,lyngs_coder,appstore,Structured - Daily Planner,4.80483,145364,0,0.975
 ios:id1499198946,reward_punishment,0,,0,lyngs_coder,appstore,Structured - Daily Planner,4.80483,145364,0,0.975
 ios:id1232780281,blocking,0,0.9,0,llm,appstore,"Notion: Notes, Tasks, AI",4.78674,67916,0,0.6
@@ -8486,7 +8486,7 @@ ios:id993066159,motivational_prompts,0,0.9,0,llm,appstore,To Do List MinimaList 
 ios:id993066159,social_comparison,0,0.9,0,llm,appstore,To Do List MinimaList & Widget,4.76607,39316,0,0.475
 ios:id993066159,penalties,0,0.9,0,llm,appstore,To Do List MinimaList & Widget,4.76607,39316,0,0.475
 ios:id993066159,block_removal,0,,0,lyngs_coder,appstore,To Do List MinimaList & Widget,4.76607,39316,0,0.475
-ios:id993066159,self_tracking,1,,0,lyngs_coder,appstore,To Do List MinimaList & Widget,4.76607,39316,0,0.475
+ios:id993066159,self_tracking,0,,0,lyngs_coder,appstore,To Do List MinimaList & Widget,4.76607,39316,0,0.475
 ios:id993066159,goal_advancement,1,,0,lyngs_coder,appstore,To Do List MinimaList & Widget,4.76607,39316,0,0.475
 ios:id993066159,reward_punishment,0,,0,lyngs_coder,appstore,To Do List MinimaList & Widget,4.76607,39316,0,0.475
 ios:id1353634006,blocking,0,1.0,0,llm,appstore,Google Tasks: Get Things Done,4.79831,97043,0,0.35
@@ -8696,7 +8696,7 @@ ios:id1553223828,motivational_prompts,0,1.0,0,llm,appstore,DailyBean - simplest 
 ios:id1553223828,social_comparison,0,1.0,0,llm,appstore,DailyBean - simplest journal,4.81918,65701,0,0.35
 ios:id1553223828,penalties,0,1.0,0,llm,appstore,DailyBean - simplest journal,4.81918,65701,0,0.35
 ios:id1553223828,block_removal,0,,0,lyngs_coder,appstore,DailyBean - simplest journal,4.81918,65701,0,0.35
-ios:id1553223828,self_tracking,0,,0,lyngs_coder,appstore,DailyBean - simplest journal,4.81918,65701,0,0.35
+ios:id1553223828,self_tracking,1,,0,lyngs_coder,appstore,DailyBean - simplest journal,4.81918,65701,0,0.35
 ios:id1553223828,goal_advancement,0,,0,lyngs_coder,appstore,DailyBean - simplest journal,4.81918,65701,0,0.35
 ios:id1553223828,reward_punishment,0,,0,lyngs_coder,appstore,DailyBean - simplest journal,4.81918,65701,0,0.35
 ios:id1203637303,blocking,0,0.9,0,llm,appstore,Fabulous: Daily Habit Tracker,4.49259,83819,0,1.0
@@ -8817,7 +8817,7 @@ ios:id1092799236,social_comparison,0,1.0,0,llm,appstore,Yuka - Food & Cosmetic S
 ios:id1092799236,penalties,0,1.0,0,llm,appstore,Yuka - Food & Cosmetic Scanner,4.81313,79441,0,0.1
 ios:id1092799236,block_removal,0,,0,lyngs_coder,appstore,Yuka - Food & Cosmetic Scanner,4.81313,79441,0,0.1
 ios:id1092799236,self_tracking,0,,0,lyngs_coder,appstore,Yuka - Food & Cosmetic Scanner,4.81313,79441,0,0.1
-ios:id1092799236,goal_advancement,1,,0,lyngs_coder,appstore,Yuka - Food & Cosmetic Scanner,4.81313,79441,0,0.1
+ios:id1092799236,goal_advancement,0,,0,lyngs_coder,appstore,Yuka - Food & Cosmetic Scanner,4.81313,79441,0,0.1
 ios:id1092799236,reward_punishment,0,,0,lyngs_coder,appstore,Yuka - Food & Cosmetic Scanner,4.81313,79441,0,0.1
 ios:id917701230,blocking,0,1.0,0,llm,appstore,Influenster: Try & Review,4.77626,58064,0,0.1
 ios:id917701230,timer,0,1.0,0,llm,appstore,Influenster: Try & Review,4.77626,58064,0,0.1
@@ -8907,7 +8907,7 @@ ios:id618783545,social_comparison,0,0.9,0,llm,appstore,Slack,3.91251,30473,0,0.4
 ios:id618783545,penalties,0,0.9,0,llm,appstore,Slack,3.91251,30473,0,0.475
 ios:id618783545,block_removal,0,,0,lyngs_coder,appstore,Slack,3.91251,30473,0,0.475
 ios:id618783545,self_tracking,0,,0,lyngs_coder,appstore,Slack,3.91251,30473,0,0.475
-ios:id618783545,goal_advancement,1,,0,lyngs_coder,appstore,Slack,3.91251,30473,0,0.475
+ios:id618783545,goal_advancement,0,,0,lyngs_coder,appstore,Slack,3.91251,30473,0,0.475
 ios:id618783545,reward_punishment,0,,0,lyngs_coder,appstore,Slack,3.91251,30473,0,0.475
 ios:id489969512,blocking,0,1.0,0,llm,appstore,Asana: Work Management,4.69262,15437,0,0.475
 ios:id489969512,timer,0,1.0,0,llm,appstore,Asana: Work Management,4.69262,15437,0,0.475
@@ -9146,7 +9146,7 @@ ios:id6478173099,motivational_prompts,0,0.9,0,llm,appstore,MLS Productivity,4.33
 ios:id6478173099,social_comparison,0,0.9,0,llm,appstore,MLS Productivity,4.33333,6,0,0.275
 ios:id6478173099,penalties,0,0.9,0,llm,appstore,MLS Productivity,4.33333,6,0,0.275
 ios:id6478173099,block_removal,0,,0,lyngs_coder,appstore,MLS Productivity,4.33333,6,0,0.275
-ios:id6478173099,self_tracking,0,,0,lyngs_coder,appstore,MLS Productivity,4.33333,6,0,0.275
+ios:id6478173099,self_tracking,1,,0,lyngs_coder,appstore,MLS Productivity,4.33333,6,0,0.275
 ios:id6478173099,goal_advancement,0,,0,lyngs_coder,appstore,MLS Productivity,4.33333,6,0,0.275
 ios:id6478173099,reward_punishment,0,,0,lyngs_coder,appstore,MLS Productivity,4.33333,6,0,0.275
 ios:id830466924,blocking,0,0.9,0,llm,appstore,Pomodoro Timer: Stay Focused,4.64755,593,0,1.0
@@ -9237,7 +9237,7 @@ ios:id1621897751,social_comparison,0,1.0,0,llm,appstore,Pomodoro Timer: One Thin
 ios:id1621897751,penalties,0,1.0,0,llm,appstore,Pomodoro Timer: One Thing,4.72848,151,0,0.625
 ios:id1621897751,block_removal,0,,0,lyngs_coder,appstore,Pomodoro Timer: One Thing,4.72848,151,0,0.625
 ios:id1621897751,self_tracking,1,,0,lyngs_coder,appstore,Pomodoro Timer: One Thing,4.72848,151,0,0.625
-ios:id1621897751,goal_advancement,0,,0,lyngs_coder,appstore,Pomodoro Timer: One Thing,4.72848,151,0,0.625
+ios:id1621897751,goal_advancement,1,,0,lyngs_coder,appstore,Pomodoro Timer: One Thing,4.72848,151,0,0.625
 ios:id1621897751,reward_punishment,0,,0,lyngs_coder,appstore,Pomodoro Timer: One Thing,4.72848,151,0,0.625
 ios:id1291898086,blocking,0,1.0,0,llm,appstore,Toggl Track: Hours & Time Log,4.77439,8989,0,1.0
 ios:id1291898086,timer,1,0.95,0,llm,appstore,Toggl Track: Hours & Time Log,4.77439,8989,0,1.0
@@ -9327,7 +9327,7 @@ ios:id719462746,social_comparison,0,0.9,0,llm,appstore,Flat Tomato (Time Managem
 ios:id719462746,penalties,0,0.9,0,llm,appstore,Flat Tomato (Time Management),4.59999,520,0,0.5
 ios:id719462746,block_removal,0,,0,lyngs_coder,appstore,Flat Tomato (Time Management),4.59999,520,0,0.5
 ios:id719462746,self_tracking,1,,0,lyngs_coder,appstore,Flat Tomato (Time Management),4.59999,520,0,0.5
-ios:id719462746,goal_advancement,0,,0,lyngs_coder,appstore,Flat Tomato (Time Management),4.59999,520,0,0.5
+ios:id719462746,goal_advancement,1,,0,lyngs_coder,appstore,Flat Tomato (Time Management),4.59999,520,0,0.5
 ios:id719462746,reward_punishment,0,,0,lyngs_coder,appstore,Flat Tomato (Time Management),4.59999,520,0,0.5
 ios:id1269788228,blocking,1,1.0,0,llm,appstore,Freedom: Screen Time Control,4.36742,4567,0,1.0
 ios:id1269788228,timer,0,1.0,0,llm,appstore,Freedom: Screen Time Control,4.36742,4567,0,1.0
@@ -9596,7 +9596,7 @@ ios:id391564049,motivational_prompts,0,1.0,0,llm,appstore,Timer+ Timers and Stop
 ios:id391564049,social_comparison,0,1.0,0,llm,appstore,Timer+ Timers and Stopwatches,4.76372,39042,0,1.0
 ios:id391564049,penalties,0,1.0,0,llm,appstore,Timer+ Timers and Stopwatches,4.76372,39042,0,1.0
 ios:id391564049,block_removal,0,,0,lyngs_coder,appstore,Timer+ Timers and Stopwatches,4.76372,39042,0,1.0
-ios:id391564049,self_tracking,0,,0,lyngs_coder,appstore,Timer+ Timers and Stopwatches,4.76372,39042,0,1.0
+ios:id391564049,self_tracking,1,,0,lyngs_coder,appstore,Timer+ Timers and Stopwatches,4.76372,39042,0,1.0
 ios:id391564049,goal_advancement,0,,0,lyngs_coder,appstore,Timer+ Timers and Stopwatches,4.76372,39042,0,1.0
 ios:id391564049,reward_punishment,0,,0,lyngs_coder,appstore,Timer+ Timers and Stopwatches,4.76372,39042,0,1.0
 ios:id1279716547,blocking,0,1.0,0,llm,appstore,Timer Plus - Workouts Timer,4.83922,49457,0,1.0
@@ -9626,7 +9626,7 @@ ios:id1279716547,motivational_prompts,0,1.0,0,llm,appstore,Timer Plus - Workouts
 ios:id1279716547,social_comparison,0,1.0,0,llm,appstore,Timer Plus - Workouts Timer,4.83922,49457,0,1.0
 ios:id1279716547,penalties,0,1.0,0,llm,appstore,Timer Plus - Workouts Timer,4.83922,49457,0,1.0
 ios:id1279716547,block_removal,0,,0,lyngs_coder,appstore,Timer Plus - Workouts Timer,4.83922,49457,0,1.0
-ios:id1279716547,self_tracking,0,,0,lyngs_coder,appstore,Timer Plus - Workouts Timer,4.83922,49457,0,1.0
+ios:id1279716547,self_tracking,1,,0,lyngs_coder,appstore,Timer Plus - Workouts Timer,4.83922,49457,0,1.0
 ios:id1279716547,goal_advancement,0,,0,lyngs_coder,appstore,Timer Plus - Workouts Timer,4.83922,49457,0,1.0
 ios:id1279716547,reward_punishment,0,,0,lyngs_coder,appstore,Timer Plus - Workouts Timer,4.83922,49457,0,1.0
 ios:id541364004,blocking,0,1.0,0,llm,appstore,Visual Countdown Timer,4.59985,36892,0,0.35
@@ -9657,7 +9657,7 @@ ios:id541364004,social_comparison,0,1.0,0,llm,appstore,Visual Countdown Timer,4.
 ios:id541364004,penalties,0,1.0,0,llm,appstore,Visual Countdown Timer,4.59985,36892,0,0.35
 ios:id541364004,block_removal,0,,0,lyngs_coder,appstore,Visual Countdown Timer,4.59985,36892,0,0.35
 ios:id541364004,self_tracking,1,,0,lyngs_coder,appstore,Visual Countdown Timer,4.59985,36892,0,0.35
-ios:id541364004,goal_advancement,1,,0,lyngs_coder,appstore,Visual Countdown Timer,4.59985,36892,0,0.35
+ios:id541364004,goal_advancement,0,,0,lyngs_coder,appstore,Visual Countdown Timer,4.59985,36892,0,0.35
 ios:id541364004,reward_punishment,1,,0,lyngs_coder,appstore,Visual Countdown Timer,4.59985,36892,0,0.35
 ios:id1181028777,blocking,0,1.0,0,llm,appstore,Flip Clock - digital widgets,4.63777,60956,0,0.225
 ios:id1181028777,timer,1,1.0,0,llm,appstore,Flip Clock - digital widgets,4.63777,60956,0,0.225
@@ -9775,7 +9775,7 @@ ios:id1403700342,goal_setting,0,1.0,0,llm,appstore,Fullscreen Clock: Flip & Focu
 ios:id1403700342,motivational_prompts,0,1.0,0,llm,appstore,Fullscreen Clock: Flip & Focus,4.73437,1807,0,1.0
 ios:id1403700342,social_comparison,0,1.0,0,llm,appstore,Fullscreen Clock: Flip & Focus,4.73437,1807,0,1.0
 ios:id1403700342,penalties,0,1.0,0,llm,appstore,Fullscreen Clock: Flip & Focus,4.73437,1807,0,1.0
-ios:id1403700342,block_removal,0,,0,lyngs_coder,appstore,Fullscreen Clock: Flip & Focus,4.73437,1807,0,1.0
+ios:id1403700342,block_removal,1,,0,lyngs_coder,appstore,Fullscreen Clock: Flip & Focus,4.73437,1807,0,1.0
 ios:id1403700342,self_tracking,1,,0,lyngs_coder,appstore,Fullscreen Clock: Flip & Focus,4.73437,1807,0,1.0
 ios:id1403700342,goal_advancement,0,,0,lyngs_coder,appstore,Fullscreen Clock: Flip & Focus,4.73437,1807,0,1.0
 ios:id1403700342,reward_punishment,0,,0,lyngs_coder,appstore,Fullscreen Clock: Flip & Focus,4.73437,1807,0,1.0
@@ -9806,7 +9806,7 @@ ios:id1248966041,motivational_prompts,0,1.0,0,llm,appstore,SmartWOD Timer - WOD 
 ios:id1248966041,social_comparison,0,1.0,0,llm,appstore,SmartWOD Timer - WOD Clock,4.93954,54055,0,1.0
 ios:id1248966041,penalties,0,1.0,0,llm,appstore,SmartWOD Timer - WOD Clock,4.93954,54055,0,1.0
 ios:id1248966041,block_removal,0,,0,lyngs_coder,appstore,SmartWOD Timer - WOD Clock,4.93954,54055,0,1.0
-ios:id1248966041,self_tracking,0,,0,lyngs_coder,appstore,SmartWOD Timer - WOD Clock,4.93954,54055,0,1.0
+ios:id1248966041,self_tracking,1,,0,lyngs_coder,appstore,SmartWOD Timer - WOD Clock,4.93954,54055,0,1.0
 ios:id1248966041,goal_advancement,0,,0,lyngs_coder,appstore,SmartWOD Timer - WOD Clock,4.93954,54055,0,1.0
 ios:id1248966041,reward_punishment,0,,0,lyngs_coder,appstore,SmartWOD Timer - WOD Clock,4.93954,54055,0,1.0
 ios:id1304344207,blocking,0,1.0,0,llm,appstore,Flip Timer & stopwatch,4.57261,7396,0,0.675
@@ -9867,7 +9867,7 @@ ios:id826016623,social_comparison,0,1.0,0,llm,appstore,PushPress Workout Timer,4
 ios:id826016623,penalties,0,1.0,0,llm,appstore,PushPress Workout Timer,4.82024,5374,0,0.925
 ios:id826016623,block_removal,0,,0,lyngs_coder,appstore,PushPress Workout Timer,4.82024,5374,0,0.925
 ios:id826016623,self_tracking,1,,0,lyngs_coder,appstore,PushPress Workout Timer,4.82024,5374,0,0.925
-ios:id826016623,goal_advancement,1,,0,lyngs_coder,appstore,PushPress Workout Timer,4.82024,5374,0,0.925
+ios:id826016623,goal_advancement,0,,0,lyngs_coder,appstore,PushPress Workout Timer,4.82024,5374,0,0.925
 ios:id826016623,reward_punishment,0,,0,lyngs_coder,appstore,PushPress Workout Timer,4.82024,5374,0,0.925
 ios:id1403367428,blocking,0,1.0,0,llm,appstore,Countdown,4.81219,142732,0,0.225
 ios:id1403367428,timer,0,1.0,0,llm,appstore,Countdown,4.81219,142732,0,0.225
@@ -9927,7 +9927,7 @@ ios:id475816966,social_comparison,0,1.0,0,llm,appstore,Seconds Interval Timer,4.
 ios:id475816966,penalties,0,1.0,0,llm,appstore,Seconds Interval Timer,4.70221,22536,0,1.0
 ios:id475816966,block_removal,0,,0,lyngs_coder,appstore,Seconds Interval Timer,4.70221,22536,0,1.0
 ios:id475816966,self_tracking,1,,0,lyngs_coder,appstore,Seconds Interval Timer,4.70221,22536,0,1.0
-ios:id475816966,goal_advancement,1,,0,lyngs_coder,appstore,Seconds Interval Timer,4.70221,22536,0,1.0
+ios:id475816966,goal_advancement,0,,0,lyngs_coder,appstore,Seconds Interval Timer,4.70221,22536,0,1.0
 ios:id475816966,reward_punishment,0,,0,lyngs_coder,appstore,Seconds Interval Timer,4.70221,22536,0,1.0
 ios:id1067755201,blocking,0,1.0,0,llm,appstore,Alarm & Timer,4.31496,1978,0,0.425
 ios:id1067755201,timer,1,1.0,0,llm,appstore,Alarm & Timer,4.31496,1978,0,0.425
@@ -10106,7 +10106,7 @@ ios:id481229967,motivational_prompts,0,1.0,0,llm,appstore,Repeat Timer: Interval
 ios:id481229967,social_comparison,0,1.0,0,llm,appstore,Repeat Timer: Interval Remind,4.54864,6702,0,1.0
 ios:id481229967,penalties,0,1.0,0,llm,appstore,Repeat Timer: Interval Remind,4.54864,6702,0,1.0
 ios:id481229967,block_removal,0,,0,lyngs_coder,appstore,Repeat Timer: Interval Remind,4.54864,6702,0,1.0
-ios:id481229967,self_tracking,1,,0,lyngs_coder,appstore,Repeat Timer: Interval Remind,4.54864,6702,0,1.0
+ios:id481229967,self_tracking,0,,0,lyngs_coder,appstore,Repeat Timer: Interval Remind,4.54864,6702,0,1.0
 ios:id481229967,goal_advancement,1,,0,lyngs_coder,appstore,Repeat Timer: Interval Remind,4.54864,6702,0,1.0
 ios:id481229967,reward_punishment,0,,0,lyngs_coder,appstore,Repeat Timer: Interval Remind,4.54864,6702,0,1.0
 ios:id1138584627,blocking,0,1.0,0,llm,appstore,Timer & stopwatch - Timeglass,4.6936,1423,0,1.0
@@ -10136,7 +10136,7 @@ ios:id1138584627,motivational_prompts,0,1.0,0,llm,appstore,Timer & stopwatch - T
 ios:id1138584627,social_comparison,0,1.0,0,llm,appstore,Timer & stopwatch - Timeglass,4.6936,1423,0,1.0
 ios:id1138584627,penalties,0,1.0,0,llm,appstore,Timer & stopwatch - Timeglass,4.6936,1423,0,1.0
 ios:id1138584627,block_removal,0,,0,lyngs_coder,appstore,Timer & stopwatch - Timeglass,4.6936,1423,0,1.0
-ios:id1138584627,self_tracking,1,,0,lyngs_coder,appstore,Timer & stopwatch - Timeglass,4.6936,1423,0,1.0
+ios:id1138584627,self_tracking,0,,0,lyngs_coder,appstore,Timer & stopwatch - Timeglass,4.6936,1423,0,1.0
 ios:id1138584627,goal_advancement,0,,0,lyngs_coder,appstore,Timer & stopwatch - Timeglass,4.6936,1423,0,1.0
 ios:id1138584627,reward_punishment,0,,0,lyngs_coder,appstore,Timer & stopwatch - Timeglass,4.6936,1423,0,1.0
 ios:id890352174,blocking,0,1.0,0,llm,appstore,Simple Timer & Alarm ListTimer,4.65283,265,0,1.0
@@ -10166,7 +10166,7 @@ ios:id890352174,motivational_prompts,0,1.0,0,llm,appstore,Simple Timer & Alarm L
 ios:id890352174,social_comparison,0,1.0,0,llm,appstore,Simple Timer & Alarm ListTimer,4.65283,265,0,1.0
 ios:id890352174,penalties,0,1.0,0,llm,appstore,Simple Timer & Alarm ListTimer,4.65283,265,0,1.0
 ios:id890352174,block_removal,0,,0,lyngs_coder,appstore,Simple Timer & Alarm ListTimer,4.65283,265,0,1.0
-ios:id890352174,self_tracking,0,,0,lyngs_coder,appstore,Simple Timer & Alarm ListTimer,4.65283,265,0,1.0
+ios:id890352174,self_tracking,1,,0,lyngs_coder,appstore,Simple Timer & Alarm ListTimer,4.65283,265,0,1.0
 ios:id890352174,goal_advancement,0,,0,lyngs_coder,appstore,Simple Timer & Alarm ListTimer,4.65283,265,0,1.0
 ios:id890352174,reward_punishment,0,,0,lyngs_coder,appstore,Simple Timer & Alarm ListTimer,4.65283,265,0,1.0
 ios:id981379631,blocking,0,1.0,0,llm,appstore,MultipleTimers+,4.66411,131,0,1.0
@@ -10317,7 +10317,7 @@ ios:id6739964338,social_comparison,0,1.0,0,llm,appstore,Tabata Timer 2025,4.9714
 ios:id6739964338,penalties,0,1.0,0,llm,appstore,Tabata Timer 2025,4.97143,35,0,0.0
 ios:id6739964338,block_removal,0,,0,lyngs_coder,appstore,Tabata Timer 2025,4.97143,35,0,0.0
 ios:id6739964338,self_tracking,1,,0,lyngs_coder,appstore,Tabata Timer 2025,4.97143,35,0,0.0
-ios:id6739964338,goal_advancement,1,,0,lyngs_coder,appstore,Tabata Timer 2025,4.97143,35,0,0.0
+ios:id6739964338,goal_advancement,0,,0,lyngs_coder,appstore,Tabata Timer 2025,4.97143,35,0,0.0
 ios:id6739964338,reward_punishment,0,,0,lyngs_coder,appstore,Tabata Timer 2025,4.97143,35,0,0.0
 ios:id590573213,blocking,0,1.0,0,llm,appstore,UniTimer,4.8,15,0,0.525
 ios:id590573213,timer,1,1.0,0,llm,appstore,UniTimer,4.8,15,0,0.525
@@ -10376,7 +10376,7 @@ ios:id1070535098,motivational_prompts,0,1.0,0,llm,appstore,MultiTimer-romer,4.72
 ios:id1070535098,social_comparison,0,1.0,0,llm,appstore,MultiTimer-romer,4.72727,22,0,0.4
 ios:id1070535098,penalties,0,1.0,0,llm,appstore,MultiTimer-romer,4.72727,22,0,0.4
 ios:id1070535098,block_removal,0,,0,lyngs_coder,appstore,MultiTimer-romer,4.72727,22,0,0.4
-ios:id1070535098,self_tracking,0,,0,lyngs_coder,appstore,MultiTimer-romer,4.72727,22,0,0.4
+ios:id1070535098,self_tracking,1,,0,lyngs_coder,appstore,MultiTimer-romer,4.72727,22,0,0.4
 ios:id1070535098,goal_advancement,0,,0,lyngs_coder,appstore,MultiTimer-romer,4.72727,22,0,0.4
 ios:id1070535098,reward_punishment,0,,0,lyngs_coder,appstore,MultiTimer-romer,4.72727,22,0,0.4
 ios:id1531048091,blocking,0,1.0,0,llm,appstore,(Not Boring) Timer,4.80478,1675,0,1.0
@@ -10437,7 +10437,7 @@ ios:id346432063,social_comparison,0,1.0,0,llm,appstore,Tabata Pro HIIT Interval 
 ios:id346432063,penalties,0,1.0,0,llm,appstore,Tabata Pro HIIT Interval Timer,4.85554,17306,0,1.0
 ios:id346432063,block_removal,0,,0,lyngs_coder,appstore,Tabata Pro HIIT Interval Timer,4.85554,17306,0,1.0
 ios:id346432063,self_tracking,1,,0,lyngs_coder,appstore,Tabata Pro HIIT Interval Timer,4.85554,17306,0,1.0
-ios:id346432063,goal_advancement,1,,0,lyngs_coder,appstore,Tabata Pro HIIT Interval Timer,4.85554,17306,0,1.0
+ios:id346432063,goal_advancement,0,,0,lyngs_coder,appstore,Tabata Pro HIIT Interval Timer,4.85554,17306,0,1.0
 ios:id346432063,reward_punishment,0,,0,lyngs_coder,appstore,Tabata Pro HIIT Interval Timer,4.85554,17306,0,1.0
 ios:id1501162474,blocking,0,1.0,0,llm,appstore,Multi-Timer; Stopwatch & Timer,4.78313,83,0,0.875
 ios:id1501162474,timer,1,1.0,0,llm,appstore,Multi-Timer; Stopwatch & Timer,4.78313,83,0,0.875
@@ -10616,7 +10616,7 @@ ios:id6447776505,motivational_prompts,0,1.0,0,llm,appstore,My Study Room,4.0,2,0
 ios:id6447776505,social_comparison,0,1.0,0,llm,appstore,My Study Room,4.0,2,0,0.025
 ios:id6447776505,penalties,0,1.0,0,llm,appstore,My Study Room,4.0,2,0,0.025
 ios:id6447776505,block_removal,0,,0,lyngs_coder,appstore,My Study Room,4.0,2,0,0.025
-ios:id6447776505,self_tracking,0,,0,lyngs_coder,appstore,My Study Room,4.0,2,0,0.025
+ios:id6447776505,self_tracking,1,,0,lyngs_coder,appstore,My Study Room,4.0,2,0,0.025
 ios:id6447776505,goal_advancement,0,,0,lyngs_coder,appstore,My Study Room,4.0,2,0,0.025
 ios:id6447776505,reward_punishment,1,,0,lyngs_coder,appstore,My Study Room,4.0,2,0,0.025
 ios:id1644638467,blocking,0,1.0,0,llm,appstore,Study Time Record,4.42856,14,0,0.0
@@ -10647,7 +10647,7 @@ ios:id1644638467,social_comparison,0,1.0,0,llm,appstore,Study Time Record,4.4285
 ios:id1644638467,penalties,0,1.0,0,llm,appstore,Study Time Record,4.42856,14,0,0.0
 ios:id1644638467,block_removal,0,,0,lyngs_coder,appstore,Study Time Record,4.42856,14,0,0.0
 ios:id1644638467,self_tracking,1,,0,lyngs_coder,appstore,Study Time Record,4.42856,14,0,0.0
-ios:id1644638467,goal_advancement,1,,0,lyngs_coder,appstore,Study Time Record,4.42856,14,0,0.0
+ios:id1644638467,goal_advancement,0,,0,lyngs_coder,appstore,Study Time Record,4.42856,14,0,0.0
 ios:id1644638467,reward_punishment,0,,0,lyngs_coder,appstore,Study Time Record,4.42856,14,0,0.0
 ios:id505410049,blocking,0,0.9,0,llm,appstore,Studyplus - Record study,4.76412,301,0,0.0
 ios:id505410049,timer,0,0.9,0,llm,appstore,Studyplus - Record study,4.76412,301,0,0.0
@@ -10707,7 +10707,7 @@ ios:id1318534582,social_comparison,0,0.9,0,llm,appstore,Focusi: Study Timer,4.46
 ios:id1318534582,penalties,0,0.9,0,llm,appstore,Focusi: Study Timer,4.46666,15,0,1.0
 ios:id1318534582,block_removal,0,,0,lyngs_coder,appstore,Focusi: Study Timer,4.46666,15,0,1.0
 ios:id1318534582,self_tracking,1,,0,lyngs_coder,appstore,Focusi: Study Timer,4.46666,15,0,1.0
-ios:id1318534582,goal_advancement,1,,0,lyngs_coder,appstore,Focusi: Study Timer,4.46666,15,0,1.0
+ios:id1318534582,goal_advancement,0,,0,lyngs_coder,appstore,Focusi: Study Timer,4.46666,15,0,1.0
 ios:id1318534582,reward_punishment,0,,0,lyngs_coder,appstore,Focusi: Study Timer,4.46666,15,0,1.0
 ios:id6444372570,blocking,0,0.9,0,llm,appstore,Study Timer: Focus & Pomodoro,4.72727,11,0,1.0
 ios:id6444372570,timer,1,1.0,0,llm,appstore,Study Timer: Focus & Pomodoro,4.72727,11,0,1.0
@@ -10737,7 +10737,7 @@ ios:id6444372570,social_comparison,0,1.0,0,llm,appstore,Study Timer: Focus & Pom
 ios:id6444372570,penalties,0,1.0,0,llm,appstore,Study Timer: Focus & Pomodoro,4.72727,11,0,1.0
 ios:id6444372570,block_removal,0,,0,lyngs_coder,appstore,Study Timer: Focus & Pomodoro,4.72727,11,0,1.0
 ios:id6444372570,self_tracking,1,,0,lyngs_coder,appstore,Study Timer: Focus & Pomodoro,4.72727,11,0,1.0
-ios:id6444372570,goal_advancement,1,,0,lyngs_coder,appstore,Study Timer: Focus & Pomodoro,4.72727,11,0,1.0
+ios:id6444372570,goal_advancement,0,,0,lyngs_coder,appstore,Study Timer: Focus & Pomodoro,4.72727,11,0,1.0
 ios:id6444372570,reward_punishment,0,,0,lyngs_coder,appstore,Study Timer: Focus & Pomodoro,4.72727,11,0,1.0
 ios:id1271515042,blocking,0,1.0,0,llm,appstore,"Visual Timer, Liquid Hourglass",4.64126,538,0,1.0
 ios:id1271515042,timer,1,1.0,0,llm,appstore,"Visual Timer, Liquid Hourglass",4.64126,538,0,1.0
@@ -11068,7 +11068,7 @@ ios:id1263789061,penalties,0,1.0,0,llm,appstore,Habit Tracker: ShineDay Streak,4
 ios:id1263789061,block_removal,0,,0,lyngs_coder,appstore,Habit Tracker: ShineDay Streak,4.70791,3119,0,1.0
 ios:id1263789061,self_tracking,1,,0,lyngs_coder,appstore,Habit Tracker: ShineDay Streak,4.70791,3119,0,1.0
 ios:id1263789061,goal_advancement,1,,0,lyngs_coder,appstore,Habit Tracker: ShineDay Streak,4.70791,3119,0,1.0
-ios:id1263789061,reward_punishment,1,,0,lyngs_coder,appstore,Habit Tracker: ShineDay Streak,4.70791,3119,0,1.0
+ios:id1263789061,reward_punishment,0,,0,lyngs_coder,appstore,Habit Tracker: ShineDay Streak,4.70791,3119,0,1.0
 ios:id6446997766,blocking,0,0.9,0,llm,appstore,Grit: Daily Habit Tracker,4.81206,7396,0,1.0
 ios:id6446997766,timer,1,0.95,0,llm,appstore,Grit: Daily Habit Tracker,4.81206,7396,0,1.0
 ios:id6446997766,pomodoro,0,0.9,0,llm,appstore,Grit: Daily Habit Tracker,4.81206,7396,0,1.0
@@ -11247,7 +11247,7 @@ ios:id1576857102,social_comparison,0,1.0,0,llm,appstore,Workout Tracker Gentler 
 ios:id1576857102,penalties,0,1.0,0,llm,appstore,Workout Tracker Gentler Streak,4.72071,8586,0,0.05
 ios:id1576857102,block_removal,0,,0,lyngs_coder,appstore,Workout Tracker Gentler Streak,4.72071,8586,0,0.05
 ios:id1576857102,self_tracking,1,,0,lyngs_coder,appstore,Workout Tracker Gentler Streak,4.72071,8586,0,0.05
-ios:id1576857102,goal_advancement,1,,0,lyngs_coder,appstore,Workout Tracker Gentler Streak,4.72071,8586,0,0.05
+ios:id1576857102,goal_advancement,0,,0,lyngs_coder,appstore,Workout Tracker Gentler Streak,4.72071,8586,0,0.05
 ios:id1576857102,reward_punishment,1,,0,lyngs_coder,appstore,Workout Tracker Gentler Streak,4.72071,8586,0,0.05
 ios:id464254577,blocking,0,1.0,0,llm,appstore,Strong Workout Tracker Gym Log,4.8655,108121,0,0.35
 ios:id464254577,timer,1,1.0,0,llm,appstore,Strong Workout Tracker Gym Log,4.8655,108121,0,0.35
@@ -11547,7 +11547,7 @@ ios:id1547137474,social_comparison,0,0.9,0,llm,appstore,Onrise: Habit Tracker & 
 ios:id1547137474,penalties,0,0.9,0,llm,appstore,Onrise: Habit Tracker & Focus,4.84163,1989,0,1.0
 ios:id1547137474,block_removal,0,,0,lyngs_coder,appstore,Onrise: Habit Tracker & Focus,4.84163,1989,0,1.0
 ios:id1547137474,self_tracking,1,,0,lyngs_coder,appstore,Onrise: Habit Tracker & Focus,4.84163,1989,0,1.0
-ios:id1547137474,goal_advancement,0,,0,lyngs_coder,appstore,Onrise: Habit Tracker & Focus,4.84163,1989,0,1.0
+ios:id1547137474,goal_advancement,1,,0,lyngs_coder,appstore,Onrise: Habit Tracker & Focus,4.84163,1989,0,1.0
 ios:id1547137474,reward_punishment,0,,0,lyngs_coder,appstore,Onrise: Habit Tracker & Focus,4.84163,1989,0,1.0
 ios:id6443918070,blocking,0,1.0,0,llm,appstore,Habit Tracker - HabitKit,4.85259,1350,0,1.0
 ios:id6443918070,timer,0,1.0,0,llm,appstore,Habit Tracker - HabitKit,4.85259,1350,0,1.0
@@ -11606,7 +11606,7 @@ ios:id1522121879,motivational_prompts,1,0.9,0,llm,appstore,Habit Rabbit: Habit T
 ios:id1522121879,social_comparison,1,1.0,0,llm,appstore,Habit Rabbit: Habit Tracker,4.66775,7398,0,1.0
 ios:id1522121879,penalties,0,0.9,0,llm,appstore,Habit Rabbit: Habit Tracker,4.66775,7398,0,1.0
 ios:id1522121879,block_removal,0,,0,lyngs_coder,appstore,Habit Rabbit: Habit Tracker,4.66775,7398,0,1.0
-ios:id1522121879,self_tracking,1,,0,lyngs_coder,appstore,Habit Rabbit: Habit Tracker,4.66775,7398,0,1.0
+ios:id1522121879,self_tracking,0,,0,lyngs_coder,appstore,Habit Rabbit: Habit Tracker,4.66775,7398,0,1.0
 ios:id1522121879,goal_advancement,1,,0,lyngs_coder,appstore,Habit Rabbit: Habit Tracker,4.66775,7398,0,1.0
 ios:id1522121879,reward_punishment,1,,0,lyngs_coder,appstore,Habit Rabbit: Habit Tracker,4.66775,7398,0,1.0
 ios:id6474421906,blocking,0,0.95,0,llm,appstore,Atoms - from Atomic Habits,4.82714,9349,0,1.0
@@ -11936,7 +11936,7 @@ ios:id994882113,motivational_prompts,0,1.0,0,llm,appstore,Habitica: Gamified Tas
 ios:id994882113,social_comparison,1,0.9,0,llm,appstore,Habitica: Gamified Taskmanager,4.03043,2168,0,1.0
 ios:id994882113,penalties,0,1.0,0,llm,appstore,Habitica: Gamified Taskmanager,4.03043,2168,0,1.0
 ios:id994882113,block_removal,0,,0,lyngs_coder,appstore,Habitica: Gamified Taskmanager,4.03043,2168,0,1.0
-ios:id994882113,self_tracking,0,,0,lyngs_coder,appstore,Habitica: Gamified Taskmanager,4.03043,2168,0,1.0
+ios:id994882113,self_tracking,1,,0,lyngs_coder,appstore,Habitica: Gamified Taskmanager,4.03043,2168,0,1.0
 ios:id994882113,goal_advancement,1,,0,lyngs_coder,appstore,Habitica: Gamified Taskmanager,4.03043,2168,0,1.0
 ios:id994882113,reward_punishment,1,,0,lyngs_coder,appstore,Habitica: Gamified Taskmanager,4.03043,2168,0,1.0
 ios:id6752837361,blocking,0,0.9,0,llm,appstore,HabTap - Habit Tracker,0.0,0,0,1.0
@@ -12148,7 +12148,7 @@ ios:id1506160130,penalties,0,0.9,0,llm,appstore,Purity - Porn Block Browser,4.61
 ios:id1506160130,block_removal,1,,0,lyngs_coder,appstore,Purity - Porn Block Browser,4.61568,791,0,0.875
 ios:id1506160130,self_tracking,0,,0,lyngs_coder,appstore,Purity - Porn Block Browser,4.61568,791,0,0.875
 ios:id1506160130,goal_advancement,0,,0,lyngs_coder,appstore,Purity - Porn Block Browser,4.61568,791,0,0.875
-ios:id1506160130,reward_punishment,1,,0,lyngs_coder,appstore,Purity - Porn Block Browser,4.61568,791,0,0.875
+ios:id1506160130,reward_punishment,0,,0,lyngs_coder,appstore,Purity - Porn Block Browser,4.61568,791,0,0.875
 ios:id1645639057,blocking,1,1.0,0,llm,appstore,Refocus: App Blocker & Limits,4.80478,6639,0,1.0
 ios:id1645639057,timer,1,1.0,0,llm,appstore,Refocus: App Blocker & Limits,4.80478,6639,0,1.0
 ios:id1645639057,pomodoro,1,1.0,0,llm,appstore,Refocus: App Blocker & Limits,4.80478,6639,0,1.0
@@ -12177,7 +12177,7 @@ ios:id1645639057,social_comparison,0,1.0,0,llm,appstore,Refocus: App Blocker & L
 ios:id1645639057,penalties,0,1.0,0,llm,appstore,Refocus: App Blocker & Limits,4.80478,6639,0,1.0
 ios:id1645639057,block_removal,1,,0,lyngs_coder,appstore,Refocus: App Blocker & Limits,4.80478,6639,0,1.0
 ios:id1645639057,self_tracking,1,,0,lyngs_coder,appstore,Refocus: App Blocker & Limits,4.80478,6639,0,1.0
-ios:id1645639057,goal_advancement,1,,0,lyngs_coder,appstore,Refocus: App Blocker & Limits,4.80478,6639,0,1.0
+ios:id1645639057,goal_advancement,0,,0,lyngs_coder,appstore,Refocus: App Blocker & Limits,4.80478,6639,0,1.0
 ios:id1645639057,reward_punishment,0,,0,lyngs_coder,appstore,Refocus: App Blocker & Limits,4.80478,6639,0,1.0
 ios:id1474967653,blocking,1,0.95,0,llm,appstore,BlockSite: Block Apps & Focus,4.21813,5382,0,1.0
 ios:id1474967653,timer,0,0.9,0,llm,appstore,BlockSite: Block Apps & Focus,4.21813,5382,0,1.0
@@ -12358,7 +12358,7 @@ ios:id1522854086,penalties,1,0.9,0,llm,appstore,BlockerX: Pornblocker app,4.4012
 ios:id1522854086,block_removal,1,,0,lyngs_coder,appstore,BlockerX: Pornblocker app,4.40128,6245,0,1.0
 ios:id1522854086,self_tracking,1,,0,lyngs_coder,appstore,BlockerX: Pornblocker app,4.40128,6245,0,1.0
 ios:id1522854086,goal_advancement,0,,0,lyngs_coder,appstore,BlockerX: Pornblocker app,4.40128,6245,0,1.0
-ios:id1522854086,reward_punishment,1,,0,lyngs_coder,appstore,BlockerX: Pornblocker app,4.40128,6245,0,1.0
+ios:id1522854086,reward_punishment,0,,0,lyngs_coder,appstore,BlockerX: Pornblocker app,4.40128,6245,0,1.0
 ios:id335318146,blocking,1,1.0,0,llm,appstore,Covenant Eyes,4.33462,54587,0,0.35
 ios:id335318146,timer,0,1.0,0,llm,appstore,Covenant Eyes,4.33462,54587,0,0.35
 ios:id335318146,pomodoro,0,1.0,0,llm,appstore,Covenant Eyes,4.33462,54587,0,0.35
@@ -12388,7 +12388,7 @@ ios:id335318146,penalties,0,1.0,0,llm,appstore,Covenant Eyes,4.33462,54587,0,0.3
 ios:id335318146,block_removal,1,,0,lyngs_coder,appstore,Covenant Eyes,4.33462,54587,0,0.35
 ios:id335318146,self_tracking,1,,0,lyngs_coder,appstore,Covenant Eyes,4.33462,54587,0,0.35
 ios:id335318146,goal_advancement,1,,0,lyngs_coder,appstore,Covenant Eyes,4.33462,54587,0,0.35
-ios:id335318146,reward_punishment,1,,0,lyngs_coder,appstore,Covenant Eyes,4.33462,54587,0,0.35
+ios:id335318146,reward_punishment,0,,0,lyngs_coder,appstore,Covenant Eyes,4.33462,54587,0,0.35
 ios:id1541027222,blocking,1,0.95,0,llm,appstore,ScreenZen- Screen Time Control,4.84489,25215,0,0.6
 ios:id1541027222,timer,0,0.9,0,llm,appstore,ScreenZen- Screen Time Control,4.84489,25215,0,0.6
 ios:id1541027222,pomodoro,0,0.9,0,llm,appstore,ScreenZen- Screen Time Control,4.84489,25215,0,0.6
@@ -12477,7 +12477,7 @@ ios:id6741067501,social_comparison,0,0.9,0,llm,appstore,Website Blocker - Block 
 ios:id6741067501,penalties,0,0.9,0,llm,appstore,Website Blocker - Block Sites,4.4878,123,0,1.0
 ios:id6741067501,block_removal,1,,0,lyngs_coder,appstore,Website Blocker - Block Sites,4.4878,123,0,1.0
 ios:id6741067501,self_tracking,0,,0,lyngs_coder,appstore,Website Blocker - Block Sites,4.4878,123,0,1.0
-ios:id6741067501,goal_advancement,1,,0,lyngs_coder,appstore,Website Blocker - Block Sites,4.4878,123,0,1.0
+ios:id6741067501,goal_advancement,0,,0,lyngs_coder,appstore,Website Blocker - Block Sites,4.4878,123,0,1.0
 ios:id6741067501,reward_punishment,0,,0,lyngs_coder,appstore,Website Blocker - Block Sites,4.4878,123,0,1.0
 ios:id1365531024,blocking,1,1.0,0,llm,appstore,1Blocker - Adblock,4.49368,11787,0,1.0
 ios:id1365531024,timer,0,1.0,0,llm,appstore,1Blocker - Adblock,4.49368,11787,0,1.0
@@ -12597,7 +12597,7 @@ ios:id6705133649,social_comparison,0,1.0,0,llm,appstore,Porn & Web Blocker : Blo
 ios:id6705133649,penalties,0,0.0,0,heuristic,appstore,Porn & Web Blocker : BlockP,3.9,40,0,1.0
 ios:id6705133649,block_removal,1,,0,lyngs_coder,appstore,Porn & Web Blocker : BlockP,3.9,40,0,1.0
 ios:id6705133649,self_tracking,1,,0,lyngs_coder,appstore,Porn & Web Blocker : BlockP,3.9,40,0,1.0
-ios:id6705133649,goal_advancement,1,,0,lyngs_coder,appstore,Porn & Web Blocker : BlockP,3.9,40,0,1.0
+ios:id6705133649,goal_advancement,0,,0,lyngs_coder,appstore,Porn & Web Blocker : BlockP,3.9,40,0,1.0
 ios:id6705133649,reward_punishment,1,,0,lyngs_coder,appstore,Porn & Web Blocker : BlockP,3.9,40,0,1.0
 ios:id1606029127,blocking,1,1.0,0,llm,appstore,No Nut: Quit Porn Addiction,4.72388,3216,0,0.425
 ios:id1606029127,timer,1,1.0,0,llm,appstore,No Nut: Quit Porn Addiction,4.72388,3216,0,0.425
@@ -13316,7 +13316,7 @@ ios:id6451248050,motivational_prompts,0,0.9,0,llm,appstore,App Lock - Block Apps
 ios:id6451248050,social_comparison,0,0.9,0,llm,appstore,App Lock - Block Apps,4.58249,6079,0,0.3
 ios:id6451248050,penalties,0,0.9,0,llm,appstore,App Lock - Block Apps,4.58249,6079,0,0.3
 ios:id6451248050,block_removal,1,,0,lyngs_coder,appstore,App Lock - Block Apps,4.58249,6079,0,0.3
-ios:id6451248050,self_tracking,1,,0,lyngs_coder,appstore,App Lock - Block Apps,4.58249,6079,0,0.3
+ios:id6451248050,self_tracking,0,,0,lyngs_coder,appstore,App Lock - Block Apps,4.58249,6079,0,0.3
 ios:id6451248050,goal_advancement,0,,0,lyngs_coder,appstore,App Lock - Block Apps,4.58249,6079,0,0.3
 ios:id6451248050,reward_punishment,0,,0,lyngs_coder,appstore,App Lock - Block Apps,4.58249,6079,0,0.3
 ios:id6476949191,blocking,1,0.9,0,llm,appstore,Super App Lock: Lock Apps,4.74052,2004,0,0.3
@@ -13375,7 +13375,7 @@ ios:id1569973513,goal_setting,0,0.9,0,llm,appstore,App Lock - Lock Apps & Photos
 ios:id1569973513,motivational_prompts,0,0.9,0,llm,appstore,App Lock - Lock Apps & Photos,4.49985,22833,0,0.225
 ios:id1569973513,social_comparison,0,0.9,0,llm,appstore,App Lock - Lock Apps & Photos,4.49985,22833,0,0.225
 ios:id1569973513,penalties,0,0.9,0,llm,appstore,App Lock - Lock Apps & Photos,4.49985,22833,0,0.225
-ios:id1569973513,block_removal,0,,0,lyngs_coder,appstore,App Lock - Lock Apps & Photos,4.49985,22833,0,0.225
+ios:id1569973513,block_removal,1,,0,lyngs_coder,appstore,App Lock - Lock Apps & Photos,4.49985,22833,0,0.225
 ios:id1569973513,self_tracking,0,,0,lyngs_coder,appstore,App Lock - Lock Apps & Photos,4.49985,22833,0,0.225
 ios:id1569973513,goal_advancement,0,,0,lyngs_coder,appstore,App Lock - Lock Apps & Photos,4.49985,22833,0,0.225
 ios:id1569973513,reward_punishment,0,,0,lyngs_coder,appstore,App Lock - Lock Apps & Photos,4.49985,22833,0,0.225
@@ -13527,7 +13527,7 @@ ios:id1385417904,social_comparison,0,1.0,0,llm,appstore,FamiSafe-Parental Contro
 ios:id1385417904,penalties,0,1.0,0,llm,appstore,FamiSafe-Parental Control App,4.01851,3998,0,1.0
 ios:id1385417904,block_removal,1,,0,lyngs_coder,appstore,FamiSafe-Parental Control App,4.01851,3998,0,1.0
 ios:id1385417904,self_tracking,1,,0,lyngs_coder,appstore,FamiSafe-Parental Control App,4.01851,3998,0,1.0
-ios:id1385417904,goal_advancement,0,,0,lyngs_coder,appstore,FamiSafe-Parental Control App,4.01851,3998,0,1.0
+ios:id1385417904,goal_advancement,1,,0,lyngs_coder,appstore,FamiSafe-Parental Control App,4.01851,3998,0,1.0
 ios:id1385417904,reward_punishment,0,,0,lyngs_coder,appstore,FamiSafe-Parental Control App,4.01851,3998,0,1.0
 ios:id6502186144,blocking,1,0.95,0,llm,appstore,App Blocker: Limit Screen Time,4.48101,79,0,1.0
 ios:id6502186144,timer,0,0.9,0,llm,appstore,App Blocker: Limit Screen Time,4.48101,79,0,1.0
@@ -13615,7 +13615,7 @@ ios:id6448239603,goal_setting,0,1.0,0,llm,appstore,App Lock,4.60923,3598,0,0.3
 ios:id6448239603,motivational_prompts,0,1.0,0,llm,appstore,App Lock,4.60923,3598,0,0.3
 ios:id6448239603,social_comparison,0,1.0,0,llm,appstore,App Lock,4.60923,3598,0,0.3
 ios:id6448239603,penalties,0,1.0,0,llm,appstore,App Lock,4.60923,3598,0,0.3
-ios:id6448239603,block_removal,0,,0,lyngs_coder,appstore,App Lock,4.60923,3598,0,0.3
+ios:id6448239603,block_removal,1,,0,lyngs_coder,appstore,App Lock,4.60923,3598,0,0.3
 ios:id6448239603,self_tracking,0,,0,lyngs_coder,appstore,App Lock,4.60923,3598,0,0.3
 ios:id6448239603,goal_advancement,0,,0,lyngs_coder,appstore,App Lock,4.60923,3598,0,0.3
 ios:id6448239603,reward_punishment,0,,0,lyngs_coder,appstore,App Lock,4.60923,3598,0,0.3
@@ -13646,7 +13646,7 @@ ios:id954029412,motivational_prompts,0,1.0,0,llm,appstore,Parental Control App -
 ios:id954029412,social_comparison,0,1.0,0,llm,appstore,Parental Control App - OurPact,4.39682,36734,0,1.0
 ios:id954029412,penalties,0,1.0,0,llm,appstore,Parental Control App - OurPact,4.39682,36734,0,1.0
 ios:id954029412,block_removal,1,,0,lyngs_coder,appstore,Parental Control App - OurPact,4.39682,36734,0,1.0
-ios:id954029412,self_tracking,1,,0,lyngs_coder,appstore,Parental Control App - OurPact,4.39682,36734,0,1.0
+ios:id954029412,self_tracking,0,,0,lyngs_coder,appstore,Parental Control App - OurPact,4.39682,36734,0,1.0
 ios:id954029412,goal_advancement,0,,0,lyngs_coder,appstore,Parental Control App - OurPact,4.39682,36734,0,1.0
 ios:id954029412,reward_punishment,0,,0,lyngs_coder,appstore,Parental Control App - OurPact,4.39682,36734,0,1.0
 ios:id1260462853,blocking,1,1.0,0,llm,appstore,Ad blocker by Magic Lasso,4.29335,767,0,1.0
@@ -13705,7 +13705,7 @@ ios:id1616433953,goal_setting,0,1.0,0,llm,appstore,"App Lock, Hide App & Lock Ap
 ios:id1616433953,motivational_prompts,0,1.0,0,llm,appstore,"App Lock, Hide App & Lock Apps",4.40089,11492,0,0.1
 ios:id1616433953,social_comparison,0,1.0,0,llm,appstore,"App Lock, Hide App & Lock Apps",4.40089,11492,0,0.1
 ios:id1616433953,penalties,0,1.0,0,llm,appstore,"App Lock, Hide App & Lock Apps",4.40089,11492,0,0.1
-ios:id1616433953,block_removal,0,,0,lyngs_coder,appstore,"App Lock, Hide App & Lock Apps",4.40089,11492,0,0.1
+ios:id1616433953,block_removal,1,,0,lyngs_coder,appstore,"App Lock, Hide App & Lock Apps",4.40089,11492,0,0.1
 ios:id1616433953,self_tracking,0,,0,lyngs_coder,appstore,"App Lock, Hide App & Lock Apps",4.40089,11492,0,0.1
 ios:id1616433953,goal_advancement,0,,0,lyngs_coder,appstore,"App Lock, Hide App & Lock Apps",4.40089,11492,0,0.1
 ios:id1616433953,reward_punishment,0,,0,lyngs_coder,appstore,"App Lock, Hide App & Lock Apps",4.40089,11492,0,0.1
@@ -13888,7 +13888,7 @@ ios:id1242689729,penalties,0,0.9,0,llm,appstore,番茄ToDo-极简高效自律番
 ios:id1242689729,block_removal,0,,0,lyngs_coder,appstore,番茄ToDo-极简高效自律番茄钟,4.915,4577,0,0.175
 ios:id1242689729,self_tracking,1,,0,lyngs_coder,appstore,番茄ToDo-极简高效自律番茄钟,4.915,4577,0,0.175
 ios:id1242689729,goal_advancement,1,,0,lyngs_coder,appstore,番茄ToDo-极简高效自律番茄钟,4.915,4577,0,0.175
-ios:id1242689729,reward_punishment,1,,0,lyngs_coder,appstore,番茄ToDo-极简高效自律番茄钟,4.915,4577,0,0.175
+ios:id1242689729,reward_punishment,0,,0,lyngs_coder,appstore,番茄ToDo-极简高效自律番茄钟,4.915,4577,0,0.175
 ios:id375121227,blocking,0,1.0,0,llm,appstore,Today FM,0.0,0,0,0.0
 ios:id375121227,timer,0,1.0,0,llm,appstore,Today FM,0.0,0,0,0.0
 ios:id375121227,pomodoro,0,1.0,0,llm,appstore,Today FM,0.0,0,0,0.0
@@ -14397,7 +14397,7 @@ ios:id6738301540,social_comparison,1,1.0,0,llm,appstore,Jolt: Screen Time Contro
 ios:id6738301540,penalties,0,1.0,0,llm,appstore,Jolt: Screen Time Control,2.0,1,0,1.0
 ios:id6738301540,block_removal,1,,0,lyngs_coder,appstore,Jolt: Screen Time Control,2.0,1,0,1.0
 ios:id6738301540,self_tracking,1,,0,lyngs_coder,appstore,Jolt: Screen Time Control,2.0,1,0,1.0
-ios:id6738301540,goal_advancement,1,,0,lyngs_coder,appstore,Jolt: Screen Time Control,2.0,1,0,1.0
+ios:id6738301540,goal_advancement,0,,0,lyngs_coder,appstore,Jolt: Screen Time Control,2.0,1,0,1.0
 ios:id6738301540,reward_punishment,1,,0,lyngs_coder,appstore,Jolt: Screen Time Control,2.0,1,0,1.0
 ios:id6747114186,blocking,1,1.0,0,llm,appstore,FlowIn - Screen Time Control,5.0,17,0,1.0
 ios:id6747114186,timer,1,1.0,0,llm,appstore,FlowIn - Screen Time Control,5.0,17,0,1.0
@@ -14517,7 +14517,7 @@ ios:id1440668949,social_comparison,0,1.0,0,llm,appstore,Circle Parental Controls
 ios:id1440668949,penalties,0,1.0,0,llm,appstore,Circle Parental Controls App,4.19737,13366,0,1.0
 ios:id1440668949,block_removal,1,,0,lyngs_coder,appstore,Circle Parental Controls App,4.19737,13366,0,1.0
 ios:id1440668949,self_tracking,1,,0,lyngs_coder,appstore,Circle Parental Controls App,4.19737,13366,0,1.0
-ios:id1440668949,goal_advancement,1,,0,lyngs_coder,appstore,Circle Parental Controls App,4.19737,13366,0,1.0
+ios:id1440668949,goal_advancement,0,,0,lyngs_coder,appstore,Circle Parental Controls App,4.19737,13366,0,1.0
 ios:id1440668949,reward_punishment,1,,0,lyngs_coder,appstore,Circle Parental Controls App,4.19737,13366,0,1.0
 ios:id6747120789,blocking,1,0.95,0,llm,appstore,FitPhone: Earn Screen Time,4.77647,85,0,0.375
 ios:id6747120789,timer,0,0.9,0,llm,appstore,FitPhone: Earn Screen Time,4.77647,85,0,0.375
@@ -14695,7 +14695,7 @@ ios:id6502852840,goal_setting,0,0.8,0,llm,appstore,Thrive - Smarter screen time,
 ios:id6502852840,motivational_prompts,0,0.8,0,llm,appstore,Thrive - Smarter screen time,0.0,0,0,0.875
 ios:id6502852840,social_comparison,0,1.0,0,llm,appstore,Thrive - Smarter screen time,0.0,0,0,0.875
 ios:id6502852840,penalties,0,0.9,0,llm,appstore,Thrive - Smarter screen time,0.0,0,0,0.875
-ios:id6502852840,block_removal,1,,0,lyngs_coder,appstore,Thrive - Smarter screen time,0.0,0,0,0.875
+ios:id6502852840,block_removal,0,,0,lyngs_coder,appstore,Thrive - Smarter screen time,0.0,0,0,0.875
 ios:id6502852840,self_tracking,1,,0,lyngs_coder,appstore,Thrive - Smarter screen time,0.0,0,0,0.875
 ios:id6502852840,goal_advancement,1,,0,lyngs_coder,appstore,Thrive - Smarter screen time,0.0,0,0,0.875
 ios:id6502852840,reward_punishment,1,,0,lyngs_coder,appstore,Thrive - Smarter screen time,0.0,0,0,0.875
@@ -14997,7 +14997,7 @@ ios:id923408272,social_comparison,0,0.9,0,llm,appstore,Verizon Family,4.27299,33
 ios:id923408272,penalties,0,0.9,0,llm,appstore,Verizon Family,4.27299,33059,0,0.35
 ios:id923408272,block_removal,1,,0,lyngs_coder,appstore,Verizon Family,4.27299,33059,0,0.35
 ios:id923408272,self_tracking,1,,0,lyngs_coder,appstore,Verizon Family,4.27299,33059,0,0.35
-ios:id923408272,goal_advancement,1,,0,lyngs_coder,appstore,Verizon Family,4.27299,33059,0,0.35
+ios:id923408272,goal_advancement,0,,0,lyngs_coder,appstore,Verizon Family,4.27299,33059,0,0.35
 ios:id923408272,reward_punishment,0,,0,lyngs_coder,appstore,Verizon Family,4.27299,33059,0,0.35
 ios:id1182397829,blocking,0,0.9,0,llm,appstore,mSpy: Find my Friends Phone,4.21983,11836,0,0.225
 ios:id1182397829,timer,0,0.9,0,llm,appstore,mSpy: Find my Friends Phone,4.21983,11836,0,0.225
@@ -15177,7 +15177,7 @@ ios:id299153586,social_comparison,0,1.0,0,llm,appstore,Parental Control App - Mo
 ios:id299153586,penalties,0,1.0,0,llm,appstore,Parental Control App - Mobicip,3.33439,1896,0,1.0
 ios:id299153586,block_removal,1,,0,lyngs_coder,appstore,Parental Control App - Mobicip,3.33439,1896,0,1.0
 ios:id299153586,self_tracking,1,,0,lyngs_coder,appstore,Parental Control App - Mobicip,3.33439,1896,0,1.0
-ios:id299153586,goal_advancement,1,,0,lyngs_coder,appstore,Parental Control App - Mobicip,3.33439,1896,0,1.0
+ios:id299153586,goal_advancement,0,,0,lyngs_coder,appstore,Parental Control App - Mobicip,3.33439,1896,0,1.0
 ios:id299153586,reward_punishment,0,,0,lyngs_coder,appstore,Parental Control App - Mobicip,3.33439,1896,0,1.0
 ios:id1575693779,blocking,0,1.0,0,llm,appstore,Eyezy - Pro Parental Control,4.72998,4707,0,0.175
 ios:id1575693779,timer,0,1.0,0,llm,appstore,Eyezy - Pro Parental Control,4.72998,4707,0,0.175
@@ -15236,7 +15236,7 @@ ios:id1634119476,motivational_prompts,0,0.9,0,llm,appstore,BrightCanary Parental
 ios:id1634119476,social_comparison,0,0.9,0,llm,appstore,BrightCanary Parental Controls,4.37455,550,0,0.25
 ios:id1634119476,penalties,0,0.9,0,llm,appstore,BrightCanary Parental Controls,4.37455,550,0,0.25
 ios:id1634119476,block_removal,0,,0,lyngs_coder,appstore,BrightCanary Parental Controls,4.37455,550,0,0.25
-ios:id1634119476,self_tracking,0,,0,lyngs_coder,appstore,BrightCanary Parental Controls,4.37455,550,0,0.25
+ios:id1634119476,self_tracking,1,,0,lyngs_coder,appstore,BrightCanary Parental Controls,4.37455,550,0,0.25
 ios:id1634119476,goal_advancement,0,,0,lyngs_coder,appstore,BrightCanary Parental Controls,4.37455,550,0,0.25
 ios:id1634119476,reward_punishment,0,,0,lyngs_coder,appstore,BrightCanary Parental Controls,4.37455,550,0,0.25
 ios:id1348097043,blocking,1,0.9,0,llm,appstore,T-Mobile FamilyMode,4.50344,14407,0,0.475
@@ -15297,7 +15297,7 @@ ios:id1450358983,social_comparison,0,1.0,0,llm,appstore,Kid Security: Parental C
 ios:id1450358983,penalties,0,1.0,0,llm,appstore,Kid Security: Parental Control,4.54509,255,0,1.0
 ios:id1450358983,block_removal,1,,0,lyngs_coder,appstore,Kid Security: Parental Control,4.54509,255,0,1.0
 ios:id1450358983,self_tracking,1,,0,lyngs_coder,appstore,Kid Security: Parental Control,4.54509,255,0,1.0
-ios:id1450358983,goal_advancement,1,,0,lyngs_coder,appstore,Kid Security: Parental Control,4.54509,255,0,1.0
+ios:id1450358983,goal_advancement,0,,0,lyngs_coder,appstore,Kid Security: Parental Control,4.54509,255,0,1.0
 ios:id1450358983,reward_punishment,1,,0,lyngs_coder,appstore,Kid Security: Parental Control,4.54509,255,0,1.0
 ios:id1613169688,blocking,1,0.9,0,llm,appstore,Parental Controls by Ohana,4.25086,291,0,0.25
 ios:id1613169688,timer,0,0.9,0,llm,appstore,Parental Controls by Ohana,4.25086,291,0,0.25
@@ -15356,7 +15356,7 @@ ios:id1483440638,motivational_prompts,0,1.0,0,llm,appstore,SafeKiddo Parental Co
 ios:id1483440638,social_comparison,0,1.0,0,llm,appstore,SafeKiddo Parental Control,0.0,0,0,0.625
 ios:id1483440638,penalties,0,1.0,0,llm,appstore,SafeKiddo Parental Control,0.0,0,0,0.625
 ios:id1483440638,block_removal,1,,0,lyngs_coder,appstore,SafeKiddo Parental Control,0.0,0,0,0.625
-ios:id1483440638,self_tracking,1,,0,lyngs_coder,appstore,SafeKiddo Parental Control,0.0,0,0,0.625
+ios:id1483440638,self_tracking,0,,0,lyngs_coder,appstore,SafeKiddo Parental Control,0.0,0,0,0.625
 ios:id1483440638,goal_advancement,0,,0,lyngs_coder,appstore,SafeKiddo Parental Control,0.0,0,0,0.625
 ios:id1483440638,reward_punishment,0,,0,lyngs_coder,appstore,SafeKiddo Parental Control,0.0,0,0,0.625
 ios:id1671825554,blocking,0,0.9,0,llm,appstore,Adora - Parental Control,4.91667,12,0,0.025
@@ -15506,7 +15506,7 @@ ios:id6458733529,motivational_prompts,0,0.9,0,llm,appstore,Parental Control App 
 ios:id6458733529,social_comparison,0,0.9,0,llm,appstore,Parental Control App - Blokada,5.0,1,0,1.0
 ios:id6458733529,penalties,0,0.9,0,llm,appstore,Parental Control App - Blokada,5.0,1,0,1.0
 ios:id6458733529,block_removal,1,,0,lyngs_coder,appstore,Parental Control App - Blokada,5.0,1,0,1.0
-ios:id6458733529,self_tracking,1,,0,lyngs_coder,appstore,Parental Control App - Blokada,5.0,1,0,1.0
+ios:id6458733529,self_tracking,0,,0,lyngs_coder,appstore,Parental Control App - Blokada,5.0,1,0,1.0
 ios:id6458733529,goal_advancement,0,,0,lyngs_coder,appstore,Parental Control App - Blokada,5.0,1,0,1.0
 ios:id6458733529,reward_punishment,0,,0,lyngs_coder,appstore,Parental Control App - Blokada,5.0,1,0,1.0
 ios:id6446271738,blocking,1,1.0,0,llm,appstore,KidsNanny - Parental Control,5.0,1,0,1.0
@@ -15537,7 +15537,7 @@ ios:id6446271738,social_comparison,0,1.0,0,llm,appstore,KidsNanny - Parental Con
 ios:id6446271738,penalties,0,1.0,0,llm,appstore,KidsNanny - Parental Control,5.0,1,0,1.0
 ios:id6446271738,block_removal,1,,0,lyngs_coder,appstore,KidsNanny - Parental Control,5.0,1,0,1.0
 ios:id6446271738,self_tracking,1,,0,lyngs_coder,appstore,KidsNanny - Parental Control,5.0,1,0,1.0
-ios:id6446271738,goal_advancement,1,,0,lyngs_coder,appstore,KidsNanny - Parental Control,5.0,1,0,1.0
+ios:id6446271738,goal_advancement,0,,0,lyngs_coder,appstore,KidsNanny - Parental Control,5.0,1,0,1.0
 ios:id6446271738,reward_punishment,0,,0,lyngs_coder,appstore,KidsNanny - Parental Control,5.0,1,0,1.0
 ios:id6450408337,blocking,0,0.9,0,llm,appstore,Family Guard: Parental Control,5.0,1,0,0.9
 ios:id6450408337,timer,0,0.9,0,llm,appstore,Family Guard: Parental Control,5.0,1,0,0.9
@@ -15656,8 +15656,8 @@ ios:id1010391170,motivational_prompts,1,0.9,0,llm,appstore,Clarity: CBT Self Hel
 ios:id1010391170,social_comparison,0,0.9,0,llm,appstore,Clarity: CBT Self Help Journal,4.84478,27967,0,0.1
 ios:id1010391170,penalties,0,0.9,0,llm,appstore,Clarity: CBT Self Help Journal,4.84478,27967,0,0.1
 ios:id1010391170,block_removal,0,,0,lyngs_coder,appstore,Clarity: CBT Self Help Journal,4.84478,27967,0,0.1
-ios:id1010391170,self_tracking,1,,0,lyngs_coder,appstore,Clarity: CBT Self Help Journal,4.84478,27967,0,0.1
-ios:id1010391170,goal_advancement,1,,0,lyngs_coder,appstore,Clarity: CBT Self Help Journal,4.84478,27967,0,0.1
+ios:id1010391170,self_tracking,0,,0,lyngs_coder,appstore,Clarity: CBT Self Help Journal,4.84478,27967,0,0.1
+ios:id1010391170,goal_advancement,0,,0,lyngs_coder,appstore,Clarity: CBT Self Help Journal,4.84478,27967,0,0.1
 ios:id1010391170,reward_punishment,1,,0,lyngs_coder,appstore,Clarity: CBT Self Help Journal,4.84478,27967,0,0.1
 ios:id1624890673,blocking,0,0.9,0,llm,appstore,ADHD Lifehacks For Adults Pro,4.46316,475,0,0.375
 ios:id1624890673,timer,0,0.9,0,llm,appstore,ADHD Lifehacks For Adults Pro,4.46316,475,0,0.375
@@ -15988,7 +15988,7 @@ ios:id6447322997,penalties,0,0.9,0,llm,appstore,EndeavorOTC®: Outplay ADHD,3.92
 ios:id6447322997,block_removal,0,,0,lyngs_coder,appstore,EndeavorOTC®: Outplay ADHD,3.92893,1576,0,1.0
 ios:id6447322997,self_tracking,1,,0,lyngs_coder,appstore,EndeavorOTC®: Outplay ADHD,3.92893,1576,0,1.0
 ios:id6447322997,goal_advancement,1,,0,lyngs_coder,appstore,EndeavorOTC®: Outplay ADHD,3.92893,1576,0,1.0
-ios:id6447322997,reward_punishment,0,,0,lyngs_coder,appstore,EndeavorOTC®: Outplay ADHD,3.92893,1576,0,1.0
+ios:id6447322997,reward_punishment,1,,0,lyngs_coder,appstore,EndeavorOTC®: Outplay ADHD,3.92893,1576,0,1.0
 ios:id1492017640,blocking,0,1.0,0,llm,appstore,Tappy: Self Care Fidgeter,4.81524,17374,0,0.85
 ios:id1492017640,timer,1,0.95,0,llm,appstore,Tappy: Self Care Fidgeter,4.81524,17374,0,0.85
 ios:id1492017640,pomodoro,0,1.0,0,llm,appstore,Tappy: Self Care Fidgeter,4.81524,17374,0,0.85
@@ -16167,7 +16167,7 @@ ios:id920161006,social_comparison,0,0.9,0,llm,appstore,Breethe: Sleep & Meditati
 ios:id920161006,penalties,0,0.9,0,llm,appstore,Breethe: Sleep & Meditation,4.73107,64676,0,0.475
 ios:id920161006,block_removal,0,,0,lyngs_coder,appstore,Breethe: Sleep & Meditation,4.73107,64676,0,0.475
 ios:id920161006,self_tracking,0,,0,lyngs_coder,appstore,Breethe: Sleep & Meditation,4.73107,64676,0,0.475
-ios:id920161006,goal_advancement,1,,0,lyngs_coder,appstore,Breethe: Sleep & Meditation,4.73107,64676,0,0.475
+ios:id920161006,goal_advancement,0,,0,lyngs_coder,appstore,Breethe: Sleep & Meditation,4.73107,64676,0,0.475
 ios:id920161006,reward_punishment,0,,0,lyngs_coder,appstore,Breethe: Sleep & Meditation,4.73107,64676,0,0.475
 ios:id6743442157,blocking,0,0.8,0,llm,appstore,MellowFlow - Focus for ADHD,4.46392,97,0,1.0
 ios:id6743442157,timer,0,0.8,0,llm,appstore,MellowFlow - Focus for ADHD,4.46392,97,0,1.0
@@ -16286,7 +16286,7 @@ ios:id493145008,motivational_prompts,0,0.9,0,llm,appstore,Headspace: Meditation 
 ios:id493145008,social_comparison,0,1.0,0,llm,appstore,Headspace: Meditation & Health,4.84436,973867,0,0.35
 ios:id493145008,penalties,0,1.0,0,llm,appstore,Headspace: Meditation & Health,4.84436,973867,0,0.35
 ios:id493145008,block_removal,0,,0,lyngs_coder,appstore,Headspace: Meditation & Health,4.84436,973867,0,0.35
-ios:id493145008,self_tracking,1,,0,lyngs_coder,appstore,Headspace: Meditation & Health,4.84436,973867,0,0.35
+ios:id493145008,self_tracking,0,,0,lyngs_coder,appstore,Headspace: Meditation & Health,4.84436,973867,0,0.35
 ios:id493145008,goal_advancement,1,,0,lyngs_coder,appstore,Headspace: Meditation & Health,4.84436,973867,0,0.35
 ios:id493145008,reward_punishment,0,,0,lyngs_coder,appstore,Headspace: Meditation & Health,4.84436,973867,0,0.35
 ios:id337472899,blocking,0,0.9,0,llm,appstore,Insight Timer–Meditate & Sleep,4.89578,428100,0,1.0
@@ -16406,7 +16406,7 @@ ios:id369838631,motivational_prompts,0,1.0,0,llm,appstore,Breathing Zone,4.78813
 ios:id369838631,social_comparison,0,1.0,0,llm,appstore,Breathing Zone,4.78813,3252,0,0.05
 ios:id369838631,penalties,0,1.0,0,llm,appstore,Breathing Zone,4.78813,3252,0,0.05
 ios:id369838631,block_removal,0,,0,lyngs_coder,appstore,Breathing Zone,4.78813,3252,0,0.05
-ios:id369838631,self_tracking,1,,0,lyngs_coder,appstore,Breathing Zone,4.78813,3252,0,0.05
+ios:id369838631,self_tracking,0,,0,lyngs_coder,appstore,Breathing Zone,4.78813,3252,0,0.05
 ios:id369838631,goal_advancement,1,,0,lyngs_coder,appstore,Breathing Zone,4.78813,3252,0,0.05
 ios:id369838631,reward_punishment,0,,0,lyngs_coder,appstore,Breathing Zone,4.78813,3252,0,0.05
 ios:id1273719339,blocking,0,0.9,0,llm,appstore,Plum Village: Zen Meditation,4.95824,3521,0,0.3
@@ -16436,7 +16436,7 @@ ios:id1273719339,motivational_prompts,0,0.9,0,llm,appstore,Plum Village: Zen Med
 ios:id1273719339,social_comparison,0,0.9,0,llm,appstore,Plum Village: Zen Meditation,4.95824,3521,0,0.3
 ios:id1273719339,penalties,0,0.9,0,llm,appstore,Plum Village: Zen Meditation,4.95824,3521,0,0.3
 ios:id1273719339,block_removal,0,,0,lyngs_coder,appstore,Plum Village: Zen Meditation,4.95824,3521,0,0.3
-ios:id1273719339,self_tracking,1,,0,lyngs_coder,appstore,Plum Village: Zen Meditation,4.95824,3521,0,0.3
+ios:id1273719339,self_tracking,0,,0,lyngs_coder,appstore,Plum Village: Zen Meditation,4.95824,3521,0,0.3
 ios:id1273719339,goal_advancement,1,,0,lyngs_coder,appstore,Plum Village: Zen Meditation,4.95824,3521,0,0.3
 ios:id1273719339,reward_punishment,0,,0,lyngs_coder,appstore,Plum Village: Zen Meditation,4.95824,3521,0,0.3
 ios:id1326310617,blocking,0,0.9,0,llm,appstore,Healthy Minds Program,4.87298,7621,0,0.175
@@ -16526,9 +16526,9 @@ ios:id1372575227,motivational_prompts,1,0.95,0,llm,appstore,Gratitude: Self-Care
 ios:id1372575227,social_comparison,0,1.0,0,llm,appstore,Gratitude: Self-Care Journal,4.88349,44083,0,0.6
 ios:id1372575227,penalties,0,1.0,0,llm,appstore,Gratitude: Self-Care Journal,4.88349,44083,0,0.6
 ios:id1372575227,block_removal,0,,0,lyngs_coder,appstore,Gratitude: Self-Care Journal,4.88349,44083,0,0.6
-ios:id1372575227,self_tracking,1,,0,lyngs_coder,appstore,Gratitude: Self-Care Journal,4.88349,44083,0,0.6
+ios:id1372575227,self_tracking,0,,0,lyngs_coder,appstore,Gratitude: Self-Care Journal,4.88349,44083,0,0.6
 ios:id1372575227,goal_advancement,1,,0,lyngs_coder,appstore,Gratitude: Self-Care Journal,4.88349,44083,0,0.6
-ios:id1372575227,reward_punishment,1,,0,lyngs_coder,appstore,Gratitude: Self-Care Journal,4.88349,44083,0,0.6
+ios:id1372575227,reward_punishment,0,,0,lyngs_coder,appstore,Gratitude: Self-Care Journal,4.88349,44083,0,0.6
 ios:id1361356590,blocking,0,1.0,0,llm,appstore,Balance: Meditation & Sleep,4.88238,117181,0,0.85
 ios:id1361356590,timer,0,1.0,0,llm,appstore,Balance: Meditation & Sleep,4.88238,117181,0,0.85
 ios:id1361356590,pomodoro,0,1.0,0,llm,appstore,Balance: Meditation & Sleep,4.88238,117181,0,0.85
@@ -16586,7 +16586,7 @@ ios:id1466046486,motivational_prompts,0,0.9,0,llm,appstore,Mindfulness.com Medit
 ios:id1466046486,social_comparison,0,1.0,0,llm,appstore,Mindfulness.com Meditation App,4.82122,2450,0,0.175
 ios:id1466046486,penalties,0,1.0,0,llm,appstore,Mindfulness.com Meditation App,4.82122,2450,0,0.175
 ios:id1466046486,block_removal,0,,0,lyngs_coder,appstore,Mindfulness.com Meditation App,4.82122,2450,0,0.175
-ios:id1466046486,self_tracking,1,,0,lyngs_coder,appstore,Mindfulness.com Meditation App,4.82122,2450,0,0.175
+ios:id1466046486,self_tracking,0,,0,lyngs_coder,appstore,Mindfulness.com Meditation App,4.82122,2450,0,0.175
 ios:id1466046486,goal_advancement,0,,0,lyngs_coder,appstore,Mindfulness.com Meditation App,4.82122,2450,0,0.175
 ios:id1466046486,reward_punishment,0,,0,lyngs_coder,appstore,Mindfulness.com Meditation App,4.82122,2450,0,0.175
 ios:id6739004389,blocking,0,0.95,0,llm,appstore,Begin: Mindfulness & Wellbeing,4.5,30,0,0.25
@@ -16706,7 +16706,7 @@ ios:id1461517107,motivational_prompts,0,0.9,0,llm,appstore,Mesmerize - Visual Me
 ios:id1461517107,social_comparison,0,0.9,0,llm,appstore,Mesmerize - Visual Meditation,4.72949,47877,0,0.975
 ios:id1461517107,penalties,0,0.9,0,llm,appstore,Mesmerize - Visual Meditation,4.72949,47877,0,0.975
 ios:id1461517107,block_removal,0,,0,lyngs_coder,appstore,Mesmerize - Visual Meditation,4.72949,47877,0,0.975
-ios:id1461517107,self_tracking,1,,0,lyngs_coder,appstore,Mesmerize - Visual Meditation,4.72949,47877,0,0.975
+ios:id1461517107,self_tracking,0,,0,lyngs_coder,appstore,Mesmerize - Visual Meditation,4.72949,47877,0,0.975
 ios:id1461517107,goal_advancement,0,,0,lyngs_coder,appstore,Mesmerize - Visual Meditation,4.72949,47877,0,0.975
 ios:id1461517107,reward_punishment,0,,0,lyngs_coder,appstore,Mesmerize - Visual Meditation,4.72949,47877,0,0.975
 ios:id1190294015,blocking,0,1.0,0,llm,appstore,"Meditopia: Sleep, Meditation",4.85174,21827,0,0.35
@@ -16738,7 +16738,7 @@ ios:id1190294015,penalties,0,1.0,0,llm,appstore,"Meditopia: Sleep, Meditation",4
 ios:id1190294015,block_removal,0,,0,lyngs_coder,appstore,"Meditopia: Sleep, Meditation",4.85174,21827,0,0.35
 ios:id1190294015,self_tracking,1,,0,lyngs_coder,appstore,"Meditopia: Sleep, Meditation",4.85174,21827,0,0.35
 ios:id1190294015,goal_advancement,1,,0,lyngs_coder,appstore,"Meditopia: Sleep, Meditation",4.85174,21827,0,0.35
-ios:id1190294015,reward_punishment,0,,0,lyngs_coder,appstore,"Meditopia: Sleep, Meditation",4.85174,21827,0,0.35
+ios:id1190294015,reward_punishment,1,,0,lyngs_coder,appstore,"Meditopia: Sleep, Meditation",4.85174,21827,0,0.35
 ios:id1482725254,blocking,0,1.0,0,llm,appstore,Open: Breathwork + Meditation,4.89212,11077,0,0.35
 ios:id1482725254,timer,0,0.9,0,llm,appstore,Open: Breathwork + Meditation,4.89212,11077,0,0.35
 ios:id1482725254,pomodoro,0,1.0,0,llm,appstore,Open: Breathwork + Meditation,4.89212,11077,0,0.35
@@ -16827,7 +16827,7 @@ ios:id1504538204,social_comparison,0,0.9,0,llm,appstore,InnerNow: Meditation & J
 ios:id1504538204,penalties,0,0.9,0,llm,appstore,InnerNow: Meditation & Joy,4.86805,39371,0,0.1
 ios:id1504538204,block_removal,0,,0,lyngs_coder,appstore,InnerNow: Meditation & Joy,4.86805,39371,0,0.1
 ios:id1504538204,self_tracking,1,,0,lyngs_coder,appstore,InnerNow: Meditation & Joy,4.86805,39371,0,0.1
-ios:id1504538204,goal_advancement,1,,0,lyngs_coder,appstore,InnerNow: Meditation & Joy,4.86805,39371,0,0.1
+ios:id1504538204,goal_advancement,0,,0,lyngs_coder,appstore,InnerNow: Meditation & Joy,4.86805,39371,0,0.1
 ios:id1504538204,reward_punishment,0,,0,lyngs_coder,appstore,InnerNow: Meditation & Joy,4.86805,39371,0,0.1
 ios:id982502810,blocking,0,0.9,0,llm,appstore,3 Minute Mindfulness,4.6558,2086,0,0.175
 ios:id982502810,timer,0,0.9,0,llm,appstore,3 Minute Mindfulness,4.6558,2086,0,0.175
@@ -16856,7 +16856,7 @@ ios:id982502810,motivational_prompts,0,0.9,0,llm,appstore,3 Minute Mindfulness,4
 ios:id982502810,social_comparison,0,0.9,0,llm,appstore,3 Minute Mindfulness,4.6558,2086,0,0.175
 ios:id982502810,penalties,0,0.9,0,llm,appstore,3 Minute Mindfulness,4.6558,2086,0,0.175
 ios:id982502810,block_removal,0,,0,lyngs_coder,appstore,3 Minute Mindfulness,4.6558,2086,0,0.175
-ios:id982502810,self_tracking,1,,0,lyngs_coder,appstore,3 Minute Mindfulness,4.6558,2086,0,0.175
+ios:id982502810,self_tracking,0,,0,lyngs_coder,appstore,3 Minute Mindfulness,4.6558,2086,0,0.175
 ios:id982502810,goal_advancement,1,,0,lyngs_coder,appstore,3 Minute Mindfulness,4.6558,2086,0,0.175
 ios:id982502810,reward_punishment,0,,0,lyngs_coder,appstore,3 Minute Mindfulness,4.6558,2086,0,0.175
 ios:id1093360165,blocking,0,0.9,0,llm,appstore,"Simple Habit Sleep, Meditation",4.80542,77848,0,1.0
@@ -16887,7 +16887,7 @@ ios:id1093360165,social_comparison,0,0.9,0,llm,appstore,"Simple Habit Sleep, Med
 ios:id1093360165,penalties,0,0.9,0,llm,appstore,"Simple Habit Sleep, Meditation",4.80542,77848,0,1.0
 ios:id1093360165,block_removal,0,,0,lyngs_coder,appstore,"Simple Habit Sleep, Meditation",4.80542,77848,0,1.0
 ios:id1093360165,self_tracking,1,,0,lyngs_coder,appstore,"Simple Habit Sleep, Meditation",4.80542,77848,0,1.0
-ios:id1093360165,goal_advancement,1,,0,lyngs_coder,appstore,"Simple Habit Sleep, Meditation",4.80542,77848,0,1.0
+ios:id1093360165,goal_advancement,0,,0,lyngs_coder,appstore,"Simple Habit Sleep, Meditation",4.80542,77848,0,1.0
 ios:id1093360165,reward_punishment,1,,0,lyngs_coder,appstore,"Simple Habit Sleep, Meditation",4.80542,77848,0,1.0
 ios:id1052216403,blocking,0,0.9,0,llm,appstore,MindDoc: Mental Health Support,4.70552,29445,0,0.1
 ios:id1052216403,timer,0,0.9,0,llm,appstore,MindDoc: Mental Health Support,4.70552,29445,0,0.1
@@ -16946,7 +16946,7 @@ ios:id1241229134,motivational_prompts,1,0.8,0,llm,appstore,Reflectly - Journal &
 ios:id1241229134,social_comparison,0,1.0,0,llm,appstore,Reflectly - Journal & AI Diary,4.56697,81710,0,0.475
 ios:id1241229134,penalties,0,1.0,0,llm,appstore,Reflectly - Journal & AI Diary,4.56697,81710,0,0.475
 ios:id1241229134,block_removal,0,,0,lyngs_coder,appstore,Reflectly - Journal & AI Diary,4.56697,81710,0,0.475
-ios:id1241229134,self_tracking,1,,0,lyngs_coder,appstore,Reflectly - Journal & AI Diary,4.56697,81710,0,0.475
+ios:id1241229134,self_tracking,0,,0,lyngs_coder,appstore,Reflectly - Journal & AI Diary,4.56697,81710,0,0.475
 ios:id1241229134,goal_advancement,1,,0,lyngs_coder,appstore,Reflectly - Journal & AI Diary,4.56697,81710,0,0.475
 ios:id1241229134,reward_punishment,0,,0,lyngs_coder,appstore,Reflectly - Journal & AI Diary,4.56697,81710,0,0.475
 ios:id367506176,blocking,0,1.0,0,llm,appstore,Relax Meditation: Guided Mind,4.71389,8986,0,0.3
@@ -17037,7 +17037,7 @@ ios:id1474170096,social_comparison,0,1.0,0,llm,appstore,FitMind: Mental Fitness,
 ios:id1474170096,penalties,0,1.0,0,llm,appstore,FitMind: Mental Fitness,4.84115,15568,0,0.35
 ios:id1474170096,block_removal,0,,0,lyngs_coder,appstore,FitMind: Mental Fitness,4.84115,15568,0,0.35
 ios:id1474170096,self_tracking,1,,0,lyngs_coder,appstore,FitMind: Mental Fitness,4.84115,15568,0,0.35
-ios:id1474170096,goal_advancement,1,,0,lyngs_coder,appstore,FitMind: Mental Fitness,4.84115,15568,0,0.35
+ios:id1474170096,goal_advancement,0,,0,lyngs_coder,appstore,FitMind: Mental Fitness,4.84115,15568,0,0.35
 ios:id1474170096,reward_punishment,0,,0,lyngs_coder,appstore,FitMind: Mental Fitness,4.84115,15568,0,0.35
 ios:id1108786610,blocking,0,0.9,0,llm,appstore,Mindvalley: Self Improvement,4.75946,6211,0,0.175
 ios:id1108786610,timer,0,0.9,0,llm,appstore,Mindvalley: Self Improvement,4.75946,6211,0,0.175
@@ -17096,8 +17096,8 @@ ios:id1382141225,motivational_prompts,0,1.0,0,llm,appstore,Yoga Fit | Yoga for B
 ios:id1382141225,social_comparison,0,1.0,0,llm,appstore,Yoga Fit | Yoga for Beginners,4.81832,118925,0,0.225
 ios:id1382141225,penalties,0,1.0,0,llm,appstore,Yoga Fit | Yoga for Beginners,4.81832,118925,0,0.225
 ios:id1382141225,block_removal,0,,0,lyngs_coder,appstore,Yoga Fit | Yoga for Beginners,4.81832,118925,0,0.225
-ios:id1382141225,self_tracking,1,,0,lyngs_coder,appstore,Yoga Fit | Yoga for Beginners,4.81832,118925,0,0.225
-ios:id1382141225,goal_advancement,1,,0,lyngs_coder,appstore,Yoga Fit | Yoga for Beginners,4.81832,118925,0,0.225
+ios:id1382141225,self_tracking,0,,0,lyngs_coder,appstore,Yoga Fit | Yoga for Beginners,4.81832,118925,0,0.225
+ios:id1382141225,goal_advancement,0,,0,lyngs_coder,appstore,Yoga Fit | Yoga for Beginners,4.81832,118925,0,0.225
 ios:id1382141225,reward_punishment,0,,0,lyngs_coder,appstore,Yoga Fit | Yoga for Beginners,4.81832,118925,0,0.225
 ios:id1570156834,blocking,0,1.0,0,llm,appstore,"Mo Meditation, Sleep, Recovery",4.50638,2269,0,0.175
 ios:id1570156834,timer,0,1.0,0,llm,appstore,"Mo Meditation, Sleep, Recovery",4.50638,2269,0,0.175
@@ -17126,7 +17126,7 @@ ios:id1570156834,motivational_prompts,0,1.0,0,llm,appstore,"Mo Meditation, Sleep
 ios:id1570156834,social_comparison,0,1.0,0,llm,appstore,"Mo Meditation, Sleep, Recovery",4.50638,2269,0,0.175
 ios:id1570156834,penalties,0,1.0,0,llm,appstore,"Mo Meditation, Sleep, Recovery",4.50638,2269,0,0.175
 ios:id1570156834,block_removal,0,,0,lyngs_coder,appstore,"Mo Meditation, Sleep, Recovery",4.50638,2269,0,0.175
-ios:id1570156834,self_tracking,1,,0,lyngs_coder,appstore,"Mo Meditation, Sleep, Recovery",4.50638,2269,0,0.175
+ios:id1570156834,self_tracking,0,,0,lyngs_coder,appstore,"Mo Meditation, Sleep, Recovery",4.50638,2269,0,0.175
 ios:id1570156834,goal_advancement,0,,0,lyngs_coder,appstore,"Mo Meditation, Sleep, Recovery",4.50638,2269,0,0.175
 ios:id1570156834,reward_punishment,0,,0,lyngs_coder,appstore,"Mo Meditation, Sleep, Recovery",4.50638,2269,0,0.175
 ios:id687421118,blocking,0,1.0,0,llm,appstore,Buddhify: Guided Meditation,4.75197,6100,0,0.175
@@ -17276,7 +17276,7 @@ ios:id515571863,motivational_prompts,0,1.0,0,llm,appstore,Pocket Meditation Time
 ios:id515571863,social_comparison,0,1.0,0,llm,appstore,Pocket Meditation Timer,4.39783,1385,0,0.55
 ios:id515571863,penalties,0,1.0,0,llm,appstore,Pocket Meditation Timer,4.39783,1385,0,0.55
 ios:id515571863,block_removal,0,,0,lyngs_coder,appstore,Pocket Meditation Timer,4.39783,1385,0,0.55
-ios:id515571863,self_tracking,1,,0,lyngs_coder,appstore,Pocket Meditation Timer,4.39783,1385,0,0.55
+ios:id515571863,self_tracking,0,,0,lyngs_coder,appstore,Pocket Meditation Timer,4.39783,1385,0,0.55
 ios:id515571863,goal_advancement,1,,0,lyngs_coder,appstore,Pocket Meditation Timer,4.39783,1385,0,0.55
 ios:id515571863,reward_punishment,0,,0,lyngs_coder,appstore,Pocket Meditation Timer,4.39783,1385,0,0.55
 ios:id1465713447,blocking,0,1.0,0,llm,appstore,Declutter The Mind Meditation,4.84068,885,0,0.375
@@ -17306,7 +17306,7 @@ ios:id1465713447,motivational_prompts,0,1.0,0,llm,appstore,Declutter The Mind Me
 ios:id1465713447,social_comparison,0,1.0,0,llm,appstore,Declutter The Mind Meditation,4.84068,885,0,0.375
 ios:id1465713447,penalties,0,1.0,0,llm,appstore,Declutter The Mind Meditation,4.84068,885,0,0.375
 ios:id1465713447,block_removal,0,,0,lyngs_coder,appstore,Declutter The Mind Meditation,4.84068,885,0,0.375
-ios:id1465713447,self_tracking,1,,0,lyngs_coder,appstore,Declutter The Mind Meditation,4.84068,885,0,0.375
+ios:id1465713447,self_tracking,0,,0,lyngs_coder,appstore,Declutter The Mind Meditation,4.84068,885,0,0.375
 ios:id1465713447,goal_advancement,1,,0,lyngs_coder,appstore,Declutter The Mind Meditation,4.84068,885,0,0.375
 ios:id1465713447,reward_punishment,0,,0,lyngs_coder,appstore,Declutter The Mind Meditation,4.84068,885,0,0.375
 ios:id601617403,blocking,0,1.0,0,llm,appstore,ALO Wellness Club,4.8901,28190,0,0.1
@@ -17427,7 +17427,7 @@ ios:id1247478067,social_comparison,0,1.0,0,llm,appstore,HypnoBox: Hypnosis & Sle
 ios:id1247478067,penalties,0,1.0,0,llm,appstore,HypnoBox: Hypnosis & Sleep,4.71705,1085,0,0.55
 ios:id1247478067,block_removal,0,,0,lyngs_coder,appstore,HypnoBox: Hypnosis & Sleep,4.71705,1085,0,0.55
 ios:id1247478067,self_tracking,0,,0,lyngs_coder,appstore,HypnoBox: Hypnosis & Sleep,4.71705,1085,0,0.55
-ios:id1247478067,goal_advancement,0,,0,lyngs_coder,appstore,HypnoBox: Hypnosis & Sleep,4.71705,1085,0,0.55
+ios:id1247478067,goal_advancement,1,,0,lyngs_coder,appstore,HypnoBox: Hypnosis & Sleep,4.71705,1085,0,0.55
 ios:id1247478067,reward_punishment,0,,0,lyngs_coder,appstore,HypnoBox: Hypnosis & Sleep,4.71705,1085,0,0.55
 ios:id1559563420,blocking,0,0.9,0,llm,appstore,RESPIRA: Breath & Meditation,4.77725,211,0,0.375
 ios:id1559563420,timer,1,0.95,0,llm,appstore,RESPIRA: Breath & Meditation,4.77725,211,0,0.375
@@ -17786,7 +17786,7 @@ ios:id448207365,motivational_prompts,0,1.0,0,llm,appstore,Meditation & Relaxatio
 ios:id448207365,social_comparison,0,1.0,0,llm,appstore,Meditation & Relaxation Music,4.76659,11332,0,0.35
 ios:id448207365,penalties,0,1.0,0,llm,appstore,Meditation & Relaxation Music,4.76659,11332,0,0.35
 ios:id448207365,block_removal,0,,0,lyngs_coder,appstore,Meditation & Relaxation Music,4.76659,11332,0,0.35
-ios:id448207365,self_tracking,0,,0,lyngs_coder,appstore,Meditation & Relaxation Music,4.76659,11332,0,0.35
+ios:id448207365,self_tracking,1,,0,lyngs_coder,appstore,Meditation & Relaxation Music,4.76659,11332,0,0.35
 ios:id448207365,goal_advancement,0,,0,lyngs_coder,appstore,Meditation & Relaxation Music,4.76659,11332,0,0.35
 ios:id448207365,reward_punishment,0,,0,lyngs_coder,appstore,Meditation & Relaxation Music,4.76659,11332,0,0.35
 ios:id1303790148,blocking,0,0.9,0,llm,appstore,Brightmind Meditation,4.75351,998,0,0.0
@@ -17816,8 +17816,8 @@ ios:id1303790148,motivational_prompts,0,0.9,0,llm,appstore,Brightmind Meditation
 ios:id1303790148,social_comparison,0,0.9,0,llm,appstore,Brightmind Meditation,4.75351,998,0,0.0
 ios:id1303790148,penalties,0,0.9,0,llm,appstore,Brightmind Meditation,4.75351,998,0,0.0
 ios:id1303790148,block_removal,0,,0,lyngs_coder,appstore,Brightmind Meditation,4.75351,998,0,0.0
-ios:id1303790148,self_tracking,1,,0,lyngs_coder,appstore,Brightmind Meditation,4.75351,998,0,0.0
-ios:id1303790148,goal_advancement,1,,0,lyngs_coder,appstore,Brightmind Meditation,4.75351,998,0,0.0
+ios:id1303790148,self_tracking,0,,0,lyngs_coder,appstore,Brightmind Meditation,4.75351,998,0,0.0
+ios:id1303790148,goal_advancement,0,,0,lyngs_coder,appstore,Brightmind Meditation,4.75351,998,0,0.0
 ios:id1303790148,reward_punishment,0,,0,lyngs_coder,appstore,Brightmind Meditation,4.75351,998,0,0.0
 ios:id726031617,blocking,0,1.0,0,llm,appstore,Abide: Bible Prayer Meditation,4.87237,120454,0,0.1
 ios:id726031617,timer,0,1.0,0,llm,appstore,Abide: Bible Prayer Meditation,4.87237,120454,0,0.1
@@ -17846,8 +17846,8 @@ ios:id726031617,motivational_prompts,0,1.0,0,llm,appstore,Abide: Bible Prayer Me
 ios:id726031617,social_comparison,0,1.0,0,llm,appstore,Abide: Bible Prayer Meditation,4.87237,120454,0,0.1
 ios:id726031617,penalties,0,1.0,0,llm,appstore,Abide: Bible Prayer Meditation,4.87237,120454,0,0.1
 ios:id726031617,block_removal,0,,0,lyngs_coder,appstore,Abide: Bible Prayer Meditation,4.87237,120454,0,0.1
-ios:id726031617,self_tracking,1,,0,lyngs_coder,appstore,Abide: Bible Prayer Meditation,4.87237,120454,0,0.1
-ios:id726031617,goal_advancement,1,,0,lyngs_coder,appstore,Abide: Bible Prayer Meditation,4.87237,120454,0,0.1
+ios:id726031617,self_tracking,0,,0,lyngs_coder,appstore,Abide: Bible Prayer Meditation,4.87237,120454,0,0.1
+ios:id726031617,goal_advancement,0,,0,lyngs_coder,appstore,Abide: Bible Prayer Meditation,4.87237,120454,0,0.1
 ios:id726031617,reward_punishment,0,,0,lyngs_coder,appstore,Abide: Bible Prayer Meditation,4.87237,120454,0,0.1
 ios:id1089982285,blocking,0,0.9,0,llm,appstore,Zen: Guided Meditation & Sleep,4.65941,2525,0,0.175
 ios:id1089982285,timer,0,0.9,0,llm,appstore,Zen: Guided Meditation & Sleep,4.65941,2525,0,0.175
@@ -18117,7 +18117,7 @@ cws:andfohanhajengikbobaoblbdkmlkicp,social_comparison,0,0.9,0,llm,chromews,Medi
 cws:andfohanhajengikbobaoblbdkmlkicp,penalties,0,0.9,0,llm,chromews,Meditate - Meditation anywhere,4.6,35,6000,0.375
 cws:andfohanhajengikbobaoblbdkmlkicp,block_removal,0,,0,lyngs_coder,chromews,Meditate - Meditation anywhere,4.6,35,6000,0.375
 cws:andfohanhajengikbobaoblbdkmlkicp,self_tracking,0,,0,lyngs_coder,chromews,Meditate - Meditation anywhere,4.6,35,6000,0.375
-cws:andfohanhajengikbobaoblbdkmlkicp,goal_advancement,1,,0,lyngs_coder,chromews,Meditate - Meditation anywhere,4.6,35,6000,0.375
+cws:andfohanhajengikbobaoblbdkmlkicp,goal_advancement,0,,0,lyngs_coder,chromews,Meditate - Meditation anywhere,4.6,35,6000,0.375
 cws:andfohanhajengikbobaoblbdkmlkicp,reward_punishment,0,,0,lyngs_coder,chromews,Meditate - Meditation anywhere,4.6,35,6000,0.375
 cws:aoabjfoanlljmgnohepbkimcekolejjn,blocking,1,0.95,0,llm,chromews,Web Site blocker,4.7,210,40000,1.0
 cws:aoabjfoanlljmgnohepbkimcekolejjn,timer,0,0.9,0,llm,chromews,Web Site blocker,4.7,210,40000,1.0
@@ -18147,7 +18147,7 @@ cws:aoabjfoanlljmgnohepbkimcekolejjn,social_comparison,0,0.9,0,llm,chromews,Web 
 cws:aoabjfoanlljmgnohepbkimcekolejjn,penalties,0,0.9,0,llm,chromews,Web Site blocker,4.7,210,40000,1.0
 cws:aoabjfoanlljmgnohepbkimcekolejjn,block_removal,1,,0,lyngs_coder,chromews,Web Site blocker,4.7,210,40000,1.0
 cws:aoabjfoanlljmgnohepbkimcekolejjn,self_tracking,0,,0,lyngs_coder,chromews,Web Site blocker,4.7,210,40000,1.0
-cws:aoabjfoanlljmgnohepbkimcekolejjn,goal_advancement,1,,0,lyngs_coder,chromews,Web Site blocker,4.7,210,40000,1.0
+cws:aoabjfoanlljmgnohepbkimcekolejjn,goal_advancement,0,,0,lyngs_coder,chromews,Web Site blocker,4.7,210,40000,1.0
 cws:aoabjfoanlljmgnohepbkimcekolejjn,reward_punishment,0,,0,lyngs_coder,chromews,Web Site blocker,4.7,210,40000,1.0
 cws:aobapnhgpjlldncjopmbbfeoomombhel,blocking,1,0.95,0,llm,chromews,"Purrfect Pomodoro Timer: Productivity, Time Management & Daily Journal",5.0,36,1000,1.0
 cws:aobapnhgpjlldncjopmbbfeoomombhel,timer,1,0.95,0,llm,chromews,"Purrfect Pomodoro Timer: Productivity, Time Management & Daily Journal",5.0,36,1000,1.0
@@ -18477,7 +18477,7 @@ cws:chjmonpkdbgeepflmgghhfcflejcglpp,social_comparison,0,0.9,0,llm,chromews,Habi
 cws:chjmonpkdbgeepflmgghhfcflejcglpp,penalties,0,0.9,0,llm,chromews,Habit Tracker,0.0,0,0,0.5
 cws:chjmonpkdbgeepflmgghhfcflejcglpp,block_removal,0,,0,lyngs_coder,chromews,Habit Tracker,0.0,0,0,0.5
 cws:chjmonpkdbgeepflmgghhfcflejcglpp,self_tracking,1,,0,lyngs_coder,chromews,Habit Tracker,0.0,0,0,0.5
-cws:chjmonpkdbgeepflmgghhfcflejcglpp,goal_advancement,1,,0,lyngs_coder,chromews,Habit Tracker,0.0,0,0,0.5
+cws:chjmonpkdbgeepflmgghhfcflejcglpp,goal_advancement,0,,0,lyngs_coder,chromews,Habit Tracker,0.0,0,0,0.5
 cws:chjmonpkdbgeepflmgghhfcflejcglpp,reward_punishment,0,,0,lyngs_coder,chromews,Habit Tracker,0.0,0,0,0.5
 cws:cicadgehhallnipmampflnkfffojbnap,blocking,0,0.9,0,llm,chromews,Meditation Timer,5.0,8,0,1.0
 cws:cicadgehhallnipmampflnkfffojbnap,timer,1,0.8,0,heuristic,chromews,Meditation Timer,5.0,8,0,1.0
@@ -18507,7 +18507,7 @@ cws:cicadgehhallnipmampflnkfffojbnap,social_comparison,0,1.0,0,llm,chromews,Medi
 cws:cicadgehhallnipmampflnkfffojbnap,penalties,0,1.0,0,llm,chromews,Meditation Timer,5.0,8,0,1.0
 cws:cicadgehhallnipmampflnkfffojbnap,block_removal,0,,0,lyngs_coder,chromews,Meditation Timer,5.0,8,0,1.0
 cws:cicadgehhallnipmampflnkfffojbnap,self_tracking,1,,0,lyngs_coder,chromews,Meditation Timer,5.0,8,0,1.0
-cws:cicadgehhallnipmampflnkfffojbnap,goal_advancement,1,,0,lyngs_coder,chromews,Meditation Timer,5.0,8,0,1.0
+cws:cicadgehhallnipmampflnkfffojbnap,goal_advancement,0,,0,lyngs_coder,chromews,Meditation Timer,5.0,8,0,1.0
 cws:cicadgehhallnipmampflnkfffojbnap,reward_punishment,0,,0,lyngs_coder,chromews,Meditation Timer,5.0,8,0,1.0
 cws:cihakgginfmjajjpjfeicbalidblngep,blocking,0,0.9,0,llm,chromews,ZenBoard – Modern Habit Tracker,5.0,5,0,1.0
 cws:cihakgginfmjajjpjfeicbalidblngep,timer,1,1.0,0,llm,chromews,ZenBoard – Modern Habit Tracker,5.0,5,0,1.0
@@ -18565,7 +18565,7 @@ cws:cjiinmicahhdcmfpdohhaahgkdiehfga,goal_setting,0,0.9,0,llm,chromews,Skipper -
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,motivational_prompts,0,0.9,0,llm,chromews,Skipper - Tab management that works with ADHD brains,3.9,57,10000,0.625
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,social_comparison,0,0.9,0,llm,chromews,Skipper - Tab management that works with ADHD brains,3.9,57,10000,0.625
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,penalties,0,0.9,0,llm,chromews,Skipper - Tab management that works with ADHD brains,3.9,57,10000,0.625
-cws:cjiinmicahhdcmfpdohhaahgkdiehfga,block_removal,0,,0,lyngs_coder,chromews,Skipper - Tab management that works with ADHD brains,3.9,57,10000,0.625
+cws:cjiinmicahhdcmfpdohhaahgkdiehfga,block_removal,1,,0,lyngs_coder,chromews,Skipper - Tab management that works with ADHD brains,3.9,57,10000,0.625
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,self_tracking,0,,0,lyngs_coder,chromews,Skipper - Tab management that works with ADHD brains,3.9,57,10000,0.625
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,goal_advancement,0,,0,lyngs_coder,chromews,Skipper - Tab management that works with ADHD brains,3.9,57,10000,0.625
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,reward_punishment,0,,0,lyngs_coder,chromews,Skipper - Tab management that works with ADHD brains,3.9,57,10000,0.625
@@ -18777,7 +18777,7 @@ cws:dnkgajhanikioecinafibmfmnnfdmpgp,social_comparison,0,0.9,0,llm,chromews,Pare
 cws:dnkgajhanikioecinafibmfmnnfdmpgp,penalties,0,0.9,0,llm,chromews,Parental Control: Porn Blocker,0.0,0,0,1.0
 cws:dnkgajhanikioecinafibmfmnnfdmpgp,block_removal,1,,0,lyngs_coder,chromews,Parental Control: Porn Blocker,0.0,0,0,1.0
 cws:dnkgajhanikioecinafibmfmnnfdmpgp,self_tracking,1,,0,lyngs_coder,chromews,Parental Control: Porn Blocker,0.0,0,0,1.0
-cws:dnkgajhanikioecinafibmfmnnfdmpgp,goal_advancement,1,,0,lyngs_coder,chromews,Parental Control: Porn Blocker,0.0,0,0,1.0
+cws:dnkgajhanikioecinafibmfmnnfdmpgp,goal_advancement,0,,0,lyngs_coder,chromews,Parental Control: Porn Blocker,0.0,0,0,1.0
 cws:dnkgajhanikioecinafibmfmnnfdmpgp,reward_punishment,0,,0,lyngs_coder,chromews,Parental Control: Porn Blocker,0.0,0,0,1.0
 cws:dnnpgmbhdojpjkpeeafgdelohfhbpiga,blocking,1,0.95,0,llm,chromews,FocusTube: Distraction Blocker for YouTube,4.9,58,3000,1.0
 cws:dnnpgmbhdojpjkpeeafgdelohfhbpiga,timer,0,1.0,0,llm,chromews,FocusTube: Distraction Blocker for YouTube,4.9,58,3000,1.0
@@ -18957,7 +18957,7 @@ cws:egibjhmcalglgmnlenmjfblobkbgpfdc,social_comparison,0,0.9,0,llm,chromews,Surf
 cws:egibjhmcalglgmnlenmjfblobkbgpfdc,penalties,0,0.9,0,llm,chromews,SurfPal: Limit Screen Time · Block Website · Stay Focused,5.0,46,3000,0.375
 cws:egibjhmcalglgmnlenmjfblobkbgpfdc,block_removal,1,,0,lyngs_coder,chromews,SurfPal: Limit Screen Time · Block Website · Stay Focused,5.0,46,3000,0.375
 cws:egibjhmcalglgmnlenmjfblobkbgpfdc,self_tracking,1,,0,lyngs_coder,chromews,SurfPal: Limit Screen Time · Block Website · Stay Focused,5.0,46,3000,0.375
-cws:egibjhmcalglgmnlenmjfblobkbgpfdc,goal_advancement,1,,0,lyngs_coder,chromews,SurfPal: Limit Screen Time · Block Website · Stay Focused,5.0,46,3000,0.375
+cws:egibjhmcalglgmnlenmjfblobkbgpfdc,goal_advancement,0,,0,lyngs_coder,chromews,SurfPal: Limit Screen Time · Block Website · Stay Focused,5.0,46,3000,0.375
 cws:egibjhmcalglgmnlenmjfblobkbgpfdc,reward_punishment,0,,0,lyngs_coder,chromews,SurfPal: Limit Screen Time · Block Website · Stay Focused,5.0,46,3000,0.375
 cws:eiimnmioipafcokbfikbljfdeojpcgbh,blocking,1,1.0,0,llm,chromews,BlockSite Block Websites & Stay Focused,4.5,31200,1000000,1.0
 cws:eiimnmioipafcokbfikbljfdeojpcgbh,timer,1,1.0,0,llm,chromews,BlockSite Block Websites & Stay Focused,4.5,31200,1000000,1.0
@@ -19196,9 +19196,9 @@ cws:femnahohginddofgekknfmaklcbpinkn,motivational_prompts,0,0.8,0,llm,chromews,"
 cws:femnahohginddofgekknfmaklcbpinkn,social_comparison,0,0.8,0,llm,chromews,"one sec | Website Blocker, Screen Time, Digital Detox, ADHD, Block Websites",4.9,896,30000,1.0
 cws:femnahohginddofgekknfmaklcbpinkn,penalties,0,0.8,0,llm,chromews,"one sec | Website Blocker, Screen Time, Digital Detox, ADHD, Block Websites",4.9,896,30000,1.0
 cws:femnahohginddofgekknfmaklcbpinkn,block_removal,1,,0,lyngs_coder,chromews,"one sec | Website Blocker, Screen Time, Digital Detox, ADHD, Block Websites",4.9,896,30000,1.0
-cws:femnahohginddofgekknfmaklcbpinkn,self_tracking,1,,0,lyngs_coder,chromews,"one sec | Website Blocker, Screen Time, Digital Detox, ADHD, Block Websites",4.9,896,30000,1.0
+cws:femnahohginddofgekknfmaklcbpinkn,self_tracking,0,,0,lyngs_coder,chromews,"one sec | Website Blocker, Screen Time, Digital Detox, ADHD, Block Websites",4.9,896,30000,1.0
 cws:femnahohginddofgekknfmaklcbpinkn,goal_advancement,1,,0,lyngs_coder,chromews,"one sec | Website Blocker, Screen Time, Digital Detox, ADHD, Block Websites",4.9,896,30000,1.0
-cws:femnahohginddofgekknfmaklcbpinkn,reward_punishment,1,,0,lyngs_coder,chromews,"one sec | Website Blocker, Screen Time, Digital Detox, ADHD, Block Websites",4.9,896,30000,1.0
+cws:femnahohginddofgekknfmaklcbpinkn,reward_punishment,0,,0,lyngs_coder,chromews,"one sec | Website Blocker, Screen Time, Digital Detox, ADHD, Block Websites",4.9,896,30000,1.0
 cws:ffijoclmniipjbhecddgkfpdafpbdnen,blocking,0,1.0,0,llm,chromews,TMetric – Time Tracker & Productivity App,4.1,62,30000,0.5
 cws:ffijoclmniipjbhecddgkfpdafpbdnen,timer,1,0.95,0,llm,chromews,TMetric – Time Tracker & Productivity App,4.1,62,30000,0.5
 cws:ffijoclmniipjbhecddgkfpdafpbdnen,pomodoro,0,1.0,0,llm,chromews,TMetric – Time Tracker & Productivity App,4.1,62,30000,0.5
@@ -19347,7 +19347,7 @@ cws:flmcglmalcnabfaalkomeaohklknbbhg,social_comparison,0,1.0,0,llm,chromews,Meet
 cws:flmcglmalcnabfaalkomeaohklknbbhg,penalties,0,1.0,0,llm,chromews,Meeting Timer - for Google Meet,4.8,42,7000,1.0
 cws:flmcglmalcnabfaalkomeaohklknbbhg,block_removal,0,,0,lyngs_coder,chromews,Meeting Timer - for Google Meet,4.8,42,7000,1.0
 cws:flmcglmalcnabfaalkomeaohklknbbhg,self_tracking,1,,0,lyngs_coder,chromews,Meeting Timer - for Google Meet,4.8,42,7000,1.0
-cws:flmcglmalcnabfaalkomeaohklknbbhg,goal_advancement,1,,0,lyngs_coder,chromews,Meeting Timer - for Google Meet,4.8,42,7000,1.0
+cws:flmcglmalcnabfaalkomeaohklknbbhg,goal_advancement,0,,0,lyngs_coder,chromews,Meeting Timer - for Google Meet,4.8,42,7000,1.0
 cws:flmcglmalcnabfaalkomeaohklknbbhg,reward_punishment,0,,0,lyngs_coder,chromews,Meeting Timer - for Google Meet,4.8,42,7000,1.0
 cws:fphdedbphehkdfapllonjhlilonhmjgf,blocking,0,0.9,0,llm,chromews,Habit Tracker with Points,0.0,0,0,0.5
 cws:fphdedbphehkdfapllonjhlilonhmjgf,timer,0,0.9,0,llm,chromews,Habit Tracker with Points,0.0,0,0,0.5
@@ -19555,7 +19555,7 @@ cws:gfkgelnlcnomnahkfmhemgpahgmibofd,goal_setting,0,0.9,0,llm,chromews,LeetCode 
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,motivational_prompts,0,1.0,0,llm,chromews,LeetCode Timer,4.4,22,10000,1.0
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,social_comparison,0,1.0,0,llm,chromews,LeetCode Timer,4.4,22,10000,1.0
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,penalties,0,1.0,0,llm,chromews,LeetCode Timer,4.4,22,10000,1.0
-cws:gfkgelnlcnomnahkfmhemgpahgmibofd,block_removal,0,,0,lyngs_coder,chromews,LeetCode Timer,4.4,22,10000,1.0
+cws:gfkgelnlcnomnahkfmhemgpahgmibofd,block_removal,1,,0,lyngs_coder,chromews,LeetCode Timer,4.4,22,10000,1.0
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,self_tracking,1,,0,lyngs_coder,chromews,LeetCode Timer,4.4,22,10000,1.0
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,goal_advancement,1,,0,lyngs_coder,chromews,LeetCode Timer,4.4,22,10000,1.0
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,reward_punishment,0,,0,lyngs_coder,chromews,LeetCode Timer,4.4,22,10000,1.0
@@ -19678,7 +19678,7 @@ cws:hdfdgocligofefcgklikgpjadbphlipm,penalties,0,0.9,0,llm,chromews,amber - mind
 cws:hdfdgocligofefcgklikgpjadbphlipm,block_removal,0,,0,lyngs_coder,chromews,amber - mindfulness,0.0,0,0,0.0
 cws:hdfdgocligofefcgklikgpjadbphlipm,self_tracking,0,,0,lyngs_coder,chromews,amber - mindfulness,0.0,0,0,0.0
 cws:hdfdgocligofefcgklikgpjadbphlipm,goal_advancement,1,,0,lyngs_coder,chromews,amber - mindfulness,0.0,0,0,0.0
-cws:hdfdgocligofefcgklikgpjadbphlipm,reward_punishment,0,,0,lyngs_coder,chromews,amber - mindfulness,0.0,0,0,0.0
+cws:hdfdgocligofefcgklikgpjadbphlipm,reward_punishment,1,,0,lyngs_coder,chromews,amber - mindfulness,0.0,0,0,0.0
 cws:hdnpgokelhelboajpcaboglaidmnpego,blocking,0,0.9,0,llm,chromews,meeting adhd,5.0,4,0,0.4
 cws:hdnpgokelhelboajpcaboglaidmnpego,timer,0,0.9,0,llm,chromews,meeting adhd,5.0,4,0,0.4
 cws:hdnpgokelhelboajpcaboglaidmnpego,pomodoro,0,0.9,0,llm,chromews,meeting adhd,5.0,4,0,0.4
@@ -19705,7 +19705,7 @@ cws:hdnpgokelhelboajpcaboglaidmnpego,goal_setting,0,0.9,0,llm,chromews,meeting a
 cws:hdnpgokelhelboajpcaboglaidmnpego,motivational_prompts,0,0.9,0,llm,chromews,meeting adhd,5.0,4,0,0.4
 cws:hdnpgokelhelboajpcaboglaidmnpego,social_comparison,0,0.9,0,llm,chromews,meeting adhd,5.0,4,0,0.4
 cws:hdnpgokelhelboajpcaboglaidmnpego,penalties,0,0.9,0,llm,chromews,meeting adhd,5.0,4,0,0.4
-cws:hdnpgokelhelboajpcaboglaidmnpego,block_removal,0,,0,lyngs_coder,chromews,meeting adhd,5.0,4,0,0.4
+cws:hdnpgokelhelboajpcaboglaidmnpego,block_removal,1,,0,lyngs_coder,chromews,meeting adhd,5.0,4,0,0.4
 cws:hdnpgokelhelboajpcaboglaidmnpego,self_tracking,0,,0,lyngs_coder,chromews,meeting adhd,5.0,4,0,0.4
 cws:hdnpgokelhelboajpcaboglaidmnpego,goal_advancement,0,,0,lyngs_coder,chromews,meeting adhd,5.0,4,0,0.4
 cws:hdnpgokelhelboajpcaboglaidmnpego,reward_punishment,0,,0,lyngs_coder,chromews,meeting adhd,5.0,4,0,0.4
@@ -19977,7 +19977,7 @@ cws:ifdepgnnjpnbkcgempionjablajancjc,social_comparison,0,0.9,0,llm,chromews,Focu
 cws:ifdepgnnjpnbkcgempionjablajancjc,penalties,0,0.9,0,llm,chromews,FocusGuard - Block Site & Focus Mode,4.6,3400,80000,1.0
 cws:ifdepgnnjpnbkcgempionjablajancjc,block_removal,1,,0,lyngs_coder,chromews,FocusGuard - Block Site & Focus Mode,4.6,3400,80000,1.0
 cws:ifdepgnnjpnbkcgempionjablajancjc,self_tracking,1,,0,lyngs_coder,chromews,FocusGuard - Block Site & Focus Mode,4.6,3400,80000,1.0
-cws:ifdepgnnjpnbkcgempionjablajancjc,goal_advancement,1,,0,lyngs_coder,chromews,FocusGuard - Block Site & Focus Mode,4.6,3400,80000,1.0
+cws:ifdepgnnjpnbkcgempionjablajancjc,goal_advancement,0,,0,lyngs_coder,chromews,FocusGuard - Block Site & Focus Mode,4.6,3400,80000,1.0
 cws:ifdepgnnjpnbkcgempionjablajancjc,reward_punishment,1,,0,lyngs_coder,chromews,FocusGuard - Block Site & Focus Mode,4.6,3400,80000,1.0
 cws:ihdnneiaaelmjhaajpajjkedfimcmpgj,blocking,0,1.0,0,llm,chromews,Study Timer,4.8,98,6000,1.0
 cws:ihdnneiaaelmjhaajpajjkedfimcmpgj,timer,1,1.0,0,llm,chromews,Study Timer,4.8,98,6000,1.0
@@ -20066,7 +20066,7 @@ cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,motivational_prompts,0,0.9,0,llm,chromews,H
 cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,social_comparison,0,0.9,0,llm,chromews,Habit Tracker,4.1,17,1000,0.4
 cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,penalties,0,0.9,0,llm,chromews,Habit Tracker,4.1,17,1000,0.4
 cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,block_removal,0,,0,lyngs_coder,chromews,Habit Tracker,4.1,17,1000,0.4
-cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,self_tracking,0,,0,lyngs_coder,chromews,Habit Tracker,4.1,17,1000,0.4
+cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,self_tracking,1,,0,lyngs_coder,chromews,Habit Tracker,4.1,17,1000,0.4
 cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,goal_advancement,1,,0,lyngs_coder,chromews,Habit Tracker,4.1,17,1000,0.4
 cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,reward_punishment,0,,0,lyngs_coder,chromews,Habit Tracker,4.1,17,1000,0.4
 cws:ikeobpbhahohfjgdljpcknchekgfhman,blocking,0,0.9,0,llm,chromews,Meditation Search,0.0,0,40000,0.625
@@ -20217,7 +20217,7 @@ cws:jemdldabgmbndebknjpdoeamckbliobm,social_comparison,0,0.9,0,llm,chromews,Achi
 cws:jemdldabgmbndebknjpdoeamckbliobm,penalties,0,0.8,0,llm,chromews,Achieve: Earn Your Screen Time Extension,3.7,3,0,0.65
 cws:jemdldabgmbndebknjpdoeamckbliobm,block_removal,1,,0,lyngs_coder,chromews,Achieve: Earn Your Screen Time Extension,3.7,3,0,0.65
 cws:jemdldabgmbndebknjpdoeamckbliobm,self_tracking,0,,0,lyngs_coder,chromews,Achieve: Earn Your Screen Time Extension,3.7,3,0,0.65
-cws:jemdldabgmbndebknjpdoeamckbliobm,goal_advancement,1,,0,lyngs_coder,chromews,Achieve: Earn Your Screen Time Extension,3.7,3,0,0.65
+cws:jemdldabgmbndebknjpdoeamckbliobm,goal_advancement,0,,0,lyngs_coder,chromews,Achieve: Earn Your Screen Time Extension,3.7,3,0,0.65
 cws:jemdldabgmbndebknjpdoeamckbliobm,reward_punishment,0,,0,lyngs_coder,chromews,Achieve: Earn Your Screen Time Extension,3.7,3,0,0.65
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,blocking,0,1.0,0,llm,chromews,"Alarm, Timer and Stopwatch",4.4,95,70000,0.5
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,timer,1,1.0,0,llm,chromews,"Alarm, Timer and Stopwatch",4.4,95,70000,0.5
@@ -20246,7 +20246,7 @@ cws:jgpddkifkljmnfahlaofmjdeempjbpke,motivational_prompts,0,1.0,0,llm,chromews,"
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,social_comparison,0,1.0,0,llm,chromews,"Alarm, Timer and Stopwatch",4.4,95,70000,0.5
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,penalties,0,1.0,0,llm,chromews,"Alarm, Timer and Stopwatch",4.4,95,70000,0.5
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,block_removal,0,,0,lyngs_coder,chromews,"Alarm, Timer and Stopwatch",4.4,95,70000,0.5
-cws:jgpddkifkljmnfahlaofmjdeempjbpke,self_tracking,0,,0,lyngs_coder,chromews,"Alarm, Timer and Stopwatch",4.4,95,70000,0.5
+cws:jgpddkifkljmnfahlaofmjdeempjbpke,self_tracking,1,,0,lyngs_coder,chromews,"Alarm, Timer and Stopwatch",4.4,95,70000,0.5
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,goal_advancement,0,,0,lyngs_coder,chromews,"Alarm, Timer and Stopwatch",4.4,95,70000,0.5
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,reward_punishment,0,,0,lyngs_coder,chromews,"Alarm, Timer and Stopwatch",4.4,95,70000,0.5
 cws:jlfhlkcmpimgeoajhahflaeinbfeeogk,blocking,0,1.0,0,llm,chromews,Meditation,4.9,17,0,0.0
@@ -20366,7 +20366,7 @@ cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,motivational_prompts,0,0.9,0,llm,chromews,A
 cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,social_comparison,0,0.9,0,llm,chromews,A Meditation Timer,0.0,0,0,0.375
 cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,penalties,0,0.9,0,llm,chromews,A Meditation Timer,0.0,0,0,0.375
 cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,block_removal,0,,0,lyngs_coder,chromews,A Meditation Timer,0.0,0,0,0.375
-cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,self_tracking,1,,0,lyngs_coder,chromews,A Meditation Timer,0.0,0,0,0.375
+cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,self_tracking,0,,0,lyngs_coder,chromews,A Meditation Timer,0.0,0,0,0.375
 cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,goal_advancement,0,,0,lyngs_coder,chromews,A Meditation Timer,0.0,0,0,0.375
 cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,reward_punishment,0,,0,lyngs_coder,chromews,A Meditation Timer,0.0,0,0,0.375
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,blocking,0,0.9,0,llm,chromews,MeaVana: Productivity & Motivation Dashboard,4.8,144,5000,0.25
@@ -20396,7 +20396,7 @@ cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,motivational_prompts,1,1.0,0,llm,chromews,M
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,social_comparison,0,0.9,0,llm,chromews,MeaVana: Productivity & Motivation Dashboard,4.8,144,5000,0.25
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,penalties,0,0.9,0,llm,chromews,MeaVana: Productivity & Motivation Dashboard,4.8,144,5000,0.25
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,block_removal,1,,0,lyngs_coder,chromews,MeaVana: Productivity & Motivation Dashboard,4.8,144,5000,0.25
-cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,self_tracking,0,,0,lyngs_coder,chromews,MeaVana: Productivity & Motivation Dashboard,4.8,144,5000,0.25
+cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,self_tracking,1,,0,lyngs_coder,chromews,MeaVana: Productivity & Motivation Dashboard,4.8,144,5000,0.25
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,goal_advancement,1,,0,lyngs_coder,chromews,MeaVana: Productivity & Motivation Dashboard,4.8,144,5000,0.25
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,reward_punishment,0,,0,lyngs_coder,chromews,MeaVana: Productivity & Motivation Dashboard,4.8,144,5000,0.25
 cws:kgehdpikfeppnmjeoklagcpmjhbdhokl,blocking,0,1.0,0,llm,chromews,Meditation Music,5.0,1,0,1.0
@@ -20485,7 +20485,7 @@ cws:koepjhgljgmbeknbdeognkbchjmdkbpd,goal_setting,0,0.9,0,llm,chromews,ADHD read
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,motivational_prompts,0,0.9,0,llm,chromews,ADHD reader,4.8,4,0,0.0
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,social_comparison,0,0.9,0,llm,chromews,ADHD reader,4.8,4,0,0.0
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,penalties,0,0.9,0,llm,chromews,ADHD reader,4.8,4,0,0.0
-cws:koepjhgljgmbeknbdeognkbchjmdkbpd,block_removal,0,,0,lyngs_coder,chromews,ADHD reader,4.8,4,0,0.0
+cws:koepjhgljgmbeknbdeognkbchjmdkbpd,block_removal,1,,0,lyngs_coder,chromews,ADHD reader,4.8,4,0,0.0
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,self_tracking,0,,0,lyngs_coder,chromews,ADHD reader,4.8,4,0,0.0
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,goal_advancement,0,,0,lyngs_coder,chromews,ADHD reader,4.8,4,0,0.0
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,reward_punishment,0,,0,lyngs_coder,chromews,ADHD reader,4.8,4,0,0.0
@@ -20517,7 +20517,7 @@ cws:laankejkbhbdhmipfmgcngdelahlfoji,social_comparison,0,1.0,0,llm,chromews,Stay
 cws:laankejkbhbdhmipfmgcngdelahlfoji,penalties,0,1.0,0,llm,chromews,StayFocusd – Website Blocker & Focus Timer & Shorts Blocker,4.5,8400,600000,1.0
 cws:laankejkbhbdhmipfmgcngdelahlfoji,block_removal,1,,0,lyngs_coder,chromews,StayFocusd – Website Blocker & Focus Timer & Shorts Blocker,4.5,8400,600000,1.0
 cws:laankejkbhbdhmipfmgcngdelahlfoji,self_tracking,1,,0,lyngs_coder,chromews,StayFocusd – Website Blocker & Focus Timer & Shorts Blocker,4.5,8400,600000,1.0
-cws:laankejkbhbdhmipfmgcngdelahlfoji,goal_advancement,1,,0,lyngs_coder,chromews,StayFocusd – Website Blocker & Focus Timer & Shorts Blocker,4.5,8400,600000,1.0
+cws:laankejkbhbdhmipfmgcngdelahlfoji,goal_advancement,0,,0,lyngs_coder,chromews,StayFocusd – Website Blocker & Focus Timer & Shorts Blocker,4.5,8400,600000,1.0
 cws:laankejkbhbdhmipfmgcngdelahlfoji,reward_punishment,0,,0,lyngs_coder,chromews,StayFocusd – Website Blocker & Focus Timer & Shorts Blocker,4.5,8400,600000,1.0
 cws:lblahbehladilcgehcaockdfhmpfpech,blocking,0,1.0,0,llm,chromews,Iterate AI: Plan and test analytics event tracking in seconds,5.0,1,0,0.0
 cws:lblahbehladilcgehcaockdfhmpfpech,timer,0,1.0,0,llm,chromews,Iterate AI: Plan and test analytics event tracking in seconds,5.0,1,0,0.0
@@ -20577,7 +20577,7 @@ cws:lebiggkccaodkkmjeimmbogdedcpnmfb,social_comparison,0,0.9,0,llm,chromews,Bloc
 cws:lebiggkccaodkkmjeimmbogdedcpnmfb,penalties,0,0.9,0,llm,chromews,Block Site,4.4,302,90000,1.0
 cws:lebiggkccaodkkmjeimmbogdedcpnmfb,block_removal,1,,0,lyngs_coder,chromews,Block Site,4.4,302,90000,1.0
 cws:lebiggkccaodkkmjeimmbogdedcpnmfb,self_tracking,0,,0,lyngs_coder,chromews,Block Site,4.4,302,90000,1.0
-cws:lebiggkccaodkkmjeimmbogdedcpnmfb,goal_advancement,1,,0,lyngs_coder,chromews,Block Site,4.4,302,90000,1.0
+cws:lebiggkccaodkkmjeimmbogdedcpnmfb,goal_advancement,0,,0,lyngs_coder,chromews,Block Site,4.4,302,90000,1.0
 cws:lebiggkccaodkkmjeimmbogdedcpnmfb,reward_punishment,0,,0,lyngs_coder,chromews,Block Site,4.4,302,90000,1.0
 cws:ljkbjodfmekklcoibdnhahlaalhihmlb,blocking,0,0.9,0,llm,chromews,Super Productivity,3.7,6,1000,0.4
 cws:ljkbjodfmekklcoibdnhahlaalhihmlb,timer,0,0.8,0,llm,chromews,Super Productivity,3.7,6,1000,0.4
@@ -20725,7 +20725,7 @@ cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,goal_setting,0,0.9,0,llm,chromews,Homey: Pr
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,motivational_prompts,1,0.95,0,llm,chromews,Homey: Productivity New Tab,4.8,6200,90000,0.05
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,social_comparison,0,0.9,0,llm,chromews,Homey: Productivity New Tab,4.8,6200,90000,0.05
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,penalties,0,0.9,0,llm,chromews,Homey: Productivity New Tab,4.8,6200,90000,0.05
-cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,block_removal,0,,0,lyngs_coder,chromews,Homey: Productivity New Tab,4.8,6200,90000,0.05
+cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,block_removal,1,,0,lyngs_coder,chromews,Homey: Productivity New Tab,4.8,6200,90000,0.05
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,self_tracking,0,,0,lyngs_coder,chromews,Homey: Productivity New Tab,4.8,6200,90000,0.05
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,goal_advancement,1,,0,lyngs_coder,chromews,Homey: Productivity New Tab,4.8,6200,90000,0.05
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,reward_punishment,0,,0,lyngs_coder,chromews,Homey: Productivity New Tab,4.8,6200,90000,0.05
@@ -20816,7 +20816,7 @@ cws:lmbcpkppmmciddpaabpflajbnoajjgem,motivational_prompts,0,0.9,0,llm,chromews,A
 cws:lmbcpkppmmciddpaabpflajbnoajjgem,social_comparison,0,0.9,0,llm,chromews,Army Habit Tracker,0.0,0,0,1.0
 cws:lmbcpkppmmciddpaabpflajbnoajjgem,penalties,0,0.9,0,llm,chromews,Army Habit Tracker,0.0,0,0,1.0
 cws:lmbcpkppmmciddpaabpflajbnoajjgem,block_removal,0,,0,lyngs_coder,chromews,Army Habit Tracker,0.0,0,0,1.0
-cws:lmbcpkppmmciddpaabpflajbnoajjgem,self_tracking,1,,0,lyngs_coder,chromews,Army Habit Tracker,0.0,0,0,1.0
+cws:lmbcpkppmmciddpaabpflajbnoajjgem,self_tracking,0,,0,lyngs_coder,chromews,Army Habit Tracker,0.0,0,0,1.0
 cws:lmbcpkppmmciddpaabpflajbnoajjgem,goal_advancement,1,,0,lyngs_coder,chromews,Army Habit Tracker,0.0,0,0,1.0
 cws:lmbcpkppmmciddpaabpflajbnoajjgem,reward_punishment,1,,0,lyngs_coder,chromews,Army Habit Tracker,0.0,0,0,1.0
 cws:lmkjefjdiaffaoibklngnodemckllljd,blocking,0,0.9,0,llm,chromews,TimeDay - Focus Pomodoro Timer and Countdown,4.2,5,0,1.0
@@ -20847,7 +20847,7 @@ cws:lmkjefjdiaffaoibklngnodemckllljd,social_comparison,0,0.9,0,llm,chromews,Time
 cws:lmkjefjdiaffaoibklngnodemckllljd,penalties,0,0.9,0,llm,chromews,TimeDay - Focus Pomodoro Timer and Countdown,4.2,5,0,1.0
 cws:lmkjefjdiaffaoibklngnodemckllljd,block_removal,0,,0,lyngs_coder,chromews,TimeDay - Focus Pomodoro Timer and Countdown,4.2,5,0,1.0
 cws:lmkjefjdiaffaoibklngnodemckllljd,self_tracking,1,,0,lyngs_coder,chromews,TimeDay - Focus Pomodoro Timer and Countdown,4.2,5,0,1.0
-cws:lmkjefjdiaffaoibklngnodemckllljd,goal_advancement,1,,0,lyngs_coder,chromews,TimeDay - Focus Pomodoro Timer and Countdown,4.2,5,0,1.0
+cws:lmkjefjdiaffaoibklngnodemckllljd,goal_advancement,0,,0,lyngs_coder,chromews,TimeDay - Focus Pomodoro Timer and Countdown,4.2,5,0,1.0
 cws:lmkjefjdiaffaoibklngnodemckllljd,reward_punishment,0,,0,lyngs_coder,chromews,TimeDay - Focus Pomodoro Timer and Countdown,4.2,5,0,1.0
 cws:lnhoabacmnkaepaabhoiehgelofdmdlh,blocking,0,0.9,0,llm,chromews,Zen Screen Time,0.0,0,0,0.0
 cws:lnhoabacmnkaepaabhoiehgelofdmdlh,timer,0,0.9,0,llm,chromews,Zen Screen Time,0.0,0,0,0.0
@@ -20997,7 +20997,7 @@ cws:mibchpjmhiodhdenfchoghahndkbcefk,social_comparison,0,0.9,0,llm,chromews,Smar
 cws:mibchpjmhiodhdenfchoghahndkbcefk,penalties,0,0.9,0,llm,chromews,Smart Parental Control,5.0,1,0,0.9
 cws:mibchpjmhiodhdenfchoghahndkbcefk,block_removal,1,,0,lyngs_coder,chromews,Smart Parental Control,5.0,1,0,0.9
 cws:mibchpjmhiodhdenfchoghahndkbcefk,self_tracking,1,,0,lyngs_coder,chromews,Smart Parental Control,5.0,1,0,0.9
-cws:mibchpjmhiodhdenfchoghahndkbcefk,goal_advancement,1,,0,lyngs_coder,chromews,Smart Parental Control,5.0,1,0,0.9
+cws:mibchpjmhiodhdenfchoghahndkbcefk,goal_advancement,0,,0,lyngs_coder,chromews,Smart Parental Control,5.0,1,0,0.9
 cws:mibchpjmhiodhdenfchoghahndkbcefk,reward_punishment,0,,0,lyngs_coder,chromews,Smart Parental Control,5.0,1,0,0.9
 cws:nanjaegameeoomamnliimipmmfabdngd,blocking,0,0.9,0,llm,chromews,Pomodoro,4.6,17,4000,0.9
 cws:nanjaegameeoomamnliimipmmfabdngd,timer,1,1.0,0,llm,chromews,Pomodoro,4.6,17,4000,0.9
@@ -21117,7 +21117,7 @@ cws:nehkafajpagjonhpomopglimnhcicdph,social_comparison,0,1.0,0,llm,chromews,Expe
 cws:nehkafajpagjonhpomopglimnhcicdph,penalties,0,1.0,0,llm,chromews,Expense Tracker,5.0,5,0,0.525
 cws:nehkafajpagjonhpomopglimnhcicdph,block_removal,0,,0,lyngs_coder,chromews,Expense Tracker,5.0,5,0,0.525
 cws:nehkafajpagjonhpomopglimnhcicdph,self_tracking,1,,0,lyngs_coder,chromews,Expense Tracker,5.0,5,0,0.525
-cws:nehkafajpagjonhpomopglimnhcicdph,goal_advancement,1,,0,lyngs_coder,chromews,Expense Tracker,5.0,5,0,0.525
+cws:nehkafajpagjonhpomopglimnhcicdph,goal_advancement,0,,0,lyngs_coder,chromews,Expense Tracker,5.0,5,0,0.525
 cws:nehkafajpagjonhpomopglimnhcicdph,reward_punishment,0,,0,lyngs_coder,chromews,Expense Tracker,5.0,5,0,0.525
 cws:nfhjdkmpebifdelclimjfaackjhiglpc,blocking,0,1.0,0,llm,chromews,Slides Timer,3.5,95,100000,1.0
 cws:nfhjdkmpebifdelclimjfaackjhiglpc,timer,1,1.0,0,llm,chromews,Slides Timer,3.5,95,100000,1.0
@@ -21297,7 +21297,7 @@ cws:nkedbnokglppcmiencngilkkhhnpcfjb,social_comparison,0,1.0,0,llm,chromews,Bloc
 cws:nkedbnokglppcmiencngilkkhhnpcfjb,penalties,0,1.0,0,llm,chromews,Block Site,3.9,251,80000,1.0
 cws:nkedbnokglppcmiencngilkkhhnpcfjb,block_removal,1,,0,lyngs_coder,chromews,Block Site,3.9,251,80000,1.0
 cws:nkedbnokglppcmiencngilkkhhnpcfjb,self_tracking,0,,0,lyngs_coder,chromews,Block Site,3.9,251,80000,1.0
-cws:nkedbnokglppcmiencngilkkhhnpcfjb,goal_advancement,1,,0,lyngs_coder,chromews,Block Site,3.9,251,80000,1.0
+cws:nkedbnokglppcmiencngilkkhhnpcfjb,goal_advancement,0,,0,lyngs_coder,chromews,Block Site,3.9,251,80000,1.0
 cws:nkedbnokglppcmiencngilkkhhnpcfjb,reward_punishment,0,,0,lyngs_coder,chromews,Block Site,3.9,251,80000,1.0
 cws:nlkcecddkejakmaipagbcemeohfomedn,blocking,0,0.9,0,llm,chromews,Browser Screen Time,4.6,13,10000,0.025
 cws:nlkcecddkejakmaipagbcemeohfomedn,timer,0,0.9,0,llm,chromews,Browser Screen Time,4.6,13,10000,0.025
@@ -21836,7 +21836,7 @@ cws:phibodiabnfldclfgkkafehjbadgeaad,motivational_prompts,0,0.9,0,llm,chromews,H
 cws:phibodiabnfldclfgkkafehjbadgeaad,social_comparison,0,0.9,0,llm,chromews,Habit Tracker - Daily Progress,0.0,0,0,0.375
 cws:phibodiabnfldclfgkkafehjbadgeaad,penalties,0,0.9,0,llm,chromews,Habit Tracker - Daily Progress,0.0,0,0,0.375
 cws:phibodiabnfldclfgkkafehjbadgeaad,block_removal,0,,0,lyngs_coder,chromews,Habit Tracker - Daily Progress,0.0,0,0,0.375
-cws:phibodiabnfldclfgkkafehjbadgeaad,self_tracking,1,,0,lyngs_coder,chromews,Habit Tracker - Daily Progress,0.0,0,0,0.375
+cws:phibodiabnfldclfgkkafehjbadgeaad,self_tracking,0,,0,lyngs_coder,chromews,Habit Tracker - Daily Progress,0.0,0,0,0.375
 cws:phibodiabnfldclfgkkafehjbadgeaad,goal_advancement,1,,0,lyngs_coder,chromews,Habit Tracker - Daily Progress,0.0,0,0,0.375
 cws:phibodiabnfldclfgkkafehjbadgeaad,reward_punishment,1,,0,lyngs_coder,chromews,Habit Tracker - Daily Progress,0.0,0,0,0.375
 cws:ppdaimjdegannlbdhdlcehjlcngcboog,blocking,0,0.9,0,llm,chromews,Visual Timer,4.5,31,20000,1.0

@@ -25,7 +25,7 @@ play:ai.momental,goal_setting,0,0.9,0,llm
 play:ai.momental,motivational_prompts,0,0.9,0,llm
 play:ai.momental,social_comparison,0,0.9,0,llm
 play:ai.momental,penalties,0,0.9,0,llm
-play:ai.momental,block_removal,1,,0,lyngs_coder
+play:ai.momental,block_removal,0,,0,lyngs_coder
 play:ai.momental,self_tracking,1,,0,lyngs_coder
 play:ai.momental,goal_advancement,0,,0,lyngs_coder
 play:ai.momental,reward_punishment,1,,0,lyngs_coder
@@ -207,7 +207,7 @@ play:app.kids360.parent,social_comparison,0,1.0,0,llm
 play:app.kids360.parent,penalties,0,1.0,0,llm
 play:app.kids360.parent,block_removal,1,,0,lyngs_coder
 play:app.kids360.parent,self_tracking,1,,0,lyngs_coder
-play:app.kids360.parent,goal_advancement,0,,0,lyngs_coder
+play:app.kids360.parent,goal_advancement,1,,0,lyngs_coder
 play:app.kids360.parent,reward_punishment,0,,0,lyngs_coder
 play:app.routineflow.routineflow,blocking,0,0.95,0,llm
 play:app.routineflow.routineflow,timer,1,1.0,0,llm
@@ -387,7 +387,7 @@ play:cc.forestapp,social_comparison,0,0.0,0,heuristic
 play:cc.forestapp,penalties,1,0.95,0,llm
 play:cc.forestapp,block_removal,1,,0,lyngs_coder
 play:cc.forestapp,self_tracking,1,,0,lyngs_coder
-play:cc.forestapp,goal_advancement,0,,0,lyngs_coder
+play:cc.forestapp,goal_advancement,1,,0,lyngs_coder
 play:cc.forestapp,reward_punishment,1,,0,lyngs_coder
 play:cn.wps.moffice_eng,blocking,0,1.0,0,llm
 play:cn.wps.moffice_eng,timer,0,1.0,0,llm
@@ -536,7 +536,7 @@ play:co.thefabulous.app,motivational_prompts,1,0.9,0,llm
 play:co.thefabulous.app,social_comparison,1,0.9,0,llm
 play:co.thefabulous.app,penalties,0,0.95,0,llm
 play:co.thefabulous.app,block_removal,0,,0,lyngs_coder
-play:co.thefabulous.app,self_tracking,1,,0,lyngs_coder
+play:co.thefabulous.app,self_tracking,0,,0,lyngs_coder
 play:co.thefabulous.app,goal_advancement,1,,0,lyngs_coder
 play:co.thefabulous.app,reward_punishment,0,,0,lyngs_coder
 play:co.zeitic.focusmeter,blocking,0,1.0,0,llm
@@ -716,7 +716,7 @@ play:com.alarmclock.xtreme.free,motivational_prompts,0,1.0,0,llm
 play:com.alarmclock.xtreme.free,social_comparison,0,1.0,0,llm
 play:com.alarmclock.xtreme.free,penalties,0,1.0,0,llm
 play:com.alarmclock.xtreme.free,block_removal,0,,0,lyngs_coder
-play:com.alarmclock.xtreme.free,self_tracking,0,,0,lyngs_coder
+play:com.alarmclock.xtreme.free,self_tracking,1,,0,lyngs_coder
 play:com.alarmclock.xtreme.free,goal_advancement,1,,0,lyngs_coder
 play:com.alarmclock.xtreme.free,reward_punishment,0,,0,lyngs_coder
 play:com.alt.goodmorning,blocking,0,0.9,0,llm
@@ -806,7 +806,7 @@ play:com.apalon.to.do.list,motivational_prompts,1,0.8,0,llm
 play:com.apalon.to.do.list,social_comparison,0,0.9,0,llm
 play:com.apalon.to.do.list,penalties,0,0.9,0,llm
 play:com.apalon.to.do.list,block_removal,0,,0,lyngs_coder
-play:com.apalon.to.do.list,self_tracking,0,,0,lyngs_coder
+play:com.apalon.to.do.list,self_tracking,1,,0,lyngs_coder
 play:com.apalon.to.do.list,goal_advancement,1,,0,lyngs_coder
 play:com.apalon.to.do.list,reward_punishment,1,,0,lyngs_coder
 play:com.app.floatingapptimer.com,blocking,1,0.95,0,llm
@@ -1078,7 +1078,7 @@ play:com.camhart.pornblocker,penalties,0,1.0,0,llm
 play:com.camhart.pornblocker,block_removal,1,,0,lyngs_coder
 play:com.camhart.pornblocker,self_tracking,0,,0,lyngs_coder
 play:com.camhart.pornblocker,goal_advancement,0,,0,lyngs_coder
-play:com.camhart.pornblocker,reward_punishment,1,,0,lyngs_coder
+play:com.camhart.pornblocker,reward_punishment,0,,0,lyngs_coder
 play:com.canopy.vpn.filter.parent,blocking,1,1.0,0,llm
 play:com.canopy.vpn.filter.parent,timer,0,0.9,0,llm
 play:com.canopy.vpn.filter.parent,pomodoro,0,1.0,0,llm
@@ -1136,7 +1136,7 @@ play:com.changecollective.tenpercenthappier,motivational_prompts,0,0.9,0,llm
 play:com.changecollective.tenpercenthappier,social_comparison,0,0.9,0,llm
 play:com.changecollective.tenpercenthappier,penalties,0,0.9,0,llm
 play:com.changecollective.tenpercenthappier,block_removal,0,,0,lyngs_coder
-play:com.changecollective.tenpercenthappier,self_tracking,1,,0,lyngs_coder
+play:com.changecollective.tenpercenthappier,self_tracking,0,,0,lyngs_coder
 play:com.changecollective.tenpercenthappier,goal_advancement,1,,0,lyngs_coder
 play:com.changecollective.tenpercenthappier,reward_punishment,0,,0,lyngs_coder
 play:com.chois.soulspace,blocking,0,0.9,0,llm
@@ -1226,7 +1226,7 @@ play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatch
 play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,social_comparison,0,1.0,0,llm
 play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,penalties,0,1.0,0,llm
 play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,block_removal,0,,0,lyngs_coder
-play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,self_tracking,1,,0,lyngs_coder
+play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,self_tracking,0,,0,lyngs_coder
 play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,goal_advancement,0,,0,lyngs_coder
 play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,reward_punishment,0,,0,lyngs_coder
 play:com.digitalchemy.timerplus,blocking,0,1.0,0,llm
@@ -1256,7 +1256,7 @@ play:com.digitalchemy.timerplus,motivational_prompts,0,1.0,0,llm
 play:com.digitalchemy.timerplus,social_comparison,0,1.0,0,llm
 play:com.digitalchemy.timerplus,penalties,0,1.0,0,llm
 play:com.digitalchemy.timerplus,block_removal,0,,0,lyngs_coder
-play:com.digitalchemy.timerplus,self_tracking,1,,0,lyngs_coder
+play:com.digitalchemy.timerplus,self_tracking,0,,0,lyngs_coder
 play:com.digitalchemy.timerplus,goal_advancement,0,,0,lyngs_coder
 play:com.digitalchemy.timerplus,reward_punishment,0,,0,lyngs_coder
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,blocking,0,1.0,0,llm
@@ -1286,9 +1286,9 @@ play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,motivational_prompts,0,1.0
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,social_comparison,0,1.0,0,llm
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,penalties,0,1.0,0,llm
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,block_removal,0,,0,lyngs_coder
-play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,self_tracking,0,,0,lyngs_coder
+play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,self_tracking,1,,0,lyngs_coder
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,goal_advancement,0,,0,lyngs_coder
-play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,reward_punishment,0,,0,lyngs_coder
+play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,reward_punishment,1,,0,lyngs_coder
 play:com.donutdog,blocking,0,0.9,0,llm
 play:com.donutdog,timer,1,1.0,0,llm
 play:com.donutdog,pomodoro,1,1.0,0,llm
@@ -1527,7 +1527,7 @@ play:com.evgeniysharafan.tabatatimer,social_comparison,0,1.0,0,llm
 play:com.evgeniysharafan.tabatatimer,penalties,0,1.0,0,llm
 play:com.evgeniysharafan.tabatatimer,block_removal,0,,0,lyngs_coder
 play:com.evgeniysharafan.tabatatimer,self_tracking,1,,0,lyngs_coder
-play:com.evgeniysharafan.tabatatimer,goal_advancement,1,,0,lyngs_coder
+play:com.evgeniysharafan.tabatatimer,goal_advancement,0,,0,lyngs_coder
 play:com.evgeniysharafan.tabatatimer,reward_punishment,0,,0,lyngs_coder
 play:com.evoprox.morningroutines,blocking,0,0.9,0,llm
 play:com.evoprox.morningroutines,timer,1,0.95,0,llm
@@ -1916,7 +1916,7 @@ play:com.habitrpg.android.habitica,motivational_prompts,0,0.9,0,llm
 play:com.habitrpg.android.habitica,social_comparison,1,0.95,0,llm
 play:com.habitrpg.android.habitica,penalties,0,0.9,0,llm
 play:com.habitrpg.android.habitica,block_removal,0,,0,lyngs_coder
-play:com.habitrpg.android.habitica,self_tracking,0,,0,lyngs_coder
+play:com.habitrpg.android.habitica,self_tracking,1,,0,lyngs_coder
 play:com.habitrpg.android.habitica,goal_advancement,1,,0,lyngs_coder
 play:com.habitrpg.android.habitica,reward_punishment,1,,0,lyngs_coder
 play:com.hamatim.podomoro,blocking,0,0.9,0,llm
@@ -2036,7 +2036,7 @@ play:com.hybrid.stopwatch,motivational_prompts,0,1.0,0,llm
 play:com.hybrid.stopwatch,social_comparison,0,1.0,0,llm
 play:com.hybrid.stopwatch,penalties,0,1.0,0,llm
 play:com.hybrid.stopwatch,block_removal,0,,0,lyngs_coder
-play:com.hybrid.stopwatch,self_tracking,0,,0,lyngs_coder
+play:com.hybrid.stopwatch,self_tracking,1,,0,lyngs_coder
 play:com.hybrid.stopwatch,goal_advancement,0,,0,lyngs_coder
 play:com.hybrid.stopwatch,reward_punishment,0,,0,lyngs_coder
 play:com.hyperfocusacademy.adhdeasydo,blocking,0,0.95,0,llm
@@ -2095,7 +2095,7 @@ play:com.ibragunduz.applockpro,goal_setting,0,1.0,0,llm
 play:com.ibragunduz.applockpro,motivational_prompts,0,1.0,0,llm
 play:com.ibragunduz.applockpro,social_comparison,0,1.0,0,llm
 play:com.ibragunduz.applockpro,penalties,1,0.9,0,llm
-play:com.ibragunduz.applockpro,block_removal,0,,0,lyngs_coder
+play:com.ibragunduz.applockpro,block_removal,1,,0,lyngs_coder
 play:com.ibragunduz.applockpro,self_tracking,0,,0,lyngs_coder
 play:com.ibragunduz.applockpro,goal_advancement,0,,0,lyngs_coder
 play:com.ibragunduz.applockpro,reward_punishment,0,,0,lyngs_coder
@@ -2157,7 +2157,7 @@ play:com.interval.timer.workout.tabata.hiit.free,social_comparison,0,0.9,0,llm
 play:com.interval.timer.workout.tabata.hiit.free,penalties,0,0.9,0,llm
 play:com.interval.timer.workout.tabata.hiit.free,block_removal,0,,0,lyngs_coder
 play:com.interval.timer.workout.tabata.hiit.free,self_tracking,1,,0,lyngs_coder
-play:com.interval.timer.workout.tabata.hiit.free,goal_advancement,1,,0,lyngs_coder
+play:com.interval.timer.workout.tabata.hiit.free,goal_advancement,0,,0,lyngs_coder
 play:com.interval.timer.workout.tabata.hiit.free,reward_punishment,0,,0,lyngs_coder
 play:com.intsig.camscanner,blocking,0,1.0,0,llm
 play:com.intsig.camscanner,timer,0,1.0,0,llm
@@ -2307,7 +2307,7 @@ play:com.kiddoware.safebrowsingvpn,social_comparison,0,1.0,0,llm
 play:com.kiddoware.safebrowsingvpn,penalties,0,0.9,0,llm
 play:com.kiddoware.safebrowsingvpn,block_removal,1,,0,lyngs_coder
 play:com.kiddoware.safebrowsingvpn,self_tracking,1,,0,lyngs_coder
-play:com.kiddoware.safebrowsingvpn,goal_advancement,1,,0,lyngs_coder
+play:com.kiddoware.safebrowsingvpn,goal_advancement,0,,0,lyngs_coder
 play:com.kiddoware.safebrowsingvpn,reward_punishment,0,,0,lyngs_coder
 play:com.kidslox.app,blocking,1,1.0,0,llm
 play:com.kidslox.app,timer,0,1.0,0,llm
@@ -2517,7 +2517,7 @@ play:com.meditationmoments.meditationmoments,social_comparison,0,1.0,0,llm
 play:com.meditationmoments.meditationmoments,penalties,0,1.0,0,llm
 play:com.meditationmoments.meditationmoments,block_removal,0,,0,lyngs_coder
 play:com.meditationmoments.meditationmoments,self_tracking,0,,0,lyngs_coder
-play:com.meditationmoments.meditationmoments,goal_advancement,1,,0,lyngs_coder
+play:com.meditationmoments.meditationmoments,goal_advancement,0,,0,lyngs_coder
 play:com.meditationmoments.meditationmoments,reward_punishment,0,,0,lyngs_coder
 play:com.microsoft.copilot,blocking,0,0.9,0,llm
 play:com.microsoft.copilot,timer,0,0.9,0,llm
@@ -2695,7 +2695,7 @@ play:com.mindefy.phoneaddiction.mobilepe,goal_setting,0,0.9,0,llm
 play:com.mindefy.phoneaddiction.mobilepe,motivational_prompts,0,0.9,0,llm
 play:com.mindefy.phoneaddiction.mobilepe,social_comparison,0,0.9,0,llm
 play:com.mindefy.phoneaddiction.mobilepe,penalties,0,0.9,0,llm
-play:com.mindefy.phoneaddiction.mobilepe,block_removal,1,,0,lyngs_coder
+play:com.mindefy.phoneaddiction.mobilepe,block_removal,0,,0,lyngs_coder
 play:com.mindefy.phoneaddiction.mobilepe,self_tracking,1,,0,lyngs_coder
 play:com.mindefy.phoneaddiction.mobilepe,goal_advancement,1,,0,lyngs_coder
 play:com.mindefy.phoneaddiction.mobilepe,reward_punishment,0,,0,lyngs_coder
@@ -3027,7 +3027,7 @@ play:com.ourpact.androidparent,social_comparison,0,0.9,0,llm
 play:com.ourpact.androidparent,penalties,0,0.9,0,llm
 play:com.ourpact.androidparent,block_removal,1,,0,lyngs_coder
 play:com.ourpact.androidparent,self_tracking,1,,0,lyngs_coder
-play:com.ourpact.androidparent,goal_advancement,1,,0,lyngs_coder
+play:com.ourpact.androidparent,goal_advancement,0,,0,lyngs_coder
 play:com.ourpact.androidparent,reward_punishment,0,,0,lyngs_coder
 play:com.persapps.multitimer,blocking,0,1.0,0,llm
 play:com.persapps.multitimer,timer,1,1.0,0,llm
@@ -3177,7 +3177,7 @@ play:com.qqlabs.minimalistlauncher,social_comparison,0,0.9,0,llm
 play:com.qqlabs.minimalistlauncher,penalties,0,0.9,0,llm
 play:com.qqlabs.minimalistlauncher,block_removal,1,,0,lyngs_coder
 play:com.qqlabs.minimalistlauncher,self_tracking,0,,0,lyngs_coder
-play:com.qqlabs.minimalistlauncher,goal_advancement,1,,0,lyngs_coder
+play:com.qqlabs.minimalistlauncher,goal_advancement,0,,0,lyngs_coder
 play:com.qqlabs.minimalistlauncher,reward_punishment,0,,0,lyngs_coder
 play:com.qustodio.family.parental.control.app.screentime,blocking,1,0.6,0,heuristic
 play:com.qustodio.family.parental.control.app.screentime,timer,0,0.9,0,llm
@@ -3207,7 +3207,7 @@ play:com.qustodio.family.parental.control.app.screentime,social_comparison,0,0.9
 play:com.qustodio.family.parental.control.app.screentime,penalties,0,0.9,0,llm
 play:com.qustodio.family.parental.control.app.screentime,block_removal,1,,0,lyngs_coder
 play:com.qustodio.family.parental.control.app.screentime,self_tracking,1,,0,lyngs_coder
-play:com.qustodio.family.parental.control.app.screentime,goal_advancement,1,,0,lyngs_coder
+play:com.qustodio.family.parental.control.app.screentime,goal_advancement,0,,0,lyngs_coder
 play:com.qustodio.family.parental.control.app.screentime,reward_punishment,0,,0,lyngs_coder
 play:com.revokevpnapp,blocking,1,0.95,0,llm
 play:com.revokevpnapp,timer,0,0.9,0,llm
@@ -3235,7 +3235,7 @@ play:com.revokevpnapp,goal_setting,0,0.9,0,llm
 play:com.revokevpnapp,motivational_prompts,0,0.9,0,llm
 play:com.revokevpnapp,social_comparison,0,0.9,0,llm
 play:com.revokevpnapp,penalties,0,0.9,0,llm
-play:com.revokevpnapp,block_removal,0,,0,lyngs_coder
+play:com.revokevpnapp,block_removal,1,,0,lyngs_coder
 play:com.revokevpnapp,self_tracking,0,,0,lyngs_coder
 play:com.revokevpnapp,goal_advancement,0,,0,lyngs_coder
 play:com.revokevpnapp,reward_punishment,0,,0,lyngs_coder
@@ -3358,7 +3358,7 @@ play:com.safesurfer,penalties,1,1.0,0,llm
 play:com.safesurfer,block_removal,1,,0,lyngs_coder
 play:com.safesurfer,self_tracking,1,,0,lyngs_coder
 play:com.safesurfer,goal_advancement,0,,0,lyngs_coder
-play:com.safesurfer,reward_punishment,1,,0,lyngs_coder
+play:com.safesurfer,reward_punishment,0,,0,lyngs_coder
 play:com.sand.airdroidkidp,blocking,1,1.0,0,llm
 play:com.sand.airdroidkidp,timer,0,1.0,0,llm
 play:com.sand.airdroidkidp,pomodoro,0,1.0,0,llm
@@ -3418,7 +3418,7 @@ play:com.screentime.rc,penalties,0,0.9,0,llm
 play:com.screentime.rc,block_removal,1,,0,lyngs_coder
 play:com.screentime.rc,self_tracking,1,,0,lyngs_coder
 play:com.screentime.rc,goal_advancement,1,,0,lyngs_coder
-play:com.screentime.rc,reward_punishment,1,,0,lyngs_coder
+play:com.screentime.rc,reward_punishment,0,,0,lyngs_coder
 play:com.screenzen,blocking,1,0.95,0,llm
 play:com.screenzen,timer,0,0.9,0,llm
 play:com.screenzen,pomodoro,0,0.95,0,llm
@@ -3568,7 +3568,7 @@ play:com.shikudo.focusapp.google,penalties,0,0.9,0,llm
 play:com.shikudo.focusapp.google,block_removal,1,,0,lyngs_coder
 play:com.shikudo.focusapp.google,self_tracking,1,,0,lyngs_coder
 play:com.shikudo.focusapp.google,goal_advancement,0,,0,lyngs_coder
-play:com.shikudo.focusapp.google,reward_punishment,0,,0,lyngs_coder
+play:com.shikudo.focusapp.google,reward_punishment,1,,0,lyngs_coder
 play:com.simplehabit.simplehabitapp,blocking,0,0.9,0,llm
 play:com.simplehabit.simplehabitapp,timer,0,0.9,0,llm
 play:com.simplehabit.simplehabitapp,pomodoro,0,0.9,0,llm
@@ -3627,7 +3627,7 @@ play:com.skillfoxapps.qhabit,social_comparison,0,1.0,0,llm
 play:com.skillfoxapps.qhabit,penalties,0,1.0,0,llm
 play:com.skillfoxapps.qhabit,block_removal,0,,0,lyngs_coder
 play:com.skillfoxapps.qhabit,self_tracking,1,,0,lyngs_coder
-play:com.skillfoxapps.qhabit,goal_advancement,1,,0,lyngs_coder
+play:com.skillfoxapps.qhabit,goal_advancement,0,,0,lyngs_coder
 play:com.skillfoxapps.qhabit,reward_punishment,0,,0,lyngs_coder
 play:com.smilingmind.app,blocking,0,0.9,0,llm
 play:com.smilingmind.app,timer,0,0.9,0,llm
@@ -3657,7 +3657,7 @@ play:com.smilingmind.app,social_comparison,0,0.9,0,llm
 play:com.smilingmind.app,penalties,0,0.9,0,llm
 play:com.smilingmind.app,block_removal,0,,0,lyngs_coder
 play:com.smilingmind.app,self_tracking,0,,0,lyngs_coder
-play:com.smilingmind.app,goal_advancement,1,,0,lyngs_coder
+play:com.smilingmind.app,goal_advancement,0,,0,lyngs_coder
 play:com.smilingmind.app,reward_punishment,0,,0,lyngs_coder
 play:com.spotlightsix.zentimerlite2,blocking,0,0.9,0,llm
 play:com.spotlightsix.zentimerlite2,timer,1,0.9,0,llm
@@ -3898,7 +3898,7 @@ play:com.teqtic.lockmeout,penalties,0,1.0,0,llm
 play:com.teqtic.lockmeout,block_removal,1,,0,lyngs_coder
 play:com.teqtic.lockmeout,self_tracking,1,,0,lyngs_coder
 play:com.teqtic.lockmeout,goal_advancement,0,,0,lyngs_coder
-play:com.teqtic.lockmeout,reward_punishment,1,,0,lyngs_coder
+play:com.teqtic.lockmeout,reward_punishment,0,,0,lyngs_coder
 play:com.thehungrywasp.iamsober,blocking,0,0.9,0,llm
 play:com.thehungrywasp.iamsober,timer,0,0.9,0,llm
 play:com.thehungrywasp.iamsober,pomodoro,0,1.0,0,llm
@@ -4587,7 +4587,7 @@ play:hdesign.theclock,social_comparison,0,0.9,0,llm
 play:hdesign.theclock,penalties,0,0.9,0,llm
 play:hdesign.theclock,block_removal,0,,0,lyngs_coder
 play:hdesign.theclock,self_tracking,0,,0,lyngs_coder
-play:hdesign.theclock,goal_advancement,0,,0,lyngs_coder
+play:hdesign.theclock,goal_advancement,1,,0,lyngs_coder
 play:hdesign.theclock,reward_punishment,0,,0,lyngs_coder
 play:in.evolve.android,blocking,0,1.0,0,llm
 play:in.evolve.android,timer,0,1.0,0,llm
@@ -4617,7 +4617,7 @@ play:in.evolve.android,social_comparison,0,1.0,0,llm
 play:in.evolve.android,penalties,0,1.0,0,llm
 play:in.evolve.android,block_removal,0,,0,lyngs_coder
 play:in.evolve.android,self_tracking,0,,0,lyngs_coder
-play:in.evolve.android,goal_advancement,1,,0,lyngs_coder
+play:in.evolve.android,goal_advancement,0,,0,lyngs_coder
 play:in.evolve.android,reward_punishment,0,,0,lyngs_coder
 play:inflow.adhd.productivity,blocking,0,0.9,0,llm
 play:inflow.adhd.productivity,timer,0,0.9,0,llm
@@ -4646,7 +4646,7 @@ play:inflow.adhd.productivity,motivational_prompts,0,0.9,0,llm
 play:inflow.adhd.productivity,social_comparison,0,1.0,0,llm
 play:inflow.adhd.productivity,penalties,0,1.0,0,llm
 play:inflow.adhd.productivity,block_removal,0,,0,lyngs_coder
-play:inflow.adhd.productivity,self_tracking,1,,0,lyngs_coder
+play:inflow.adhd.productivity,self_tracking,0,,0,lyngs_coder
 play:inflow.adhd.productivity,goal_advancement,1,,0,lyngs_coder
 play:inflow.adhd.productivity,reward_punishment,0,,0,lyngs_coder
 play:io.funswitch.blocker,blocking,1,1.0,0,llm
@@ -4677,8 +4677,8 @@ play:io.funswitch.blocker,social_comparison,1,0.9,0,llm
 play:io.funswitch.blocker,penalties,0,0.9,0,llm
 play:io.funswitch.blocker,block_removal,1,,0,lyngs_coder
 play:io.funswitch.blocker,self_tracking,0,,0,lyngs_coder
-play:io.funswitch.blocker,goal_advancement,1,,0,lyngs_coder
-play:io.funswitch.blocker,reward_punishment,1,,0,lyngs_coder
+play:io.funswitch.blocker,goal_advancement,0,,0,lyngs_coder
+play:io.funswitch.blocker,reward_punishment,0,,0,lyngs_coder
 play:io.unorderly.structured,blocking,0,0.9,0,llm
 play:io.unorderly.structured,timer,0,0.9,0,llm
 play:io.unorderly.structured,pomodoro,0,0.9,0,llm
@@ -4767,7 +4767,7 @@ play:ipnossoft.rma.free,social_comparison,0,1.0,0,llm
 play:ipnossoft.rma.free,penalties,0,1.0,0,llm
 play:ipnossoft.rma.free,block_removal,0,,0,lyngs_coder
 play:ipnossoft.rma.free,self_tracking,1,,0,lyngs_coder
-play:ipnossoft.rma.free,goal_advancement,1,,0,lyngs_coder
+play:ipnossoft.rma.free,goal_advancement,0,,0,lyngs_coder
 play:ipnossoft.rma.free,reward_punishment,0,,0,lyngs_coder
 play:kz.sirius.kidssecurity,blocking,0,0.9,0,llm
 play:kz.sirius.kidssecurity,timer,0,0.9,0,llm
@@ -4826,7 +4826,7 @@ play:meditofoundation.medito,motivational_prompts,0,1.0,0,llm
 play:meditofoundation.medito,social_comparison,0,1.0,0,llm
 play:meditofoundation.medito,penalties,0,1.0,0,llm
 play:meditofoundation.medito,block_removal,0,,0,lyngs_coder
-play:meditofoundation.medito,self_tracking,1,,0,lyngs_coder
+play:meditofoundation.medito,self_tracking,0,,0,lyngs_coder
 play:meditofoundation.medito,goal_advancement,1,,0,lyngs_coder
 play:meditofoundation.medito,reward_punishment,1,,0,lyngs_coder
 play:milki.focus.timer,blocking,0,0.9,0,llm
@@ -5066,8 +5066,8 @@ play:org.atmana.websiteblocker,motivational_prompts,0,0.9,0,llm
 play:org.atmana.websiteblocker,social_comparison,0,1.0,0,llm
 play:org.atmana.websiteblocker,penalties,0,1.0,0,llm
 play:org.atmana.websiteblocker,block_removal,1,,0,lyngs_coder
-play:org.atmana.websiteblocker,self_tracking,1,,0,lyngs_coder
-play:org.atmana.websiteblocker,goal_advancement,1,,0,lyngs_coder
+play:org.atmana.websiteblocker,self_tracking,0,,0,lyngs_coder
+play:org.atmana.websiteblocker,goal_advancement,0,,0,lyngs_coder
 play:org.atmana.websiteblocker,reward_punishment,0,,0,lyngs_coder
 play:org.findmykids.app,blocking,0,0.9,0,llm
 play:org.findmykids.app,timer,0,0.9,0,llm
@@ -5126,9 +5126,9 @@ play:org.leadmenot,motivational_prompts,0,0.9,0,llm
 play:org.leadmenot,social_comparison,0,0.9,0,llm
 play:org.leadmenot,penalties,0,0.9,0,llm
 play:org.leadmenot,block_removal,1,,0,lyngs_coder
-play:org.leadmenot,self_tracking,1,,0,lyngs_coder
+play:org.leadmenot,self_tracking,0,,0,lyngs_coder
 play:org.leadmenot,goal_advancement,1,,0,lyngs_coder
-play:org.leadmenot,reward_punishment,1,,0,lyngs_coder
+play:org.leadmenot,reward_punishment,0,,0,lyngs_coder
 play:org.name.shimmerapp,blocking,0,0.9,0,llm
 play:org.name.shimmerapp,timer,0,0.9,0,llm
 play:org.name.shimmerapp,pomodoro,0,0.9,0,llm
@@ -5158,7 +5158,7 @@ play:org.name.shimmerapp,penalties,0,1.0,0,llm
 play:org.name.shimmerapp,block_removal,0,,0,lyngs_coder
 play:org.name.shimmerapp,self_tracking,0,,0,lyngs_coder
 play:org.name.shimmerapp,goal_advancement,1,,0,lyngs_coder
-play:org.name.shimmerapp,reward_punishment,1,,0,lyngs_coder
+play:org.name.shimmerapp,reward_punishment,0,,0,lyngs_coder
 play:org.wakingup.android,blocking,0,0.9,0,llm
 play:org.wakingup.android,timer,1,1.0,0,llm
 play:org.wakingup.android,pomodoro,0,0.9,0,llm
@@ -5216,7 +5216,7 @@ play:phosphorus.app.usage.screen.time,motivational_prompts,0,0.9,0,llm
 play:phosphorus.app.usage.screen.time,social_comparison,0,1.0,0,llm
 play:phosphorus.app.usage.screen.time,penalties,0,1.0,0,llm
 play:phosphorus.app.usage.screen.time,block_removal,1,,0,lyngs_coder
-play:phosphorus.app.usage.screen.time,self_tracking,1,,0,lyngs_coder
+play:phosphorus.app.usage.screen.time,self_tracking,0,,0,lyngs_coder
 play:phosphorus.app.usage.screen.time,goal_advancement,1,,0,lyngs_coder
 play:phosphorus.app.usage.screen.time,reward_punishment,0,,0,lyngs_coder
 play:pony.tothemoon.focusguard,blocking,1,0.95,0,llm
@@ -5335,7 +5335,7 @@ play:tech.miidii.offscreen_android,goal_setting,1,0.95,0,llm
 play:tech.miidii.offscreen_android,motivational_prompts,0,0.8,0,llm
 play:tech.miidii.offscreen_android,social_comparison,0,0.8,0,llm
 play:tech.miidii.offscreen_android,penalties,0,0.9,0,llm
-play:tech.miidii.offscreen_android,block_removal,0,,0,lyngs_coder
+play:tech.miidii.offscreen_android,block_removal,1,,0,lyngs_coder
 play:tech.miidii.offscreen_android,self_tracking,1,,0,lyngs_coder
 play:tech.miidii.offscreen_android,goal_advancement,1,,0,lyngs_coder
 play:tech.miidii.offscreen_android,reward_punishment,1,,0,lyngs_coder
@@ -5366,7 +5366,7 @@ play:to.freedom.android2,motivational_prompts,0,1.0,0,llm
 play:to.freedom.android2,social_comparison,0,1.0,0,llm
 play:to.freedom.android2,penalties,0,1.0,0,llm
 play:to.freedom.android2,block_removal,1,,0,lyngs_coder
-play:to.freedom.android2,self_tracking,1,,0,lyngs_coder
+play:to.freedom.android2,self_tracking,0,,0,lyngs_coder
 play:to.freedom.android2,goal_advancement,0,,0,lyngs_coder
 play:to.freedom.android2,reward_punishment,0,,0,lyngs_coder
 play:ua.com.tim_berners.parental_control,blocking,1,1.0,0,llm
@@ -5397,7 +5397,7 @@ play:ua.com.tim_berners.parental_control,social_comparison,0,1.0,0,llm
 play:ua.com.tim_berners.parental_control,penalties,0,1.0,0,llm
 play:ua.com.tim_berners.parental_control,block_removal,1,,0,lyngs_coder
 play:ua.com.tim_berners.parental_control,self_tracking,1,,0,lyngs_coder
-play:ua.com.tim_berners.parental_control,goal_advancement,1,,0,lyngs_coder
+play:ua.com.tim_berners.parental_control,goal_advancement,0,,0,lyngs_coder
 play:ua.com.tim_berners.parental_control,reward_punishment,0,,0,lyngs_coder
 play:uk.co.serenity.guided.meditation,blocking,0,0.9,0,llm
 play:uk.co.serenity.guided.meditation,timer,0,0.9,0,llm
@@ -5696,7 +5696,7 @@ play:app.vinztech.diaryit,motivational_prompts,0,1.0,0,llm
 play:app.vinztech.diaryit,social_comparison,0,1.0,0,llm
 play:app.vinztech.diaryit,penalties,0,1.0,0,llm
 play:app.vinztech.diaryit,block_removal,0,,0,lyngs_coder
-play:app.vinztech.diaryit,self_tracking,0,,0,lyngs_coder
+play:app.vinztech.diaryit,self_tracking,1,,0,lyngs_coder
 play:app.vinztech.diaryit,goal_advancement,0,,0,lyngs_coder
 play:app.vinztech.diaryit,reward_punishment,0,,0,lyngs_coder
 play:betwixt.web.app,blocking,0,0.9,0,llm
@@ -5727,7 +5727,7 @@ play:betwixt.web.app,social_comparison,0,0.9,0,llm
 play:betwixt.web.app,penalties,0,0.9,0,llm
 play:betwixt.web.app,block_removal,0,,0,lyngs_coder
 play:betwixt.web.app,self_tracking,0,,0,lyngs_coder
-play:betwixt.web.app,goal_advancement,0,,0,lyngs_coder
+play:betwixt.web.app,goal_advancement,1,,0,lyngs_coder
 play:betwixt.web.app,reward_punishment,0,,0,lyngs_coder
 play:blueprint.project.management.time.tracker,blocking,0,0.9,0,llm
 play:blueprint.project.management.time.tracker,timer,1,0.95,0,llm
@@ -5846,8 +5846,8 @@ play:co.pixo.spoke,motivational_prompts,0,1.0,0,llm
 play:co.pixo.spoke,social_comparison,0,1.0,0,llm
 play:co.pixo.spoke,penalties,0,1.0,0,llm
 play:co.pixo.spoke,block_removal,0,,0,lyngs_coder
-play:co.pixo.spoke,self_tracking,0,,0,lyngs_coder
-play:co.pixo.spoke,goal_advancement,0,,0,lyngs_coder
+play:co.pixo.spoke,self_tracking,1,,0,lyngs_coder
+play:co.pixo.spoke,goal_advancement,1,,0,lyngs_coder
 play:co.pixo.spoke,reward_punishment,0,,0,lyngs_coder
 play:co.pixo.vico,blocking,0,1.0,0,llm
 play:co.pixo.vico,timer,0,1.0,0,llm
@@ -6446,7 +6446,7 @@ play:com.intelligentchange.fiveminutejournal,motivational_prompts,1,0.9,0,llm
 play:com.intelligentchange.fiveminutejournal,social_comparison,0,1.0,0,llm
 play:com.intelligentchange.fiveminutejournal,penalties,0,1.0,0,llm
 play:com.intelligentchange.fiveminutejournal,block_removal,0,,0,lyngs_coder
-play:com.intelligentchange.fiveminutejournal,self_tracking,1,,0,lyngs_coder
+play:com.intelligentchange.fiveminutejournal,self_tracking,0,,0,lyngs_coder
 play:com.intelligentchange.fiveminutejournal,goal_advancement,1,,0,lyngs_coder
 play:com.intelligentchange.fiveminutejournal,reward_punishment,1,,0,lyngs_coder
 play:com.ishafoundation.app,blocking,0,1.0,0,llm
@@ -6536,7 +6536,7 @@ play:com.looploop.tody,motivational_prompts,1,0.9,0,llm
 play:com.looploop.tody,social_comparison,0,1.0,0,llm
 play:com.looploop.tody,penalties,0,1.0,0,llm
 play:com.looploop.tody,block_removal,0,,0,lyngs_coder
-play:com.looploop.tody,self_tracking,0,,0,lyngs_coder
+play:com.looploop.tody,self_tracking,1,,0,lyngs_coder
 play:com.looploop.tody,goal_advancement,1,,0,lyngs_coder
 play:com.looploop.tody,reward_punishment,1,,0,lyngs_coder
 play:com.mentallabs.mentalhealth,blocking,0,0.9,0,llm
@@ -6686,7 +6686,7 @@ play:com.museLIVE.quabbleapp,motivational_prompts,1,0.9,0,llm
 play:com.museLIVE.quabbleapp,social_comparison,0,0.9,0,llm
 play:com.museLIVE.quabbleapp,penalties,0,0.9,0,llm
 play:com.museLIVE.quabbleapp,block_removal,0,,0,lyngs_coder
-play:com.museLIVE.quabbleapp,self_tracking,1,,0,lyngs_coder
+play:com.museLIVE.quabbleapp,self_tracking,0,,0,lyngs_coder
 play:com.museLIVE.quabbleapp,goal_advancement,1,,0,lyngs_coder
 play:com.museLIVE.quabbleapp,reward_punishment,1,,0,lyngs_coder
 play:com.oremus.catholic.bible.rosary.prayer,blocking,0,1.0,0,llm
@@ -6717,7 +6717,7 @@ play:com.oremus.catholic.bible.rosary.prayer,social_comparison,0,1.0,0,llm
 play:com.oremus.catholic.bible.rosary.prayer,penalties,0,1.0,0,llm
 play:com.oremus.catholic.bible.rosary.prayer,block_removal,0,,0,lyngs_coder
 play:com.oremus.catholic.bible.rosary.prayer,self_tracking,0,,0,lyngs_coder
-play:com.oremus.catholic.bible.rosary.prayer,goal_advancement,1,,0,lyngs_coder
+play:com.oremus.catholic.bible.rosary.prayer,goal_advancement,0,,0,lyngs_coder
 play:com.oremus.catholic.bible.rosary.prayer,reward_punishment,0,,0,lyngs_coder
 play:com.prosper.routines.todo.productive.fabulous.habits.selfcare,blocking,0,0.9,0,llm
 play:com.prosper.routines.todo.productive.fabulous.habits.selfcare,timer,0,0.9,0,llm
@@ -6896,7 +6896,7 @@ play:global.gps.location.tracker.kids,motivational_prompts,0,1.0,0,llm
 play:global.gps.location.tracker.kids,social_comparison,0,1.0,0,llm
 play:global.gps.location.tracker.kids,penalties,0,1.0,0,llm
 play:global.gps.location.tracker.kids,block_removal,0,,0,lyngs_coder
-play:global.gps.location.tracker.kids,self_tracking,1,,0,lyngs_coder
+play:global.gps.location.tracker.kids,self_tracking,0,,0,lyngs_coder
 play:global.gps.location.tracker.kids,goal_advancement,0,,0,lyngs_coder
 play:global.gps.location.tracker.kids,reward_punishment,0,,0,lyngs_coder
 play:imagetopdf.pdfconverter.jpgtopdf.pdfeditor,blocking,0,1.0,0,llm
@@ -7046,7 +7046,7 @@ play:journaling.app,motivational_prompts,1,0.9,0,llm
 play:journaling.app,social_comparison,0,1.0,0,llm
 play:journaling.app,penalties,0,1.0,0,llm
 play:journaling.app,block_removal,0,,0,lyngs_coder
-play:journaling.app,self_tracking,1,,0,lyngs_coder
+play:journaling.app,self_tracking,0,,0,lyngs_coder
 play:journaling.app,goal_advancement,0,,0,lyngs_coder
 play:journaling.app,reward_punishment,0,,0,lyngs_coder
 play:kr.co.rinasoft.yktime,blocking,0,0.9,0,llm
@@ -7525,8 +7525,8 @@ ios:id1631305261,goal_setting,0,0.8,0,llm
 ios:id1631305261,motivational_prompts,0,0.8,0,llm
 ios:id1631305261,social_comparison,1,0.9,0,llm
 ios:id1631305261,penalties,0,0.9,0,llm
-ios:id1631305261,block_removal,1,,0,lyngs_coder
-ios:id1631305261,self_tracking,0,,0,lyngs_coder
+ios:id1631305261,block_removal,0,,0,lyngs_coder
+ios:id1631305261,self_tracking,1,,0,lyngs_coder
 ios:id1631305261,goal_advancement,0,,0,lyngs_coder
 ios:id1631305261,reward_punishment,1,,0,lyngs_coder
 ios:id1459096306,blocking,0,0.9,0,llm
@@ -7946,7 +7946,7 @@ ios:id1346247457,motivational_prompts,0,1.0,0,llm
 ios:id1346247457,social_comparison,0,1.0,0,llm
 ios:id1346247457,penalties,0,1.0,0,llm
 ios:id1346247457,block_removal,0,,0,lyngs_coder
-ios:id1346247457,self_tracking,1,,0,lyngs_coder
+ios:id1346247457,self_tracking,0,,0,lyngs_coder
 ios:id1346247457,goal_advancement,0,,0,lyngs_coder
 ios:id1346247457,reward_punishment,0,,0,lyngs_coder
 ios:id953426154,blocking,0,0.9,0,llm
@@ -8188,7 +8188,7 @@ ios:id1474340105,penalties,0,0.8,0,llm
 ios:id1474340105,block_removal,1,,0,lyngs_coder
 ios:id1474340105,self_tracking,1,,0,lyngs_coder
 ios:id1474340105,goal_advancement,1,,0,lyngs_coder
-ios:id1474340105,reward_punishment,0,,0,lyngs_coder
+ios:id1474340105,reward_punishment,1,,0,lyngs_coder
 ios:id1579390348,blocking,0,0.9,0,llm
 ios:id1579390348,timer,1,0.95,0,llm
 ios:id1579390348,pomodoro,0,0.9,0,llm
@@ -8336,7 +8336,7 @@ ios:id1499198946,motivational_prompts,0,0.9,0,llm
 ios:id1499198946,social_comparison,0,0.9,0,llm
 ios:id1499198946,penalties,0,0.9,0,llm
 ios:id1499198946,block_removal,0,,0,lyngs_coder
-ios:id1499198946,self_tracking,1,,0,lyngs_coder
+ios:id1499198946,self_tracking,0,,0,lyngs_coder
 ios:id1499198946,goal_advancement,1,,0,lyngs_coder
 ios:id1499198946,reward_punishment,0,,0,lyngs_coder
 ios:id1232780281,blocking,0,0.9,0,llm
@@ -8486,7 +8486,7 @@ ios:id993066159,motivational_prompts,0,0.9,0,llm
 ios:id993066159,social_comparison,0,0.9,0,llm
 ios:id993066159,penalties,0,0.9,0,llm
 ios:id993066159,block_removal,0,,0,lyngs_coder
-ios:id993066159,self_tracking,1,,0,lyngs_coder
+ios:id993066159,self_tracking,0,,0,lyngs_coder
 ios:id993066159,goal_advancement,1,,0,lyngs_coder
 ios:id993066159,reward_punishment,0,,0,lyngs_coder
 ios:id1353634006,blocking,0,1.0,0,llm
@@ -8696,7 +8696,7 @@ ios:id1553223828,motivational_prompts,0,1.0,0,llm
 ios:id1553223828,social_comparison,0,1.0,0,llm
 ios:id1553223828,penalties,0,1.0,0,llm
 ios:id1553223828,block_removal,0,,0,lyngs_coder
-ios:id1553223828,self_tracking,0,,0,lyngs_coder
+ios:id1553223828,self_tracking,1,,0,lyngs_coder
 ios:id1553223828,goal_advancement,0,,0,lyngs_coder
 ios:id1553223828,reward_punishment,0,,0,lyngs_coder
 ios:id1203637303,blocking,0,0.9,0,llm
@@ -8817,7 +8817,7 @@ ios:id1092799236,social_comparison,0,1.0,0,llm
 ios:id1092799236,penalties,0,1.0,0,llm
 ios:id1092799236,block_removal,0,,0,lyngs_coder
 ios:id1092799236,self_tracking,0,,0,lyngs_coder
-ios:id1092799236,goal_advancement,1,,0,lyngs_coder
+ios:id1092799236,goal_advancement,0,,0,lyngs_coder
 ios:id1092799236,reward_punishment,0,,0,lyngs_coder
 ios:id917701230,blocking,0,1.0,0,llm
 ios:id917701230,timer,0,1.0,0,llm
@@ -8907,7 +8907,7 @@ ios:id618783545,social_comparison,0,0.9,0,llm
 ios:id618783545,penalties,0,0.9,0,llm
 ios:id618783545,block_removal,0,,0,lyngs_coder
 ios:id618783545,self_tracking,0,,0,lyngs_coder
-ios:id618783545,goal_advancement,1,,0,lyngs_coder
+ios:id618783545,goal_advancement,0,,0,lyngs_coder
 ios:id618783545,reward_punishment,0,,0,lyngs_coder
 ios:id489969512,blocking,0,1.0,0,llm
 ios:id489969512,timer,0,1.0,0,llm
@@ -9146,7 +9146,7 @@ ios:id6478173099,motivational_prompts,0,0.9,0,llm
 ios:id6478173099,social_comparison,0,0.9,0,llm
 ios:id6478173099,penalties,0,0.9,0,llm
 ios:id6478173099,block_removal,0,,0,lyngs_coder
-ios:id6478173099,self_tracking,0,,0,lyngs_coder
+ios:id6478173099,self_tracking,1,,0,lyngs_coder
 ios:id6478173099,goal_advancement,0,,0,lyngs_coder
 ios:id6478173099,reward_punishment,0,,0,lyngs_coder
 ios:id830466924,blocking,0,0.9,0,llm
@@ -9237,7 +9237,7 @@ ios:id1621897751,social_comparison,0,1.0,0,llm
 ios:id1621897751,penalties,0,1.0,0,llm
 ios:id1621897751,block_removal,0,,0,lyngs_coder
 ios:id1621897751,self_tracking,1,,0,lyngs_coder
-ios:id1621897751,goal_advancement,0,,0,lyngs_coder
+ios:id1621897751,goal_advancement,1,,0,lyngs_coder
 ios:id1621897751,reward_punishment,0,,0,lyngs_coder
 ios:id1291898086,blocking,0,1.0,0,llm
 ios:id1291898086,timer,1,0.95,0,llm
@@ -9327,7 +9327,7 @@ ios:id719462746,social_comparison,0,0.9,0,llm
 ios:id719462746,penalties,0,0.9,0,llm
 ios:id719462746,block_removal,0,,0,lyngs_coder
 ios:id719462746,self_tracking,1,,0,lyngs_coder
-ios:id719462746,goal_advancement,0,,0,lyngs_coder
+ios:id719462746,goal_advancement,1,,0,lyngs_coder
 ios:id719462746,reward_punishment,0,,0,lyngs_coder
 ios:id1269788228,blocking,1,1.0,0,llm
 ios:id1269788228,timer,0,1.0,0,llm
@@ -9596,7 +9596,7 @@ ios:id391564049,motivational_prompts,0,1.0,0,llm
 ios:id391564049,social_comparison,0,1.0,0,llm
 ios:id391564049,penalties,0,1.0,0,llm
 ios:id391564049,block_removal,0,,0,lyngs_coder
-ios:id391564049,self_tracking,0,,0,lyngs_coder
+ios:id391564049,self_tracking,1,,0,lyngs_coder
 ios:id391564049,goal_advancement,0,,0,lyngs_coder
 ios:id391564049,reward_punishment,0,,0,lyngs_coder
 ios:id1279716547,blocking,0,1.0,0,llm
@@ -9626,7 +9626,7 @@ ios:id1279716547,motivational_prompts,0,1.0,0,llm
 ios:id1279716547,social_comparison,0,1.0,0,llm
 ios:id1279716547,penalties,0,1.0,0,llm
 ios:id1279716547,block_removal,0,,0,lyngs_coder
-ios:id1279716547,self_tracking,0,,0,lyngs_coder
+ios:id1279716547,self_tracking,1,,0,lyngs_coder
 ios:id1279716547,goal_advancement,0,,0,lyngs_coder
 ios:id1279716547,reward_punishment,0,,0,lyngs_coder
 ios:id541364004,blocking,0,1.0,0,llm
@@ -9657,7 +9657,7 @@ ios:id541364004,social_comparison,0,1.0,0,llm
 ios:id541364004,penalties,0,1.0,0,llm
 ios:id541364004,block_removal,0,,0,lyngs_coder
 ios:id541364004,self_tracking,1,,0,lyngs_coder
-ios:id541364004,goal_advancement,1,,0,lyngs_coder
+ios:id541364004,goal_advancement,0,,0,lyngs_coder
 ios:id541364004,reward_punishment,1,,0,lyngs_coder
 ios:id1181028777,blocking,0,1.0,0,llm
 ios:id1181028777,timer,1,1.0,0,llm
@@ -9775,7 +9775,7 @@ ios:id1403700342,goal_setting,0,1.0,0,llm
 ios:id1403700342,motivational_prompts,0,1.0,0,llm
 ios:id1403700342,social_comparison,0,1.0,0,llm
 ios:id1403700342,penalties,0,1.0,0,llm
-ios:id1403700342,block_removal,0,,0,lyngs_coder
+ios:id1403700342,block_removal,1,,0,lyngs_coder
 ios:id1403700342,self_tracking,1,,0,lyngs_coder
 ios:id1403700342,goal_advancement,0,,0,lyngs_coder
 ios:id1403700342,reward_punishment,0,,0,lyngs_coder
@@ -9806,7 +9806,7 @@ ios:id1248966041,motivational_prompts,0,1.0,0,llm
 ios:id1248966041,social_comparison,0,1.0,0,llm
 ios:id1248966041,penalties,0,1.0,0,llm
 ios:id1248966041,block_removal,0,,0,lyngs_coder
-ios:id1248966041,self_tracking,0,,0,lyngs_coder
+ios:id1248966041,self_tracking,1,,0,lyngs_coder
 ios:id1248966041,goal_advancement,0,,0,lyngs_coder
 ios:id1248966041,reward_punishment,0,,0,lyngs_coder
 ios:id1304344207,blocking,0,1.0,0,llm
@@ -9867,7 +9867,7 @@ ios:id826016623,social_comparison,0,1.0,0,llm
 ios:id826016623,penalties,0,1.0,0,llm
 ios:id826016623,block_removal,0,,0,lyngs_coder
 ios:id826016623,self_tracking,1,,0,lyngs_coder
-ios:id826016623,goal_advancement,1,,0,lyngs_coder
+ios:id826016623,goal_advancement,0,,0,lyngs_coder
 ios:id826016623,reward_punishment,0,,0,lyngs_coder
 ios:id1403367428,blocking,0,1.0,0,llm
 ios:id1403367428,timer,0,1.0,0,llm
@@ -9927,7 +9927,7 @@ ios:id475816966,social_comparison,0,1.0,0,llm
 ios:id475816966,penalties,0,1.0,0,llm
 ios:id475816966,block_removal,0,,0,lyngs_coder
 ios:id475816966,self_tracking,1,,0,lyngs_coder
-ios:id475816966,goal_advancement,1,,0,lyngs_coder
+ios:id475816966,goal_advancement,0,,0,lyngs_coder
 ios:id475816966,reward_punishment,0,,0,lyngs_coder
 ios:id1067755201,blocking,0,1.0,0,llm
 ios:id1067755201,timer,1,1.0,0,llm
@@ -10106,7 +10106,7 @@ ios:id481229967,motivational_prompts,0,1.0,0,llm
 ios:id481229967,social_comparison,0,1.0,0,llm
 ios:id481229967,penalties,0,1.0,0,llm
 ios:id481229967,block_removal,0,,0,lyngs_coder
-ios:id481229967,self_tracking,1,,0,lyngs_coder
+ios:id481229967,self_tracking,0,,0,lyngs_coder
 ios:id481229967,goal_advancement,1,,0,lyngs_coder
 ios:id481229967,reward_punishment,0,,0,lyngs_coder
 ios:id1138584627,blocking,0,1.0,0,llm
@@ -10136,7 +10136,7 @@ ios:id1138584627,motivational_prompts,0,1.0,0,llm
 ios:id1138584627,social_comparison,0,1.0,0,llm
 ios:id1138584627,penalties,0,1.0,0,llm
 ios:id1138584627,block_removal,0,,0,lyngs_coder
-ios:id1138584627,self_tracking,1,,0,lyngs_coder
+ios:id1138584627,self_tracking,0,,0,lyngs_coder
 ios:id1138584627,goal_advancement,0,,0,lyngs_coder
 ios:id1138584627,reward_punishment,0,,0,lyngs_coder
 ios:id890352174,blocking,0,1.0,0,llm
@@ -10166,7 +10166,7 @@ ios:id890352174,motivational_prompts,0,1.0,0,llm
 ios:id890352174,social_comparison,0,1.0,0,llm
 ios:id890352174,penalties,0,1.0,0,llm
 ios:id890352174,block_removal,0,,0,lyngs_coder
-ios:id890352174,self_tracking,0,,0,lyngs_coder
+ios:id890352174,self_tracking,1,,0,lyngs_coder
 ios:id890352174,goal_advancement,0,,0,lyngs_coder
 ios:id890352174,reward_punishment,0,,0,lyngs_coder
 ios:id981379631,blocking,0,1.0,0,llm
@@ -10317,7 +10317,7 @@ ios:id6739964338,social_comparison,0,1.0,0,llm
 ios:id6739964338,penalties,0,1.0,0,llm
 ios:id6739964338,block_removal,0,,0,lyngs_coder
 ios:id6739964338,self_tracking,1,,0,lyngs_coder
-ios:id6739964338,goal_advancement,1,,0,lyngs_coder
+ios:id6739964338,goal_advancement,0,,0,lyngs_coder
 ios:id6739964338,reward_punishment,0,,0,lyngs_coder
 ios:id590573213,blocking,0,1.0,0,llm
 ios:id590573213,timer,1,1.0,0,llm
@@ -10376,7 +10376,7 @@ ios:id1070535098,motivational_prompts,0,1.0,0,llm
 ios:id1070535098,social_comparison,0,1.0,0,llm
 ios:id1070535098,penalties,0,1.0,0,llm
 ios:id1070535098,block_removal,0,,0,lyngs_coder
-ios:id1070535098,self_tracking,0,,0,lyngs_coder
+ios:id1070535098,self_tracking,1,,0,lyngs_coder
 ios:id1070535098,goal_advancement,0,,0,lyngs_coder
 ios:id1070535098,reward_punishment,0,,0,lyngs_coder
 ios:id1531048091,blocking,0,1.0,0,llm
@@ -10437,7 +10437,7 @@ ios:id346432063,social_comparison,0,1.0,0,llm
 ios:id346432063,penalties,0,1.0,0,llm
 ios:id346432063,block_removal,0,,0,lyngs_coder
 ios:id346432063,self_tracking,1,,0,lyngs_coder
-ios:id346432063,goal_advancement,1,,0,lyngs_coder
+ios:id346432063,goal_advancement,0,,0,lyngs_coder
 ios:id346432063,reward_punishment,0,,0,lyngs_coder
 ios:id1501162474,blocking,0,1.0,0,llm
 ios:id1501162474,timer,1,1.0,0,llm
@@ -10616,7 +10616,7 @@ ios:id6447776505,motivational_prompts,0,1.0,0,llm
 ios:id6447776505,social_comparison,0,1.0,0,llm
 ios:id6447776505,penalties,0,1.0,0,llm
 ios:id6447776505,block_removal,0,,0,lyngs_coder
-ios:id6447776505,self_tracking,0,,0,lyngs_coder
+ios:id6447776505,self_tracking,1,,0,lyngs_coder
 ios:id6447776505,goal_advancement,0,,0,lyngs_coder
 ios:id6447776505,reward_punishment,1,,0,lyngs_coder
 ios:id1644638467,blocking,0,1.0,0,llm
@@ -10647,7 +10647,7 @@ ios:id1644638467,social_comparison,0,1.0,0,llm
 ios:id1644638467,penalties,0,1.0,0,llm
 ios:id1644638467,block_removal,0,,0,lyngs_coder
 ios:id1644638467,self_tracking,1,,0,lyngs_coder
-ios:id1644638467,goal_advancement,1,,0,lyngs_coder
+ios:id1644638467,goal_advancement,0,,0,lyngs_coder
 ios:id1644638467,reward_punishment,0,,0,lyngs_coder
 ios:id505410049,blocking,0,0.9,0,llm
 ios:id505410049,timer,0,0.9,0,llm
@@ -10707,7 +10707,7 @@ ios:id1318534582,social_comparison,0,0.9,0,llm
 ios:id1318534582,penalties,0,0.9,0,llm
 ios:id1318534582,block_removal,0,,0,lyngs_coder
 ios:id1318534582,self_tracking,1,,0,lyngs_coder
-ios:id1318534582,goal_advancement,1,,0,lyngs_coder
+ios:id1318534582,goal_advancement,0,,0,lyngs_coder
 ios:id1318534582,reward_punishment,0,,0,lyngs_coder
 ios:id6444372570,blocking,0,0.9,0,llm
 ios:id6444372570,timer,1,1.0,0,llm
@@ -10737,7 +10737,7 @@ ios:id6444372570,social_comparison,0,1.0,0,llm
 ios:id6444372570,penalties,0,1.0,0,llm
 ios:id6444372570,block_removal,0,,0,lyngs_coder
 ios:id6444372570,self_tracking,1,,0,lyngs_coder
-ios:id6444372570,goal_advancement,1,,0,lyngs_coder
+ios:id6444372570,goal_advancement,0,,0,lyngs_coder
 ios:id6444372570,reward_punishment,0,,0,lyngs_coder
 ios:id1271515042,blocking,0,1.0,0,llm
 ios:id1271515042,timer,1,1.0,0,llm
@@ -11068,7 +11068,7 @@ ios:id1263789061,penalties,0,1.0,0,llm
 ios:id1263789061,block_removal,0,,0,lyngs_coder
 ios:id1263789061,self_tracking,1,,0,lyngs_coder
 ios:id1263789061,goal_advancement,1,,0,lyngs_coder
-ios:id1263789061,reward_punishment,1,,0,lyngs_coder
+ios:id1263789061,reward_punishment,0,,0,lyngs_coder
 ios:id6446997766,blocking,0,0.9,0,llm
 ios:id6446997766,timer,1,0.95,0,llm
 ios:id6446997766,pomodoro,0,0.9,0,llm
@@ -11247,7 +11247,7 @@ ios:id1576857102,social_comparison,0,1.0,0,llm
 ios:id1576857102,penalties,0,1.0,0,llm
 ios:id1576857102,block_removal,0,,0,lyngs_coder
 ios:id1576857102,self_tracking,1,,0,lyngs_coder
-ios:id1576857102,goal_advancement,1,,0,lyngs_coder
+ios:id1576857102,goal_advancement,0,,0,lyngs_coder
 ios:id1576857102,reward_punishment,1,,0,lyngs_coder
 ios:id464254577,blocking,0,1.0,0,llm
 ios:id464254577,timer,1,1.0,0,llm
@@ -11547,7 +11547,7 @@ ios:id1547137474,social_comparison,0,0.9,0,llm
 ios:id1547137474,penalties,0,0.9,0,llm
 ios:id1547137474,block_removal,0,,0,lyngs_coder
 ios:id1547137474,self_tracking,1,,0,lyngs_coder
-ios:id1547137474,goal_advancement,0,,0,lyngs_coder
+ios:id1547137474,goal_advancement,1,,0,lyngs_coder
 ios:id1547137474,reward_punishment,0,,0,lyngs_coder
 ios:id6443918070,blocking,0,1.0,0,llm
 ios:id6443918070,timer,0,1.0,0,llm
@@ -11606,7 +11606,7 @@ ios:id1522121879,motivational_prompts,1,0.9,0,llm
 ios:id1522121879,social_comparison,1,1.0,0,llm
 ios:id1522121879,penalties,0,0.9,0,llm
 ios:id1522121879,block_removal,0,,0,lyngs_coder
-ios:id1522121879,self_tracking,1,,0,lyngs_coder
+ios:id1522121879,self_tracking,0,,0,lyngs_coder
 ios:id1522121879,goal_advancement,1,,0,lyngs_coder
 ios:id1522121879,reward_punishment,1,,0,lyngs_coder
 ios:id6474421906,blocking,0,0.95,0,llm
@@ -11936,7 +11936,7 @@ ios:id994882113,motivational_prompts,0,1.0,0,llm
 ios:id994882113,social_comparison,1,0.9,0,llm
 ios:id994882113,penalties,0,1.0,0,llm
 ios:id994882113,block_removal,0,,0,lyngs_coder
-ios:id994882113,self_tracking,0,,0,lyngs_coder
+ios:id994882113,self_tracking,1,,0,lyngs_coder
 ios:id994882113,goal_advancement,1,,0,lyngs_coder
 ios:id994882113,reward_punishment,1,,0,lyngs_coder
 ios:id6752837361,blocking,0,0.9,0,llm
@@ -12148,7 +12148,7 @@ ios:id1506160130,penalties,0,0.9,0,llm
 ios:id1506160130,block_removal,1,,0,lyngs_coder
 ios:id1506160130,self_tracking,0,,0,lyngs_coder
 ios:id1506160130,goal_advancement,0,,0,lyngs_coder
-ios:id1506160130,reward_punishment,1,,0,lyngs_coder
+ios:id1506160130,reward_punishment,0,,0,lyngs_coder
 ios:id1645639057,blocking,1,1.0,0,llm
 ios:id1645639057,timer,1,1.0,0,llm
 ios:id1645639057,pomodoro,1,1.0,0,llm
@@ -12177,7 +12177,7 @@ ios:id1645639057,social_comparison,0,1.0,0,llm
 ios:id1645639057,penalties,0,1.0,0,llm
 ios:id1645639057,block_removal,1,,0,lyngs_coder
 ios:id1645639057,self_tracking,1,,0,lyngs_coder
-ios:id1645639057,goal_advancement,1,,0,lyngs_coder
+ios:id1645639057,goal_advancement,0,,0,lyngs_coder
 ios:id1645639057,reward_punishment,0,,0,lyngs_coder
 ios:id1474967653,blocking,1,0.95,0,llm
 ios:id1474967653,timer,0,0.9,0,llm
@@ -12358,7 +12358,7 @@ ios:id1522854086,penalties,1,0.9,0,llm
 ios:id1522854086,block_removal,1,,0,lyngs_coder
 ios:id1522854086,self_tracking,1,,0,lyngs_coder
 ios:id1522854086,goal_advancement,0,,0,lyngs_coder
-ios:id1522854086,reward_punishment,1,,0,lyngs_coder
+ios:id1522854086,reward_punishment,0,,0,lyngs_coder
 ios:id335318146,blocking,1,1.0,0,llm
 ios:id335318146,timer,0,1.0,0,llm
 ios:id335318146,pomodoro,0,1.0,0,llm
@@ -12388,7 +12388,7 @@ ios:id335318146,penalties,0,1.0,0,llm
 ios:id335318146,block_removal,1,,0,lyngs_coder
 ios:id335318146,self_tracking,1,,0,lyngs_coder
 ios:id335318146,goal_advancement,1,,0,lyngs_coder
-ios:id335318146,reward_punishment,1,,0,lyngs_coder
+ios:id335318146,reward_punishment,0,,0,lyngs_coder
 ios:id1541027222,blocking,1,0.95,0,llm
 ios:id1541027222,timer,0,0.9,0,llm
 ios:id1541027222,pomodoro,0,0.9,0,llm
@@ -12477,7 +12477,7 @@ ios:id6741067501,social_comparison,0,0.9,0,llm
 ios:id6741067501,penalties,0,0.9,0,llm
 ios:id6741067501,block_removal,1,,0,lyngs_coder
 ios:id6741067501,self_tracking,0,,0,lyngs_coder
-ios:id6741067501,goal_advancement,1,,0,lyngs_coder
+ios:id6741067501,goal_advancement,0,,0,lyngs_coder
 ios:id6741067501,reward_punishment,0,,0,lyngs_coder
 ios:id1365531024,blocking,1,1.0,0,llm
 ios:id1365531024,timer,0,1.0,0,llm
@@ -12597,7 +12597,7 @@ ios:id6705133649,social_comparison,0,1.0,0,llm
 ios:id6705133649,penalties,0,0.0,0,heuristic
 ios:id6705133649,block_removal,1,,0,lyngs_coder
 ios:id6705133649,self_tracking,1,,0,lyngs_coder
-ios:id6705133649,goal_advancement,1,,0,lyngs_coder
+ios:id6705133649,goal_advancement,0,,0,lyngs_coder
 ios:id6705133649,reward_punishment,1,,0,lyngs_coder
 ios:id1606029127,blocking,1,1.0,0,llm
 ios:id1606029127,timer,1,1.0,0,llm
@@ -13316,7 +13316,7 @@ ios:id6451248050,motivational_prompts,0,0.9,0,llm
 ios:id6451248050,social_comparison,0,0.9,0,llm
 ios:id6451248050,penalties,0,0.9,0,llm
 ios:id6451248050,block_removal,1,,0,lyngs_coder
-ios:id6451248050,self_tracking,1,,0,lyngs_coder
+ios:id6451248050,self_tracking,0,,0,lyngs_coder
 ios:id6451248050,goal_advancement,0,,0,lyngs_coder
 ios:id6451248050,reward_punishment,0,,0,lyngs_coder
 ios:id6476949191,blocking,1,0.9,0,llm
@@ -13375,7 +13375,7 @@ ios:id1569973513,goal_setting,0,0.9,0,llm
 ios:id1569973513,motivational_prompts,0,0.9,0,llm
 ios:id1569973513,social_comparison,0,0.9,0,llm
 ios:id1569973513,penalties,0,0.9,0,llm
-ios:id1569973513,block_removal,0,,0,lyngs_coder
+ios:id1569973513,block_removal,1,,0,lyngs_coder
 ios:id1569973513,self_tracking,0,,0,lyngs_coder
 ios:id1569973513,goal_advancement,0,,0,lyngs_coder
 ios:id1569973513,reward_punishment,0,,0,lyngs_coder
@@ -13527,7 +13527,7 @@ ios:id1385417904,social_comparison,0,1.0,0,llm
 ios:id1385417904,penalties,0,1.0,0,llm
 ios:id1385417904,block_removal,1,,0,lyngs_coder
 ios:id1385417904,self_tracking,1,,0,lyngs_coder
-ios:id1385417904,goal_advancement,0,,0,lyngs_coder
+ios:id1385417904,goal_advancement,1,,0,lyngs_coder
 ios:id1385417904,reward_punishment,0,,0,lyngs_coder
 ios:id6502186144,blocking,1,0.95,0,llm
 ios:id6502186144,timer,0,0.9,0,llm
@@ -13615,7 +13615,7 @@ ios:id6448239603,goal_setting,0,1.0,0,llm
 ios:id6448239603,motivational_prompts,0,1.0,0,llm
 ios:id6448239603,social_comparison,0,1.0,0,llm
 ios:id6448239603,penalties,0,1.0,0,llm
-ios:id6448239603,block_removal,0,,0,lyngs_coder
+ios:id6448239603,block_removal,1,,0,lyngs_coder
 ios:id6448239603,self_tracking,0,,0,lyngs_coder
 ios:id6448239603,goal_advancement,0,,0,lyngs_coder
 ios:id6448239603,reward_punishment,0,,0,lyngs_coder
@@ -13646,7 +13646,7 @@ ios:id954029412,motivational_prompts,0,1.0,0,llm
 ios:id954029412,social_comparison,0,1.0,0,llm
 ios:id954029412,penalties,0,1.0,0,llm
 ios:id954029412,block_removal,1,,0,lyngs_coder
-ios:id954029412,self_tracking,1,,0,lyngs_coder
+ios:id954029412,self_tracking,0,,0,lyngs_coder
 ios:id954029412,goal_advancement,0,,0,lyngs_coder
 ios:id954029412,reward_punishment,0,,0,lyngs_coder
 ios:id1260462853,blocking,1,1.0,0,llm
@@ -13705,7 +13705,7 @@ ios:id1616433953,goal_setting,0,1.0,0,llm
 ios:id1616433953,motivational_prompts,0,1.0,0,llm
 ios:id1616433953,social_comparison,0,1.0,0,llm
 ios:id1616433953,penalties,0,1.0,0,llm
-ios:id1616433953,block_removal,0,,0,lyngs_coder
+ios:id1616433953,block_removal,1,,0,lyngs_coder
 ios:id1616433953,self_tracking,0,,0,lyngs_coder
 ios:id1616433953,goal_advancement,0,,0,lyngs_coder
 ios:id1616433953,reward_punishment,0,,0,lyngs_coder
@@ -13888,7 +13888,7 @@ ios:id1242689729,penalties,0,0.9,0,llm
 ios:id1242689729,block_removal,0,,0,lyngs_coder
 ios:id1242689729,self_tracking,1,,0,lyngs_coder
 ios:id1242689729,goal_advancement,1,,0,lyngs_coder
-ios:id1242689729,reward_punishment,1,,0,lyngs_coder
+ios:id1242689729,reward_punishment,0,,0,lyngs_coder
 ios:id375121227,blocking,0,1.0,0,llm
 ios:id375121227,timer,0,1.0,0,llm
 ios:id375121227,pomodoro,0,1.0,0,llm
@@ -14397,7 +14397,7 @@ ios:id6738301540,social_comparison,1,1.0,0,llm
 ios:id6738301540,penalties,0,1.0,0,llm
 ios:id6738301540,block_removal,1,,0,lyngs_coder
 ios:id6738301540,self_tracking,1,,0,lyngs_coder
-ios:id6738301540,goal_advancement,1,,0,lyngs_coder
+ios:id6738301540,goal_advancement,0,,0,lyngs_coder
 ios:id6738301540,reward_punishment,1,,0,lyngs_coder
 ios:id6747114186,blocking,1,1.0,0,llm
 ios:id6747114186,timer,1,1.0,0,llm
@@ -14517,7 +14517,7 @@ ios:id1440668949,social_comparison,0,1.0,0,llm
 ios:id1440668949,penalties,0,1.0,0,llm
 ios:id1440668949,block_removal,1,,0,lyngs_coder
 ios:id1440668949,self_tracking,1,,0,lyngs_coder
-ios:id1440668949,goal_advancement,1,,0,lyngs_coder
+ios:id1440668949,goal_advancement,0,,0,lyngs_coder
 ios:id1440668949,reward_punishment,1,,0,lyngs_coder
 ios:id6747120789,blocking,1,0.95,0,llm
 ios:id6747120789,timer,0,0.9,0,llm
@@ -14695,7 +14695,7 @@ ios:id6502852840,goal_setting,0,0.8,0,llm
 ios:id6502852840,motivational_prompts,0,0.8,0,llm
 ios:id6502852840,social_comparison,0,1.0,0,llm
 ios:id6502852840,penalties,0,0.9,0,llm
-ios:id6502852840,block_removal,1,,0,lyngs_coder
+ios:id6502852840,block_removal,0,,0,lyngs_coder
 ios:id6502852840,self_tracking,1,,0,lyngs_coder
 ios:id6502852840,goal_advancement,1,,0,lyngs_coder
 ios:id6502852840,reward_punishment,1,,0,lyngs_coder
@@ -14997,7 +14997,7 @@ ios:id923408272,social_comparison,0,0.9,0,llm
 ios:id923408272,penalties,0,0.9,0,llm
 ios:id923408272,block_removal,1,,0,lyngs_coder
 ios:id923408272,self_tracking,1,,0,lyngs_coder
-ios:id923408272,goal_advancement,1,,0,lyngs_coder
+ios:id923408272,goal_advancement,0,,0,lyngs_coder
 ios:id923408272,reward_punishment,0,,0,lyngs_coder
 ios:id1182397829,blocking,0,0.9,0,llm
 ios:id1182397829,timer,0,0.9,0,llm
@@ -15177,7 +15177,7 @@ ios:id299153586,social_comparison,0,1.0,0,llm
 ios:id299153586,penalties,0,1.0,0,llm
 ios:id299153586,block_removal,1,,0,lyngs_coder
 ios:id299153586,self_tracking,1,,0,lyngs_coder
-ios:id299153586,goal_advancement,1,,0,lyngs_coder
+ios:id299153586,goal_advancement,0,,0,lyngs_coder
 ios:id299153586,reward_punishment,0,,0,lyngs_coder
 ios:id1575693779,blocking,0,1.0,0,llm
 ios:id1575693779,timer,0,1.0,0,llm
@@ -15236,7 +15236,7 @@ ios:id1634119476,motivational_prompts,0,0.9,0,llm
 ios:id1634119476,social_comparison,0,0.9,0,llm
 ios:id1634119476,penalties,0,0.9,0,llm
 ios:id1634119476,block_removal,0,,0,lyngs_coder
-ios:id1634119476,self_tracking,0,,0,lyngs_coder
+ios:id1634119476,self_tracking,1,,0,lyngs_coder
 ios:id1634119476,goal_advancement,0,,0,lyngs_coder
 ios:id1634119476,reward_punishment,0,,0,lyngs_coder
 ios:id1348097043,blocking,1,0.9,0,llm
@@ -15297,7 +15297,7 @@ ios:id1450358983,social_comparison,0,1.0,0,llm
 ios:id1450358983,penalties,0,1.0,0,llm
 ios:id1450358983,block_removal,1,,0,lyngs_coder
 ios:id1450358983,self_tracking,1,,0,lyngs_coder
-ios:id1450358983,goal_advancement,1,,0,lyngs_coder
+ios:id1450358983,goal_advancement,0,,0,lyngs_coder
 ios:id1450358983,reward_punishment,1,,0,lyngs_coder
 ios:id1613169688,blocking,1,0.9,0,llm
 ios:id1613169688,timer,0,0.9,0,llm
@@ -15356,7 +15356,7 @@ ios:id1483440638,motivational_prompts,0,1.0,0,llm
 ios:id1483440638,social_comparison,0,1.0,0,llm
 ios:id1483440638,penalties,0,1.0,0,llm
 ios:id1483440638,block_removal,1,,0,lyngs_coder
-ios:id1483440638,self_tracking,1,,0,lyngs_coder
+ios:id1483440638,self_tracking,0,,0,lyngs_coder
 ios:id1483440638,goal_advancement,0,,0,lyngs_coder
 ios:id1483440638,reward_punishment,0,,0,lyngs_coder
 ios:id1671825554,blocking,0,0.9,0,llm
@@ -15506,7 +15506,7 @@ ios:id6458733529,motivational_prompts,0,0.9,0,llm
 ios:id6458733529,social_comparison,0,0.9,0,llm
 ios:id6458733529,penalties,0,0.9,0,llm
 ios:id6458733529,block_removal,1,,0,lyngs_coder
-ios:id6458733529,self_tracking,1,,0,lyngs_coder
+ios:id6458733529,self_tracking,0,,0,lyngs_coder
 ios:id6458733529,goal_advancement,0,,0,lyngs_coder
 ios:id6458733529,reward_punishment,0,,0,lyngs_coder
 ios:id6446271738,blocking,1,1.0,0,llm
@@ -15537,7 +15537,7 @@ ios:id6446271738,social_comparison,0,1.0,0,llm
 ios:id6446271738,penalties,0,1.0,0,llm
 ios:id6446271738,block_removal,1,,0,lyngs_coder
 ios:id6446271738,self_tracking,1,,0,lyngs_coder
-ios:id6446271738,goal_advancement,1,,0,lyngs_coder
+ios:id6446271738,goal_advancement,0,,0,lyngs_coder
 ios:id6446271738,reward_punishment,0,,0,lyngs_coder
 ios:id6450408337,blocking,0,0.9,0,llm
 ios:id6450408337,timer,0,0.9,0,llm
@@ -15656,8 +15656,8 @@ ios:id1010391170,motivational_prompts,1,0.9,0,llm
 ios:id1010391170,social_comparison,0,0.9,0,llm
 ios:id1010391170,penalties,0,0.9,0,llm
 ios:id1010391170,block_removal,0,,0,lyngs_coder
-ios:id1010391170,self_tracking,1,,0,lyngs_coder
-ios:id1010391170,goal_advancement,1,,0,lyngs_coder
+ios:id1010391170,self_tracking,0,,0,lyngs_coder
+ios:id1010391170,goal_advancement,0,,0,lyngs_coder
 ios:id1010391170,reward_punishment,1,,0,lyngs_coder
 ios:id1624890673,blocking,0,0.9,0,llm
 ios:id1624890673,timer,0,0.9,0,llm
@@ -15988,7 +15988,7 @@ ios:id6447322997,penalties,0,0.9,0,llm
 ios:id6447322997,block_removal,0,,0,lyngs_coder
 ios:id6447322997,self_tracking,1,,0,lyngs_coder
 ios:id6447322997,goal_advancement,1,,0,lyngs_coder
-ios:id6447322997,reward_punishment,0,,0,lyngs_coder
+ios:id6447322997,reward_punishment,1,,0,lyngs_coder
 ios:id1492017640,blocking,0,1.0,0,llm
 ios:id1492017640,timer,1,0.95,0,llm
 ios:id1492017640,pomodoro,0,1.0,0,llm
@@ -16167,7 +16167,7 @@ ios:id920161006,social_comparison,0,0.9,0,llm
 ios:id920161006,penalties,0,0.9,0,llm
 ios:id920161006,block_removal,0,,0,lyngs_coder
 ios:id920161006,self_tracking,0,,0,lyngs_coder
-ios:id920161006,goal_advancement,1,,0,lyngs_coder
+ios:id920161006,goal_advancement,0,,0,lyngs_coder
 ios:id920161006,reward_punishment,0,,0,lyngs_coder
 ios:id6743442157,blocking,0,0.8,0,llm
 ios:id6743442157,timer,0,0.8,0,llm
@@ -16286,7 +16286,7 @@ ios:id493145008,motivational_prompts,0,0.9,0,llm
 ios:id493145008,social_comparison,0,1.0,0,llm
 ios:id493145008,penalties,0,1.0,0,llm
 ios:id493145008,block_removal,0,,0,lyngs_coder
-ios:id493145008,self_tracking,1,,0,lyngs_coder
+ios:id493145008,self_tracking,0,,0,lyngs_coder
 ios:id493145008,goal_advancement,1,,0,lyngs_coder
 ios:id493145008,reward_punishment,0,,0,lyngs_coder
 ios:id337472899,blocking,0,0.9,0,llm
@@ -16406,7 +16406,7 @@ ios:id369838631,motivational_prompts,0,1.0,0,llm
 ios:id369838631,social_comparison,0,1.0,0,llm
 ios:id369838631,penalties,0,1.0,0,llm
 ios:id369838631,block_removal,0,,0,lyngs_coder
-ios:id369838631,self_tracking,1,,0,lyngs_coder
+ios:id369838631,self_tracking,0,,0,lyngs_coder
 ios:id369838631,goal_advancement,1,,0,lyngs_coder
 ios:id369838631,reward_punishment,0,,0,lyngs_coder
 ios:id1273719339,blocking,0,0.9,0,llm
@@ -16436,7 +16436,7 @@ ios:id1273719339,motivational_prompts,0,0.9,0,llm
 ios:id1273719339,social_comparison,0,0.9,0,llm
 ios:id1273719339,penalties,0,0.9,0,llm
 ios:id1273719339,block_removal,0,,0,lyngs_coder
-ios:id1273719339,self_tracking,1,,0,lyngs_coder
+ios:id1273719339,self_tracking,0,,0,lyngs_coder
 ios:id1273719339,goal_advancement,1,,0,lyngs_coder
 ios:id1273719339,reward_punishment,0,,0,lyngs_coder
 ios:id1326310617,blocking,0,0.9,0,llm
@@ -16526,9 +16526,9 @@ ios:id1372575227,motivational_prompts,1,0.95,0,llm
 ios:id1372575227,social_comparison,0,1.0,0,llm
 ios:id1372575227,penalties,0,1.0,0,llm
 ios:id1372575227,block_removal,0,,0,lyngs_coder
-ios:id1372575227,self_tracking,1,,0,lyngs_coder
+ios:id1372575227,self_tracking,0,,0,lyngs_coder
 ios:id1372575227,goal_advancement,1,,0,lyngs_coder
-ios:id1372575227,reward_punishment,1,,0,lyngs_coder
+ios:id1372575227,reward_punishment,0,,0,lyngs_coder
 ios:id1361356590,blocking,0,1.0,0,llm
 ios:id1361356590,timer,0,1.0,0,llm
 ios:id1361356590,pomodoro,0,1.0,0,llm
@@ -16586,7 +16586,7 @@ ios:id1466046486,motivational_prompts,0,0.9,0,llm
 ios:id1466046486,social_comparison,0,1.0,0,llm
 ios:id1466046486,penalties,0,1.0,0,llm
 ios:id1466046486,block_removal,0,,0,lyngs_coder
-ios:id1466046486,self_tracking,1,,0,lyngs_coder
+ios:id1466046486,self_tracking,0,,0,lyngs_coder
 ios:id1466046486,goal_advancement,0,,0,lyngs_coder
 ios:id1466046486,reward_punishment,0,,0,lyngs_coder
 ios:id6739004389,blocking,0,0.95,0,llm
@@ -16706,7 +16706,7 @@ ios:id1461517107,motivational_prompts,0,0.9,0,llm
 ios:id1461517107,social_comparison,0,0.9,0,llm
 ios:id1461517107,penalties,0,0.9,0,llm
 ios:id1461517107,block_removal,0,,0,lyngs_coder
-ios:id1461517107,self_tracking,1,,0,lyngs_coder
+ios:id1461517107,self_tracking,0,,0,lyngs_coder
 ios:id1461517107,goal_advancement,0,,0,lyngs_coder
 ios:id1461517107,reward_punishment,0,,0,lyngs_coder
 ios:id1190294015,blocking,0,1.0,0,llm
@@ -16738,7 +16738,7 @@ ios:id1190294015,penalties,0,1.0,0,llm
 ios:id1190294015,block_removal,0,,0,lyngs_coder
 ios:id1190294015,self_tracking,1,,0,lyngs_coder
 ios:id1190294015,goal_advancement,1,,0,lyngs_coder
-ios:id1190294015,reward_punishment,0,,0,lyngs_coder
+ios:id1190294015,reward_punishment,1,,0,lyngs_coder
 ios:id1482725254,blocking,0,1.0,0,llm
 ios:id1482725254,timer,0,0.9,0,llm
 ios:id1482725254,pomodoro,0,1.0,0,llm
@@ -16827,7 +16827,7 @@ ios:id1504538204,social_comparison,0,0.9,0,llm
 ios:id1504538204,penalties,0,0.9,0,llm
 ios:id1504538204,block_removal,0,,0,lyngs_coder
 ios:id1504538204,self_tracking,1,,0,lyngs_coder
-ios:id1504538204,goal_advancement,1,,0,lyngs_coder
+ios:id1504538204,goal_advancement,0,,0,lyngs_coder
 ios:id1504538204,reward_punishment,0,,0,lyngs_coder
 ios:id982502810,blocking,0,0.9,0,llm
 ios:id982502810,timer,0,0.9,0,llm
@@ -16856,7 +16856,7 @@ ios:id982502810,motivational_prompts,0,0.9,0,llm
 ios:id982502810,social_comparison,0,0.9,0,llm
 ios:id982502810,penalties,0,0.9,0,llm
 ios:id982502810,block_removal,0,,0,lyngs_coder
-ios:id982502810,self_tracking,1,,0,lyngs_coder
+ios:id982502810,self_tracking,0,,0,lyngs_coder
 ios:id982502810,goal_advancement,1,,0,lyngs_coder
 ios:id982502810,reward_punishment,0,,0,lyngs_coder
 ios:id1093360165,blocking,0,0.9,0,llm
@@ -16887,7 +16887,7 @@ ios:id1093360165,social_comparison,0,0.9,0,llm
 ios:id1093360165,penalties,0,0.9,0,llm
 ios:id1093360165,block_removal,0,,0,lyngs_coder
 ios:id1093360165,self_tracking,1,,0,lyngs_coder
-ios:id1093360165,goal_advancement,1,,0,lyngs_coder
+ios:id1093360165,goal_advancement,0,,0,lyngs_coder
 ios:id1093360165,reward_punishment,1,,0,lyngs_coder
 ios:id1052216403,blocking,0,0.9,0,llm
 ios:id1052216403,timer,0,0.9,0,llm
@@ -16946,7 +16946,7 @@ ios:id1241229134,motivational_prompts,1,0.8,0,llm
 ios:id1241229134,social_comparison,0,1.0,0,llm
 ios:id1241229134,penalties,0,1.0,0,llm
 ios:id1241229134,block_removal,0,,0,lyngs_coder
-ios:id1241229134,self_tracking,1,,0,lyngs_coder
+ios:id1241229134,self_tracking,0,,0,lyngs_coder
 ios:id1241229134,goal_advancement,1,,0,lyngs_coder
 ios:id1241229134,reward_punishment,0,,0,lyngs_coder
 ios:id367506176,blocking,0,1.0,0,llm
@@ -17037,7 +17037,7 @@ ios:id1474170096,social_comparison,0,1.0,0,llm
 ios:id1474170096,penalties,0,1.0,0,llm
 ios:id1474170096,block_removal,0,,0,lyngs_coder
 ios:id1474170096,self_tracking,1,,0,lyngs_coder
-ios:id1474170096,goal_advancement,1,,0,lyngs_coder
+ios:id1474170096,goal_advancement,0,,0,lyngs_coder
 ios:id1474170096,reward_punishment,0,,0,lyngs_coder
 ios:id1108786610,blocking,0,0.9,0,llm
 ios:id1108786610,timer,0,0.9,0,llm
@@ -17096,8 +17096,8 @@ ios:id1382141225,motivational_prompts,0,1.0,0,llm
 ios:id1382141225,social_comparison,0,1.0,0,llm
 ios:id1382141225,penalties,0,1.0,0,llm
 ios:id1382141225,block_removal,0,,0,lyngs_coder
-ios:id1382141225,self_tracking,1,,0,lyngs_coder
-ios:id1382141225,goal_advancement,1,,0,lyngs_coder
+ios:id1382141225,self_tracking,0,,0,lyngs_coder
+ios:id1382141225,goal_advancement,0,,0,lyngs_coder
 ios:id1382141225,reward_punishment,0,,0,lyngs_coder
 ios:id1570156834,blocking,0,1.0,0,llm
 ios:id1570156834,timer,0,1.0,0,llm
@@ -17126,7 +17126,7 @@ ios:id1570156834,motivational_prompts,0,1.0,0,llm
 ios:id1570156834,social_comparison,0,1.0,0,llm
 ios:id1570156834,penalties,0,1.0,0,llm
 ios:id1570156834,block_removal,0,,0,lyngs_coder
-ios:id1570156834,self_tracking,1,,0,lyngs_coder
+ios:id1570156834,self_tracking,0,,0,lyngs_coder
 ios:id1570156834,goal_advancement,0,,0,lyngs_coder
 ios:id1570156834,reward_punishment,0,,0,lyngs_coder
 ios:id687421118,blocking,0,1.0,0,llm
@@ -17276,7 +17276,7 @@ ios:id515571863,motivational_prompts,0,1.0,0,llm
 ios:id515571863,social_comparison,0,1.0,0,llm
 ios:id515571863,penalties,0,1.0,0,llm
 ios:id515571863,block_removal,0,,0,lyngs_coder
-ios:id515571863,self_tracking,1,,0,lyngs_coder
+ios:id515571863,self_tracking,0,,0,lyngs_coder
 ios:id515571863,goal_advancement,1,,0,lyngs_coder
 ios:id515571863,reward_punishment,0,,0,lyngs_coder
 ios:id1465713447,blocking,0,1.0,0,llm
@@ -17306,7 +17306,7 @@ ios:id1465713447,motivational_prompts,0,1.0,0,llm
 ios:id1465713447,social_comparison,0,1.0,0,llm
 ios:id1465713447,penalties,0,1.0,0,llm
 ios:id1465713447,block_removal,0,,0,lyngs_coder
-ios:id1465713447,self_tracking,1,,0,lyngs_coder
+ios:id1465713447,self_tracking,0,,0,lyngs_coder
 ios:id1465713447,goal_advancement,1,,0,lyngs_coder
 ios:id1465713447,reward_punishment,0,,0,lyngs_coder
 ios:id601617403,blocking,0,1.0,0,llm
@@ -17427,7 +17427,7 @@ ios:id1247478067,social_comparison,0,1.0,0,llm
 ios:id1247478067,penalties,0,1.0,0,llm
 ios:id1247478067,block_removal,0,,0,lyngs_coder
 ios:id1247478067,self_tracking,0,,0,lyngs_coder
-ios:id1247478067,goal_advancement,0,,0,lyngs_coder
+ios:id1247478067,goal_advancement,1,,0,lyngs_coder
 ios:id1247478067,reward_punishment,0,,0,lyngs_coder
 ios:id1559563420,blocking,0,0.9,0,llm
 ios:id1559563420,timer,1,0.95,0,llm
@@ -17786,7 +17786,7 @@ ios:id448207365,motivational_prompts,0,1.0,0,llm
 ios:id448207365,social_comparison,0,1.0,0,llm
 ios:id448207365,penalties,0,1.0,0,llm
 ios:id448207365,block_removal,0,,0,lyngs_coder
-ios:id448207365,self_tracking,0,,0,lyngs_coder
+ios:id448207365,self_tracking,1,,0,lyngs_coder
 ios:id448207365,goal_advancement,0,,0,lyngs_coder
 ios:id448207365,reward_punishment,0,,0,lyngs_coder
 ios:id1303790148,blocking,0,0.9,0,llm
@@ -17816,8 +17816,8 @@ ios:id1303790148,motivational_prompts,0,0.9,0,llm
 ios:id1303790148,social_comparison,0,0.9,0,llm
 ios:id1303790148,penalties,0,0.9,0,llm
 ios:id1303790148,block_removal,0,,0,lyngs_coder
-ios:id1303790148,self_tracking,1,,0,lyngs_coder
-ios:id1303790148,goal_advancement,1,,0,lyngs_coder
+ios:id1303790148,self_tracking,0,,0,lyngs_coder
+ios:id1303790148,goal_advancement,0,,0,lyngs_coder
 ios:id1303790148,reward_punishment,0,,0,lyngs_coder
 ios:id726031617,blocking,0,1.0,0,llm
 ios:id726031617,timer,0,1.0,0,llm
@@ -17846,8 +17846,8 @@ ios:id726031617,motivational_prompts,0,1.0,0,llm
 ios:id726031617,social_comparison,0,1.0,0,llm
 ios:id726031617,penalties,0,1.0,0,llm
 ios:id726031617,block_removal,0,,0,lyngs_coder
-ios:id726031617,self_tracking,1,,0,lyngs_coder
-ios:id726031617,goal_advancement,1,,0,lyngs_coder
+ios:id726031617,self_tracking,0,,0,lyngs_coder
+ios:id726031617,goal_advancement,0,,0,lyngs_coder
 ios:id726031617,reward_punishment,0,,0,lyngs_coder
 ios:id1089982285,blocking,0,0.9,0,llm
 ios:id1089982285,timer,0,0.9,0,llm
@@ -18117,7 +18117,7 @@ cws:andfohanhajengikbobaoblbdkmlkicp,social_comparison,0,0.9,0,llm
 cws:andfohanhajengikbobaoblbdkmlkicp,penalties,0,0.9,0,llm
 cws:andfohanhajengikbobaoblbdkmlkicp,block_removal,0,,0,lyngs_coder
 cws:andfohanhajengikbobaoblbdkmlkicp,self_tracking,0,,0,lyngs_coder
-cws:andfohanhajengikbobaoblbdkmlkicp,goal_advancement,1,,0,lyngs_coder
+cws:andfohanhajengikbobaoblbdkmlkicp,goal_advancement,0,,0,lyngs_coder
 cws:andfohanhajengikbobaoblbdkmlkicp,reward_punishment,0,,0,lyngs_coder
 cws:aoabjfoanlljmgnohepbkimcekolejjn,blocking,1,0.95,0,llm
 cws:aoabjfoanlljmgnohepbkimcekolejjn,timer,0,0.9,0,llm
@@ -18147,7 +18147,7 @@ cws:aoabjfoanlljmgnohepbkimcekolejjn,social_comparison,0,0.9,0,llm
 cws:aoabjfoanlljmgnohepbkimcekolejjn,penalties,0,0.9,0,llm
 cws:aoabjfoanlljmgnohepbkimcekolejjn,block_removal,1,,0,lyngs_coder
 cws:aoabjfoanlljmgnohepbkimcekolejjn,self_tracking,0,,0,lyngs_coder
-cws:aoabjfoanlljmgnohepbkimcekolejjn,goal_advancement,1,,0,lyngs_coder
+cws:aoabjfoanlljmgnohepbkimcekolejjn,goal_advancement,0,,0,lyngs_coder
 cws:aoabjfoanlljmgnohepbkimcekolejjn,reward_punishment,0,,0,lyngs_coder
 cws:aobapnhgpjlldncjopmbbfeoomombhel,blocking,1,0.95,0,llm
 cws:aobapnhgpjlldncjopmbbfeoomombhel,timer,1,0.95,0,llm
@@ -18477,7 +18477,7 @@ cws:chjmonpkdbgeepflmgghhfcflejcglpp,social_comparison,0,0.9,0,llm
 cws:chjmonpkdbgeepflmgghhfcflejcglpp,penalties,0,0.9,0,llm
 cws:chjmonpkdbgeepflmgghhfcflejcglpp,block_removal,0,,0,lyngs_coder
 cws:chjmonpkdbgeepflmgghhfcflejcglpp,self_tracking,1,,0,lyngs_coder
-cws:chjmonpkdbgeepflmgghhfcflejcglpp,goal_advancement,1,,0,lyngs_coder
+cws:chjmonpkdbgeepflmgghhfcflejcglpp,goal_advancement,0,,0,lyngs_coder
 cws:chjmonpkdbgeepflmgghhfcflejcglpp,reward_punishment,0,,0,lyngs_coder
 cws:cicadgehhallnipmampflnkfffojbnap,blocking,0,0.9,0,llm
 cws:cicadgehhallnipmampflnkfffojbnap,timer,1,0.8,0,heuristic
@@ -18507,7 +18507,7 @@ cws:cicadgehhallnipmampflnkfffojbnap,social_comparison,0,1.0,0,llm
 cws:cicadgehhallnipmampflnkfffojbnap,penalties,0,1.0,0,llm
 cws:cicadgehhallnipmampflnkfffojbnap,block_removal,0,,0,lyngs_coder
 cws:cicadgehhallnipmampflnkfffojbnap,self_tracking,1,,0,lyngs_coder
-cws:cicadgehhallnipmampflnkfffojbnap,goal_advancement,1,,0,lyngs_coder
+cws:cicadgehhallnipmampflnkfffojbnap,goal_advancement,0,,0,lyngs_coder
 cws:cicadgehhallnipmampflnkfffojbnap,reward_punishment,0,,0,lyngs_coder
 cws:cihakgginfmjajjpjfeicbalidblngep,blocking,0,0.9,0,llm
 cws:cihakgginfmjajjpjfeicbalidblngep,timer,1,1.0,0,llm
@@ -18565,7 +18565,7 @@ cws:cjiinmicahhdcmfpdohhaahgkdiehfga,goal_setting,0,0.9,0,llm
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,motivational_prompts,0,0.9,0,llm
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,social_comparison,0,0.9,0,llm
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,penalties,0,0.9,0,llm
-cws:cjiinmicahhdcmfpdohhaahgkdiehfga,block_removal,0,,0,lyngs_coder
+cws:cjiinmicahhdcmfpdohhaahgkdiehfga,block_removal,1,,0,lyngs_coder
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,self_tracking,0,,0,lyngs_coder
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,goal_advancement,0,,0,lyngs_coder
 cws:cjiinmicahhdcmfpdohhaahgkdiehfga,reward_punishment,0,,0,lyngs_coder
@@ -18777,7 +18777,7 @@ cws:dnkgajhanikioecinafibmfmnnfdmpgp,social_comparison,0,0.9,0,llm
 cws:dnkgajhanikioecinafibmfmnnfdmpgp,penalties,0,0.9,0,llm
 cws:dnkgajhanikioecinafibmfmnnfdmpgp,block_removal,1,,0,lyngs_coder
 cws:dnkgajhanikioecinafibmfmnnfdmpgp,self_tracking,1,,0,lyngs_coder
-cws:dnkgajhanikioecinafibmfmnnfdmpgp,goal_advancement,1,,0,lyngs_coder
+cws:dnkgajhanikioecinafibmfmnnfdmpgp,goal_advancement,0,,0,lyngs_coder
 cws:dnkgajhanikioecinafibmfmnnfdmpgp,reward_punishment,0,,0,lyngs_coder
 cws:dnnpgmbhdojpjkpeeafgdelohfhbpiga,blocking,1,0.95,0,llm
 cws:dnnpgmbhdojpjkpeeafgdelohfhbpiga,timer,0,1.0,0,llm
@@ -18957,7 +18957,7 @@ cws:egibjhmcalglgmnlenmjfblobkbgpfdc,social_comparison,0,0.9,0,llm
 cws:egibjhmcalglgmnlenmjfblobkbgpfdc,penalties,0,0.9,0,llm
 cws:egibjhmcalglgmnlenmjfblobkbgpfdc,block_removal,1,,0,lyngs_coder
 cws:egibjhmcalglgmnlenmjfblobkbgpfdc,self_tracking,1,,0,lyngs_coder
-cws:egibjhmcalglgmnlenmjfblobkbgpfdc,goal_advancement,1,,0,lyngs_coder
+cws:egibjhmcalglgmnlenmjfblobkbgpfdc,goal_advancement,0,,0,lyngs_coder
 cws:egibjhmcalglgmnlenmjfblobkbgpfdc,reward_punishment,0,,0,lyngs_coder
 cws:eiimnmioipafcokbfikbljfdeojpcgbh,blocking,1,1.0,0,llm
 cws:eiimnmioipafcokbfikbljfdeojpcgbh,timer,1,1.0,0,llm
@@ -19196,9 +19196,9 @@ cws:femnahohginddofgekknfmaklcbpinkn,motivational_prompts,0,0.8,0,llm
 cws:femnahohginddofgekknfmaklcbpinkn,social_comparison,0,0.8,0,llm
 cws:femnahohginddofgekknfmaklcbpinkn,penalties,0,0.8,0,llm
 cws:femnahohginddofgekknfmaklcbpinkn,block_removal,1,,0,lyngs_coder
-cws:femnahohginddofgekknfmaklcbpinkn,self_tracking,1,,0,lyngs_coder
+cws:femnahohginddofgekknfmaklcbpinkn,self_tracking,0,,0,lyngs_coder
 cws:femnahohginddofgekknfmaklcbpinkn,goal_advancement,1,,0,lyngs_coder
-cws:femnahohginddofgekknfmaklcbpinkn,reward_punishment,1,,0,lyngs_coder
+cws:femnahohginddofgekknfmaklcbpinkn,reward_punishment,0,,0,lyngs_coder
 cws:ffijoclmniipjbhecddgkfpdafpbdnen,blocking,0,1.0,0,llm
 cws:ffijoclmniipjbhecddgkfpdafpbdnen,timer,1,0.95,0,llm
 cws:ffijoclmniipjbhecddgkfpdafpbdnen,pomodoro,0,1.0,0,llm
@@ -19347,7 +19347,7 @@ cws:flmcglmalcnabfaalkomeaohklknbbhg,social_comparison,0,1.0,0,llm
 cws:flmcglmalcnabfaalkomeaohklknbbhg,penalties,0,1.0,0,llm
 cws:flmcglmalcnabfaalkomeaohklknbbhg,block_removal,0,,0,lyngs_coder
 cws:flmcglmalcnabfaalkomeaohklknbbhg,self_tracking,1,,0,lyngs_coder
-cws:flmcglmalcnabfaalkomeaohklknbbhg,goal_advancement,1,,0,lyngs_coder
+cws:flmcglmalcnabfaalkomeaohklknbbhg,goal_advancement,0,,0,lyngs_coder
 cws:flmcglmalcnabfaalkomeaohklknbbhg,reward_punishment,0,,0,lyngs_coder
 cws:fphdedbphehkdfapllonjhlilonhmjgf,blocking,0,0.9,0,llm
 cws:fphdedbphehkdfapllonjhlilonhmjgf,timer,0,0.9,0,llm
@@ -19555,7 +19555,7 @@ cws:gfkgelnlcnomnahkfmhemgpahgmibofd,goal_setting,0,0.9,0,llm
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,motivational_prompts,0,1.0,0,llm
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,social_comparison,0,1.0,0,llm
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,penalties,0,1.0,0,llm
-cws:gfkgelnlcnomnahkfmhemgpahgmibofd,block_removal,0,,0,lyngs_coder
+cws:gfkgelnlcnomnahkfmhemgpahgmibofd,block_removal,1,,0,lyngs_coder
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,self_tracking,1,,0,lyngs_coder
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,goal_advancement,1,,0,lyngs_coder
 cws:gfkgelnlcnomnahkfmhemgpahgmibofd,reward_punishment,0,,0,lyngs_coder
@@ -19678,7 +19678,7 @@ cws:hdfdgocligofefcgklikgpjadbphlipm,penalties,0,0.9,0,llm
 cws:hdfdgocligofefcgklikgpjadbphlipm,block_removal,0,,0,lyngs_coder
 cws:hdfdgocligofefcgklikgpjadbphlipm,self_tracking,0,,0,lyngs_coder
 cws:hdfdgocligofefcgklikgpjadbphlipm,goal_advancement,1,,0,lyngs_coder
-cws:hdfdgocligofefcgklikgpjadbphlipm,reward_punishment,0,,0,lyngs_coder
+cws:hdfdgocligofefcgklikgpjadbphlipm,reward_punishment,1,,0,lyngs_coder
 cws:hdnpgokelhelboajpcaboglaidmnpego,blocking,0,0.9,0,llm
 cws:hdnpgokelhelboajpcaboglaidmnpego,timer,0,0.9,0,llm
 cws:hdnpgokelhelboajpcaboglaidmnpego,pomodoro,0,0.9,0,llm
@@ -19705,7 +19705,7 @@ cws:hdnpgokelhelboajpcaboglaidmnpego,goal_setting,0,0.9,0,llm
 cws:hdnpgokelhelboajpcaboglaidmnpego,motivational_prompts,0,0.9,0,llm
 cws:hdnpgokelhelboajpcaboglaidmnpego,social_comparison,0,0.9,0,llm
 cws:hdnpgokelhelboajpcaboglaidmnpego,penalties,0,0.9,0,llm
-cws:hdnpgokelhelboajpcaboglaidmnpego,block_removal,0,,0,lyngs_coder
+cws:hdnpgokelhelboajpcaboglaidmnpego,block_removal,1,,0,lyngs_coder
 cws:hdnpgokelhelboajpcaboglaidmnpego,self_tracking,0,,0,lyngs_coder
 cws:hdnpgokelhelboajpcaboglaidmnpego,goal_advancement,0,,0,lyngs_coder
 cws:hdnpgokelhelboajpcaboglaidmnpego,reward_punishment,0,,0,lyngs_coder
@@ -19977,7 +19977,7 @@ cws:ifdepgnnjpnbkcgempionjablajancjc,social_comparison,0,0.9,0,llm
 cws:ifdepgnnjpnbkcgempionjablajancjc,penalties,0,0.9,0,llm
 cws:ifdepgnnjpnbkcgempionjablajancjc,block_removal,1,,0,lyngs_coder
 cws:ifdepgnnjpnbkcgempionjablajancjc,self_tracking,1,,0,lyngs_coder
-cws:ifdepgnnjpnbkcgempionjablajancjc,goal_advancement,1,,0,lyngs_coder
+cws:ifdepgnnjpnbkcgempionjablajancjc,goal_advancement,0,,0,lyngs_coder
 cws:ifdepgnnjpnbkcgempionjablajancjc,reward_punishment,1,,0,lyngs_coder
 cws:ihdnneiaaelmjhaajpajjkedfimcmpgj,blocking,0,1.0,0,llm
 cws:ihdnneiaaelmjhaajpajjkedfimcmpgj,timer,1,1.0,0,llm
@@ -20066,7 +20066,7 @@ cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,motivational_prompts,0,0.9,0,llm
 cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,social_comparison,0,0.9,0,llm
 cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,penalties,0,0.9,0,llm
 cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,block_removal,0,,0,lyngs_coder
-cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,self_tracking,0,,0,lyngs_coder
+cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,self_tracking,1,,0,lyngs_coder
 cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,goal_advancement,1,,0,lyngs_coder
 cws:ikcpbmlbgoknannnfcnfhmohpcnlphmn,reward_punishment,0,,0,lyngs_coder
 cws:ikeobpbhahohfjgdljpcknchekgfhman,blocking,0,0.9,0,llm
@@ -20217,7 +20217,7 @@ cws:jemdldabgmbndebknjpdoeamckbliobm,social_comparison,0,0.9,0,llm
 cws:jemdldabgmbndebknjpdoeamckbliobm,penalties,0,0.8,0,llm
 cws:jemdldabgmbndebknjpdoeamckbliobm,block_removal,1,,0,lyngs_coder
 cws:jemdldabgmbndebknjpdoeamckbliobm,self_tracking,0,,0,lyngs_coder
-cws:jemdldabgmbndebknjpdoeamckbliobm,goal_advancement,1,,0,lyngs_coder
+cws:jemdldabgmbndebknjpdoeamckbliobm,goal_advancement,0,,0,lyngs_coder
 cws:jemdldabgmbndebknjpdoeamckbliobm,reward_punishment,0,,0,lyngs_coder
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,blocking,0,1.0,0,llm
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,timer,1,1.0,0,llm
@@ -20246,7 +20246,7 @@ cws:jgpddkifkljmnfahlaofmjdeempjbpke,motivational_prompts,0,1.0,0,llm
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,social_comparison,0,1.0,0,llm
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,penalties,0,1.0,0,llm
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,block_removal,0,,0,lyngs_coder
-cws:jgpddkifkljmnfahlaofmjdeempjbpke,self_tracking,0,,0,lyngs_coder
+cws:jgpddkifkljmnfahlaofmjdeempjbpke,self_tracking,1,,0,lyngs_coder
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,goal_advancement,0,,0,lyngs_coder
 cws:jgpddkifkljmnfahlaofmjdeempjbpke,reward_punishment,0,,0,lyngs_coder
 cws:jlfhlkcmpimgeoajhahflaeinbfeeogk,blocking,0,1.0,0,llm
@@ -20366,7 +20366,7 @@ cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,motivational_prompts,0,0.9,0,llm
 cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,social_comparison,0,0.9,0,llm
 cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,penalties,0,0.9,0,llm
 cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,block_removal,0,,0,lyngs_coder
-cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,self_tracking,1,,0,lyngs_coder
+cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,self_tracking,0,,0,lyngs_coder
 cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,goal_advancement,0,,0,lyngs_coder
 cws:kbdpkdpanmgcclpnmfmbbffgejnfopke,reward_punishment,0,,0,lyngs_coder
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,blocking,0,0.9,0,llm
@@ -20396,7 +20396,7 @@ cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,motivational_prompts,1,1.0,0,llm
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,social_comparison,0,0.9,0,llm
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,penalties,0,0.9,0,llm
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,block_removal,1,,0,lyngs_coder
-cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,self_tracking,0,,0,lyngs_coder
+cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,self_tracking,1,,0,lyngs_coder
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,goal_advancement,1,,0,lyngs_coder
 cws:kgbcoelgfffkmkpfnldemdinmcbpjlaa,reward_punishment,0,,0,lyngs_coder
 cws:kgehdpikfeppnmjeoklagcpmjhbdhokl,blocking,0,1.0,0,llm
@@ -20485,7 +20485,7 @@ cws:koepjhgljgmbeknbdeognkbchjmdkbpd,goal_setting,0,0.9,0,llm
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,motivational_prompts,0,0.9,0,llm
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,social_comparison,0,0.9,0,llm
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,penalties,0,0.9,0,llm
-cws:koepjhgljgmbeknbdeognkbchjmdkbpd,block_removal,0,,0,lyngs_coder
+cws:koepjhgljgmbeknbdeognkbchjmdkbpd,block_removal,1,,0,lyngs_coder
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,self_tracking,0,,0,lyngs_coder
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,goal_advancement,0,,0,lyngs_coder
 cws:koepjhgljgmbeknbdeognkbchjmdkbpd,reward_punishment,0,,0,lyngs_coder
@@ -20517,7 +20517,7 @@ cws:laankejkbhbdhmipfmgcngdelahlfoji,social_comparison,0,1.0,0,llm
 cws:laankejkbhbdhmipfmgcngdelahlfoji,penalties,0,1.0,0,llm
 cws:laankejkbhbdhmipfmgcngdelahlfoji,block_removal,1,,0,lyngs_coder
 cws:laankejkbhbdhmipfmgcngdelahlfoji,self_tracking,1,,0,lyngs_coder
-cws:laankejkbhbdhmipfmgcngdelahlfoji,goal_advancement,1,,0,lyngs_coder
+cws:laankejkbhbdhmipfmgcngdelahlfoji,goal_advancement,0,,0,lyngs_coder
 cws:laankejkbhbdhmipfmgcngdelahlfoji,reward_punishment,0,,0,lyngs_coder
 cws:lblahbehladilcgehcaockdfhmpfpech,blocking,0,1.0,0,llm
 cws:lblahbehladilcgehcaockdfhmpfpech,timer,0,1.0,0,llm
@@ -20577,7 +20577,7 @@ cws:lebiggkccaodkkmjeimmbogdedcpnmfb,social_comparison,0,0.9,0,llm
 cws:lebiggkccaodkkmjeimmbogdedcpnmfb,penalties,0,0.9,0,llm
 cws:lebiggkccaodkkmjeimmbogdedcpnmfb,block_removal,1,,0,lyngs_coder
 cws:lebiggkccaodkkmjeimmbogdedcpnmfb,self_tracking,0,,0,lyngs_coder
-cws:lebiggkccaodkkmjeimmbogdedcpnmfb,goal_advancement,1,,0,lyngs_coder
+cws:lebiggkccaodkkmjeimmbogdedcpnmfb,goal_advancement,0,,0,lyngs_coder
 cws:lebiggkccaodkkmjeimmbogdedcpnmfb,reward_punishment,0,,0,lyngs_coder
 cws:ljkbjodfmekklcoibdnhahlaalhihmlb,blocking,0,0.9,0,llm
 cws:ljkbjodfmekklcoibdnhahlaalhihmlb,timer,0,0.8,0,llm
@@ -20725,7 +20725,7 @@ cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,goal_setting,0,0.9,0,llm
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,motivational_prompts,1,0.95,0,llm
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,social_comparison,0,0.9,0,llm
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,penalties,0,0.9,0,llm
-cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,block_removal,0,,0,lyngs_coder
+cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,block_removal,1,,0,lyngs_coder
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,self_tracking,0,,0,lyngs_coder
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,goal_advancement,1,,0,lyngs_coder
 cws:lllnjdmfnfjifcfpppjmcnanpokikcpl,reward_punishment,0,,0,lyngs_coder
@@ -20816,7 +20816,7 @@ cws:lmbcpkppmmciddpaabpflajbnoajjgem,motivational_prompts,0,0.9,0,llm
 cws:lmbcpkppmmciddpaabpflajbnoajjgem,social_comparison,0,0.9,0,llm
 cws:lmbcpkppmmciddpaabpflajbnoajjgem,penalties,0,0.9,0,llm
 cws:lmbcpkppmmciddpaabpflajbnoajjgem,block_removal,0,,0,lyngs_coder
-cws:lmbcpkppmmciddpaabpflajbnoajjgem,self_tracking,1,,0,lyngs_coder
+cws:lmbcpkppmmciddpaabpflajbnoajjgem,self_tracking,0,,0,lyngs_coder
 cws:lmbcpkppmmciddpaabpflajbnoajjgem,goal_advancement,1,,0,lyngs_coder
 cws:lmbcpkppmmciddpaabpflajbnoajjgem,reward_punishment,1,,0,lyngs_coder
 cws:lmkjefjdiaffaoibklngnodemckllljd,blocking,0,0.9,0,llm
@@ -20847,7 +20847,7 @@ cws:lmkjefjdiaffaoibklngnodemckllljd,social_comparison,0,0.9,0,llm
 cws:lmkjefjdiaffaoibklngnodemckllljd,penalties,0,0.9,0,llm
 cws:lmkjefjdiaffaoibklngnodemckllljd,block_removal,0,,0,lyngs_coder
 cws:lmkjefjdiaffaoibklngnodemckllljd,self_tracking,1,,0,lyngs_coder
-cws:lmkjefjdiaffaoibklngnodemckllljd,goal_advancement,1,,0,lyngs_coder
+cws:lmkjefjdiaffaoibklngnodemckllljd,goal_advancement,0,,0,lyngs_coder
 cws:lmkjefjdiaffaoibklngnodemckllljd,reward_punishment,0,,0,lyngs_coder
 cws:lnhoabacmnkaepaabhoiehgelofdmdlh,blocking,0,0.9,0,llm
 cws:lnhoabacmnkaepaabhoiehgelofdmdlh,timer,0,0.9,0,llm
@@ -20997,7 +20997,7 @@ cws:mibchpjmhiodhdenfchoghahndkbcefk,social_comparison,0,0.9,0,llm
 cws:mibchpjmhiodhdenfchoghahndkbcefk,penalties,0,0.9,0,llm
 cws:mibchpjmhiodhdenfchoghahndkbcefk,block_removal,1,,0,lyngs_coder
 cws:mibchpjmhiodhdenfchoghahndkbcefk,self_tracking,1,,0,lyngs_coder
-cws:mibchpjmhiodhdenfchoghahndkbcefk,goal_advancement,1,,0,lyngs_coder
+cws:mibchpjmhiodhdenfchoghahndkbcefk,goal_advancement,0,,0,lyngs_coder
 cws:mibchpjmhiodhdenfchoghahndkbcefk,reward_punishment,0,,0,lyngs_coder
 cws:nanjaegameeoomamnliimipmmfabdngd,blocking,0,0.9,0,llm
 cws:nanjaegameeoomamnliimipmmfabdngd,timer,1,1.0,0,llm
@@ -21117,7 +21117,7 @@ cws:nehkafajpagjonhpomopglimnhcicdph,social_comparison,0,1.0,0,llm
 cws:nehkafajpagjonhpomopglimnhcicdph,penalties,0,1.0,0,llm
 cws:nehkafajpagjonhpomopglimnhcicdph,block_removal,0,,0,lyngs_coder
 cws:nehkafajpagjonhpomopglimnhcicdph,self_tracking,1,,0,lyngs_coder
-cws:nehkafajpagjonhpomopglimnhcicdph,goal_advancement,1,,0,lyngs_coder
+cws:nehkafajpagjonhpomopglimnhcicdph,goal_advancement,0,,0,lyngs_coder
 cws:nehkafajpagjonhpomopglimnhcicdph,reward_punishment,0,,0,lyngs_coder
 cws:nfhjdkmpebifdelclimjfaackjhiglpc,blocking,0,1.0,0,llm
 cws:nfhjdkmpebifdelclimjfaackjhiglpc,timer,1,1.0,0,llm
@@ -21297,7 +21297,7 @@ cws:nkedbnokglppcmiencngilkkhhnpcfjb,social_comparison,0,1.0,0,llm
 cws:nkedbnokglppcmiencngilkkhhnpcfjb,penalties,0,1.0,0,llm
 cws:nkedbnokglppcmiencngilkkhhnpcfjb,block_removal,1,,0,lyngs_coder
 cws:nkedbnokglppcmiencngilkkhhnpcfjb,self_tracking,0,,0,lyngs_coder
-cws:nkedbnokglppcmiencngilkkhhnpcfjb,goal_advancement,1,,0,lyngs_coder
+cws:nkedbnokglppcmiencngilkkhhnpcfjb,goal_advancement,0,,0,lyngs_coder
 cws:nkedbnokglppcmiencngilkkhhnpcfjb,reward_punishment,0,,0,lyngs_coder
 cws:nlkcecddkejakmaipagbcemeohfomedn,blocking,0,0.9,0,llm
 cws:nlkcecddkejakmaipagbcemeohfomedn,timer,0,0.9,0,llm
@@ -21836,7 +21836,7 @@ cws:phibodiabnfldclfgkkafehjbadgeaad,motivational_prompts,0,0.9,0,llm
 cws:phibodiabnfldclfgkkafehjbadgeaad,social_comparison,0,0.9,0,llm
 cws:phibodiabnfldclfgkkafehjbadgeaad,penalties,0,0.9,0,llm
 cws:phibodiabnfldclfgkkafehjbadgeaad,block_removal,0,,0,lyngs_coder
-cws:phibodiabnfldclfgkkafehjbadgeaad,self_tracking,1,,0,lyngs_coder
+cws:phibodiabnfldclfgkkafehjbadgeaad,self_tracking,0,,0,lyngs_coder
 cws:phibodiabnfldclfgkkafehjbadgeaad,goal_advancement,1,,0,lyngs_coder
 cws:phibodiabnfldclfgkkafehjbadgeaad,reward_punishment,1,,0,lyngs_coder
 cws:ppdaimjdegannlbdhdlcehjlcngcboog,blocking,0,0.9,0,llm

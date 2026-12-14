@@ -31,6 +31,9 @@ REVIEWS_LATEST_CSV = CURATED_DIR / "reviews_latest.csv"
 FEATURES_LLM_CSV = CURATED_DIR / "features_llm.csv"
 FEATURES_LYNGS_CODER_CSV = CURATED_DIR / "features_lyngs_coder.csv"
 
+# Matches llm.llm_client.PROVIDER_CLAUDE_CLI; this script only builds command lines.
+LYNGS_CODER_PROVIDER = "claude-cli"
+
 STEP_SCRAPE = "scrape"
 STEP_NORMALIZE = "normalize"
 STEP_CLEAN = "clean"
@@ -92,7 +95,8 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
         steps.append(Step(STEP_FEATURES_LLM, python_module(
             "llm.feature_llm", "--apps", APPS_CLEAN_CSV, "--web", WEBSITES_CSV, "--out", FEATURES_LLM_CSV, "--resume")))
         steps.append(Step(STEP_FEATURES_LYNGS_CODER, python_module(
-            "llm.lyngs_coder", "--apps", APPS_CLEAN_CSV, "--out", FEATURES_LYNGS_CODER_CSV)))
+            "llm.lyngs_coder", "--apps", APPS_CLEAN_CSV, "--out", FEATURES_LYNGS_CODER_CSV,
+            "--jev-first", "--provider", LYNGS_CODER_PROVIDER)))
     steps += [
         Step(STEP_FEATURE_MATRIX, python_module("etl.build_feature_matrix", "--in-dir", CURATED_DIR,
                                                 "--out-dir", CURATED_DIR, "--apps-csv", APPS_CLEAN_CSV)),
@@ -130,7 +134,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--from", dest="start_from", metavar="STEP", help="start at this step")
     parser.add_argument("--skip", nargs="+", default=[], metavar="STEP", help="leave these steps out")
     parser.add_argument("--discover", action="store_true", help="search the stores for apps beyond the seed list")
-    parser.add_argument("--use-llm", action="store_true", help="also label features with the LLM (AWS Bedrock; needs AWS credentials)")
+    parser.add_argument("--use-llm", action="store_true", help="also label features with LLMs (Bedrock for the extractor; Jev and the claude CLI for the Lyngs coder)")
     parser.add_argument("--classify-complaints", action="store_true",
                         help="send unclassified 1-2 star reviews to Jev (needs TYPESAFE_API_KEY)")
     parser.add_argument("--stores", default=DEFAULT_STORES)

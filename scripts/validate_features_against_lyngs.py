@@ -64,11 +64,14 @@ CODER_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder.csv"
 CODER_JEV_FIRST_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder_jev_first.csv"
 # --jev-first --jev-min-confidence 0: Jev codes every app.
 CODER_JEV_ONLY_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder_jev_only.csv"
+# --jev-first --provider claude-cli: what refresh_all.py runs.
+CODER_JEV_SONNET_PREDICTIONS_CSV = VALIDATION_DIR / "lyngs_2018_coder_jev_sonnet.csv"
 COL_CODER = "coder"
 CODER_RUNS: dict[str, Path] = {
     "gpt-5.5 codes every app": CODER_PREDICTIONS_CSV,
     "Jev first, gpt-5.5 for the apps Jev is unsure about": CODER_JEV_FIRST_PREDICTIONS_CSV,
     "Jev codes every app": CODER_JEV_ONLY_PREDICTIONS_CSV,
+    "Jev first, Sonnet 5.5 for the apps Jev is unsure about (the pipeline's coder)": CODER_JEV_SONNET_PREDICTIONS_CSV,
 }
 CODER_RESULTS_CSV = VALIDATION_DIR / "results" / "lyngs_2018_listings_coder.csv"
 LLM_STATUS_PRESENT = "present"
