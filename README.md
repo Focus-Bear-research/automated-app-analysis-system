@@ -36,6 +36,7 @@ git lfs install && git lfs pull
 | `reviews` | `scrapers.reviews_pipeline all` | `data/curated/reviews_latest.csv` (merged into the corpus on load) |
 | `features` | `llm.feature_flags` | `data/curated/features_heuristic.csv` |
 | `features-llm` (opt-in, `--use-llm`) | `llm.feature_llm` | `data/curated/features_llm.csv` |
+| `app-taxonomy`, `app-scope` (opt-in, `--use-llm`) | `llm.app_taxonomy`, `etl.app_scope` | `data/curated/app_taxonomy.csv` (app type and seven mechanisms beyond the Lyngs clusters); apps labelled not relevant move from `apps_all_clean.csv` to `apps_dropped.csv` |
 | `features-lyngs-coder` (opt-in, `--use-llm`) | `llm.lyngs_coder` | `data/curated/features_lyngs_coder.csv` (the four Lyngs clusters; preferred over the other two sources) |
 | `feature-matrix` | `etl.build_feature_matrix` | `data/curated/features_matrix_*.csv` |
 | `complaints` | `scripts/analyze_competitor_complaints.py` | `data/curated/competitor_complaints_*.csv` |
@@ -87,3 +88,8 @@ docs/                  validation write-ups and the original project reports
 .venv/bin/pytest          # tests marked `corpus` skip themselves without the LFS file
 .venv/bin/ruff check .
 ```
+
+## Two category lists
+
+- **Lyngs clusters** (block/removal, self-tracking, goal advancement, reward/punishment): the study's own scheme, coded by `llm/lyngs_coder.py`, and what the survivorship analysis uses.
+- **App type and extended mechanisms** (`llm/app_taxonomy.py`): what kind of app it is (blocker, focus timer, habit, planner, meditation, parental control, ADHD, other, not relevant) and seven mechanisms the Lyngs clusters have no word for (planning, habit building, mindfulness, mood journaling, social accountability, coaching, external supervision). These have no hand-coded ground truth yet; the blind review (`docs/blind_review_instructions.md`) is what checks them.

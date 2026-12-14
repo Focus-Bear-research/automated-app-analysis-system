@@ -5,6 +5,8 @@ from pathlib import Path
 import pandas as pd
 from dateutil import parser as dparser
 
+from etl.app_scope import split_by_scope
+
 
 def to_iso_date(val):
     if val is None or (isinstance(val, float) and pd.isna(val)) or (isinstance(val, str) and not val.strip()):
@@ -36,7 +38,7 @@ def map_store(s):
     return s
 
 
-def main(in_csv, out_keep, out_drop, min_rating_count, min_play_installs, min_cws_users, min_relevance):
+def main(in_csv, out_keep, out_drop, min_rating_count, min_play_installs, min_cws_users, min_relevance, taxonomy_csv=None):
     df = pd.read_csv(in_csv, low_memory=False)
     df = norm_cols(df)
 
@@ -102,6 +104,11 @@ def main(in_csv, out_keep, out_drop, min_rating_count, min_play_installs, min_cw
         reasons.append(",".join(why) or "unknown")
     dropped["drop_reason"] = reasons
 
+    # Apps an earlier run of llm/app_taxonomy.py judged not relevant stay out.
+    if taxonomy_csv and Path(taxonomy_csv).exists():
+        kept, out_of_scope = split_by_scope(kept, pd.read_csv(taxonomy_csv))
+        dropped = pd.concat([dropped, out_of_scope], ignore_index=True)
+
     Path(out_keep).parent.mkdir(parents=True, exist_ok=True)
     kept.to_csv(out_keep, index=False)
     dropped.to_csv(out_drop, index=False)
@@ -117,6 +124,8 @@ if __name__ == "__main__":
     ap.add_argument("--min-play-installs", type=int, default=50000)
     ap.add_argument("--min-cws-users", type=int, default=10000)
     ap.add_argument("--min-relevance", type=float, default=0.15)
+    ap.add_argument("--taxonomy", default="data/curated/app_taxonomy.csv",
+                    help="app-type labels; apps labelled not relevant are dropped (ignored if the file is missing)")
     args = ap.parse_args()
     main(
         args.in_csv,
@@ -126,4 +135,5 @@ if __name__ == "__main__":
         args.min_play_installs,
         args.min_cws_users,
         args.min_relevance,
+        args.taxonomy,
     )

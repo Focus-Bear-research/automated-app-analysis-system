@@ -30,6 +30,7 @@ WEBSITES_CSV = CURATED_DIR / "websites.csv"
 REVIEWS_LATEST_CSV = CURATED_DIR / "reviews_latest.csv"
 FEATURES_LLM_CSV = CURATED_DIR / "features_llm.csv"
 FEATURES_LYNGS_CODER_CSV = CURATED_DIR / "features_lyngs_coder.csv"
+APP_TAXONOMY_CSV = CURATED_DIR / "app_taxonomy.csv"
 
 # Matches llm.llm_client.PROVIDER_CLAUDE_CLI; this script only builds command lines.
 LYNGS_CODER_PROVIDER = "claude-cli"
@@ -37,6 +38,8 @@ LYNGS_CODER_PROVIDER = "claude-cli"
 STEP_SCRAPE = "scrape"
 STEP_NORMALIZE = "normalize"
 STEP_CLEAN = "clean"
+STEP_APP_TAXONOMY = "app-taxonomy"
+STEP_APP_SCOPE = "app-scope"
 STEP_WEBSITES = "websites"
 STEP_REVIEWS = "reviews"
 STEP_FEATURES = "features"
@@ -77,11 +80,18 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
     if not args.classify_complaints:
         complaints.append("--summary-only")
 
+    # The app-type labels decide which apps are relevant at all, so they come before everything that reads the app list.
+    taxonomy_steps = [
+        Step(STEP_APP_TAXONOMY, python_module("llm.app_taxonomy", "--apps", APPS_CLEAN_CSV, "--out", APP_TAXONOMY_CSV)),
+        Step(STEP_APP_SCOPE, python_module("etl.app_scope", "--apps", APPS_CLEAN_CSV, "--dropped", APPS_DROPPED_CSV,
+                                           "--taxonomy", APP_TAXONOMY_CSV)),
+    ] if args.use_llm else []
     steps = [
         Step(STEP_SCRAPE, scrape),
         Step(STEP_NORMALIZE, python_script("etl/normalize_apps.py", "--in", FULL_DUMP_JSONL, "--out", APPS_ALL_CSV)),
         Step(STEP_CLEAN, python_module("etl.clean_apps", "--in", APPS_ALL_CSV, "--out", APPS_CLEAN_CSV,
                                        "--out-dropped", APPS_DROPPED_CSV)),
+        *taxonomy_steps,
         Step(STEP_WEBSITES, python_module("etl.scrape_websites", "--apps", APPS_CLEAN_CSV, "--out", WEBSITES_CSV,
                                           "--resume")),
         Step(STEP_REVIEWS, python_module(
