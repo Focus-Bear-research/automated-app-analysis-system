@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blind review</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --accent: #2563eb; --yes: #15803d; --no: #b91c1c; }
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 0; }
+  header { display: flex; gap: 16px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: Canvas; z-index: 1; }
+  progress { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 520px); gap: 24px; padding: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .meta { opacity: .7; margin-bottom: 12px; }
+  .listing { white-space: pre-wrap; max-height: calc(100vh - 190px); overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 14px; padding: 10px 12px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  .types label { display: block; padding: 3px 6px; border-radius: 6px; cursor: pointer; }
+  .types label.chosen { background: var(--accent); color: white; }
+  .q { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 6px; border-radius: 6px; border: 2px solid transparent; }
+  .q.focused { border-color: var(--accent); }
+  .q small, .types small { display: block; opacity: .7; }
+  .yn button { width: 44px; padding: 5px 0; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+  .yn button.on.y { background: var(--yes); color: white; } .yn button.on.n { background: var(--no); color: white; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 54px; font: inherit; }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .actions button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); cursor: pointer; font: inherit; }
+  #save { background: var(--accent); color: white; border-color: var(--accent); }
+  #message { color: var(--no); }
+  .disabled { opacity: .35; pointer-events: none; }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <strong id="position"></strong>
+  <progress id="bar" value="0" max="1"></progress>
+  <span id="done"></span>
+  <span><kbd>1</kbd>–<kbd>9</kbd> type · <kbd>y</kbd>/<kbd>n</kbd> answer · <kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> save · <kbd>[</kbd> <kbd>]</kbd> browse</span>
+</header>
+<main>
+  <section>
+    <h1 id="title"></h1>
+    <div class="meta"><span id="store"></span> · <span id="category"></span> · <a id="link" target="_blank" rel="noopener">open the store page (check the screenshots)</a></div>
+    <div class="listing" id="description"></div>
+  </section>
+  <section>
+    <fieldset class="types"><legend>What kind of app is it?</legend><div id="types"></div></fieldset>
+    <fieldset id="flags"><legend>Does it have each of these?</legend><div id="questions"></div></fieldset>
+    <textarea id="notes" placeholder="Notes (optional): anything you were unsure about"></textarea>
+    <div class="actions"><button id="save">Save and next</button><span id="message"></span></div>
+  </section>
+</main>
+<script>
+const NOTES_KEY = "reviewer_notes", TYPE_KEY = "app_type", APP_KEY = "app_key";
+let state, index = 0, focused = 0, draft;
+const $ = id => document.getElementById(id);
+
+function firstUnanswered() {
+  const position = state.apps.findIndex(app => !(app[APP_KEY] in state.answers));
+  return position === -1 ? 0 : position;
+}
+function loadDraft() {
+  const app = state.apps[index], saved = state.answers[app[APP_KEY]];
+  draft = { [TYPE_KEY]: saved ? saved[TYPE_KEY] : null, flags: {}, [NOTES_KEY]: saved && saved[NOTES_KEY] ? saved[NOTES_KEY] : "" };
+  for (const question of state.questions) {
+    const value = saved ? saved[question.value] : null;
+    if (value === 0 || value === 1) draft.flags[question.value] = value;
+  }
+  focused = 0;
+}
+function render() {
+  const app = state.apps[index], answered = Object.keys(state.answers).length;
+  $("position").textContent = `App ${index + 1} of ${state.apps.length}`;
+  $("bar").value = answered / state.apps.length;
+  $("done").textContent = `${answered} coded`;
+  $("title").textContent = app.title;
+  $("store").textContent = app.store; $("category").textContent = app.category;
+  $("link").href = app.store_url;
+  $("description").textContent = app.description;
+  $("notes").value = draft[NOTES_KEY];
+  $("types").replaceChildren(...state.app_types.map((type, position) => {
+    const label = document.createElement("label");
+    label.className = draft[TYPE_KEY] === type.value ? "chosen" : "";
+    label.innerHTML = `<kbd>${position + 1}</kbd> <strong></strong><small></small>`;
+    label.querySelector("strong").textContent = type.value.replaceAll("_", " ");
+    label.querySelector("small").textContent = type.definition;
+    label.onclick = () => { draft[TYPE_KEY] = type.value; render(); };
+    return label;
+  }));
+  $("flags").classList.toggle("disabled", draft[TYPE_KEY] === state.not_relevant);
+  $("questions").replaceChildren(...state.questions.map((question, position) => {
+    const row = document.createElement("div");
+    row.className = "q" + (position === focused ? " focused" : "");
+    row.innerHTML = `<div><strong></strong><small></small></div><div class="yn"><button class="y">yes</button> <button class="n">no</button></div>`;
+    row.querySelector("strong").textContent = question.value.replaceAll("_", " ");
+    row.querySelector("small").textContent = question.definition;
+    const [yes, no] = row.querySelectorAll("button");
+    if (draft.flags[question.value] === 1) yes.classList.add("on");
+    if (draft.flags[question.value] === 0) no.classList.add("on");
+    yes.onclick = () => answer(position, 1); no.onclick = () => answer(position, 0);
+    return row;
+  }));
+}
+function answer(position, value) {
+  draft.flags[state.questions[position].value] = value;
+  focused = Math.min(position + 1, state.questions.length - 1);
+  render();
+}
+function go(step) {
+  index = (index + step + state.apps.length) % state.apps.length;
+  loadDraft(); render(); $("message").textContent = "";
+}
+async function save() {
+  draft[NOTES_KEY] = $("notes").value;
+  const app = state.apps[index];
+  const response = await fetch("/api/save", { method: "POST", body: JSON.stringify({ [APP_KEY]: app[APP_KEY], ...draft }) });
+  const result = await response.json();
+  if (!response.ok) { $("message").textContent = result.error; return; }
+  state.answers[app[APP_KEY]] = { [TYPE_KEY]: draft[TYPE_KEY], [NOTES_KEY]: draft[NOTES_KEY], ...draft.flags };
+  if (Object.keys(state.answers).length === state.apps.length) { render(); $("message").textContent = "All apps coded. Thank you!"; return; }
+  index = firstUnanswered(); loadDraft(); render(); $("message").textContent = ""; window.scrollTo(0, 0);
+}
+document.addEventListener("keydown", event => {
+  if (event.target.tagName === "TEXTAREA") return;
+  const digit = Number(event.key);
+  if (digit >= 1 && digit <= state.app_types.length) { draft[TYPE_KEY] = state.app_types[digit - 1].value; render(); }
+  else if (event.key === "y") answer(focused, 1);
+  else if (event.key === "n") answer(focused, 0);
+  else if (event.key === "ArrowDown") { focused = Math.min(focused + 1, state.questions.length - 1); render(); event.preventDefault(); }
+  else if (event.key === "ArrowUp") { focused = Math.max(focused - 1, 0); render(); event.preventDefault(); }
+  else if (event.key === "Enter") save();
+  else if (event.key === "[") go(-1);
+  else if (event.key === "]") go(1);
+});
+$("save").onclick = save;
+fetch("/api/state").then(response => response.json()).then(loaded => { state = loaded; index = firstUnanswered(); loadDraft(); render(); });
+</script>
+</body>
+</html>

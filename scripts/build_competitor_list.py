@@ -16,6 +16,7 @@ Example:
 """
 import argparse
 import re
+from pathlib import Path
 
 import pandas as pd
 
@@ -64,6 +65,16 @@ def assign_group(title: str) -> str:
     return "other"
 
 
+NOT_RELEVANT_TYPE = "not_relevant"
+
+
+def with_taxonomy_groups(apps: pd.DataFrame, taxonomy: pd.DataFrame) -> pd.DataFrame:
+    """Prefer the app type a model read from the whole listing over the title keywords, and drop apps it judged not relevant."""
+    app_type = apps["app_key"].map(taxonomy.dropna(subset=["app_type"]).set_index("app_key")["app_type"])
+    grouped = apps.assign(group=app_type.fillna(apps["group"]))
+    return grouped[grouped["group"] != NOT_RELEVANT_TYPE]
+
+
 def matched_keywords(text: str) -> str:
     found = {m.group(0).lower() for m in RELEVANT_RX.finditer(text or "")}
     return ", ".join(sorted(found))
@@ -78,6 +89,8 @@ def main():
     ap.add_argument("--min-play-ratings", type=int, default=1000)
     ap.add_argument("--exclude-categories", default="Utilities",
                     help="comma list of store categories to drop")
+    ap.add_argument("--taxonomy", default="data/curated/app_taxonomy.csv",
+                    help="app types from llm/app_taxonomy.py; used as the group where an app has one")
     ap.add_argument("--exclude-groups", default="content_blocker",
                     help="comma list of groups to drop (ad blockers, porn blockers...)")
     args = ap.parse_args()
@@ -109,6 +122,8 @@ def main():
     out["group"] = out["title"].map(assign_group)
     excluded_groups = [g.strip() for g in args.exclude_groups.split(",") if g.strip()]
     out = out[~out["group"].isin(excluded_groups)]
+    if Path(args.taxonomy).exists():
+        out = with_taxonomy_groups(out, pd.read_csv(args.taxonomy))
     out[OUT_COLS].to_csv(args.out, index=False)
 
     print(f"Input apps (ios + play): {len(df)}")

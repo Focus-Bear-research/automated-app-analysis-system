@@ -52,7 +52,7 @@ DATE_FORMAT = "%Y-%m-%d"
 PLAY_RELEASED_FORMAT = "%b %d, %Y"
 CHROME_UPDATED_FORMAT = "%B %d, %Y"
 
-SNAPSHOT_COLUMNS = ["url", "store", "store_id", "rating_2018", "rating_count_2018", "users_2018", "is_free_2018",
+SNAPSHOT_COLUMNS = ["url", "store", "store_id", "developer_2018", "rating_2018", "rating_count_2018", "users_2018", "is_free_2018",
                     "released", "last_updated_2018", "description_2018"]
 
 
@@ -81,6 +81,7 @@ def play_rows(scrape: list[dict]) -> Iterator[dict[str, object]]:
             updated_ms = to_number(app.get("updated"))
             yield {
                 "store_id": app["appId"],
+                "developer_2018": app.get("developer"),
                 "rating_2018": to_number(app.get("score")),
                 "rating_count_2018": to_count(app.get("ratings")),
                 "users_2018": to_count(app.get("minInstalls")),
@@ -98,6 +99,7 @@ def app_store_rows(scrape: list[dict]) -> Iterator[dict[str, object]]:
         for app in search["results"]:
             yield {
                 "store_id": str(app["id"]),
+                "developer_2018": app.get("developer"),
                 "rating_2018": to_number(app.get("score")),
                 "rating_count_2018": to_count(app.get("reviews")),
                 "users_2018": None,
@@ -116,6 +118,7 @@ def chrome_rows(scrape: list[dict]) -> Iterator[dict[str, object]]:
         header, overview = extension["scrapedData"]["header"], extension["scrapedData"]["overview"]
         yield {
             "store_id": store_id.group(1),
+            "developer_2018": extension["searchData"].get("author"),
             "rating_2018": to_number(header.get("rating")),
             "rating_count_2018": to_count(header.get("ratingCount")),
             "users_2018": to_count(header.get("userCount")),

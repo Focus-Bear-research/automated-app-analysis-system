@@ -210,3 +210,37 @@ def survival_by_band(apps: pd.DataFrame, column: str, bands: tuple[Band, ...]) -
         if len(in_band) > 0:
             rows.append(survival_rate(band.label, in_band))
     return pd.DataFrame(rows, columns=RATE_COLUMNS)
+
+
+COLUMN_DEVELOPER_2018 = "developer_2018"
+COLUMN_URL = "url"
+COLUMN_DEVELOPER_KEY = "developer_key"
+# Words that differ between a developer's store names without meaning a different developer.
+DEVELOPER_NOISE_WORDS = r"\b(?:inc|llc|ltd|co|gmbh|limited|corp|pty|com)\b\.?"
+
+
+def developer_key(developer: object, url: str) -> str:
+    """A name that matches across spellings; an app with no recorded developer stands alone."""
+    if pd.isna(developer):
+        return url
+    without_noise = pd.Series([str(developer).lower()]).str.replace(DEVELOPER_NOISE_WORDS, "", regex=True).iloc[0]
+    return "".join(character for character in without_noise if character.isalnum()) or url
+
+
+def one_row_per_developer(apps: pd.DataFrame, feature_columns: list[str]) -> pd.DataFrame:
+    """Collapse a developer's apps into one row, so a studio with several apps counts once.
+
+    The developer survives if any of its apps does, has a feature if any of
+    its apps has it, and is filed under the store where it had the most apps.
+    """
+    checked = verified(apps).copy()
+    checked[COLUMN_DEVELOPER_KEY] = [developer_key(developer, url) for developer, url
+                                     in zip(checked[COLUMN_DEVELOPER_2018], checked[COLUMN_URL], strict=True)]
+    features = checked[feature_columns].apply(pd.to_numeric, errors="coerce").eq(FEATURE_PRESENT).astype(int)
+    grouped = pd.concat([checked[[COLUMN_DEVELOPER_KEY, COLUMN_STORE, COLUMN_STATUS]], features], axis=1).groupby(COLUMN_DEVELOPER_KEY)
+    collapsed = grouped[feature_columns].max()
+    collapsed[COLUMN_STORE] = grouped[COLUMN_STORE].agg(lambda stores: stores.mode().iloc[0])
+    collapsed[COLUMN_STATUS] = grouped[COLUMN_STATUS].agg(
+        lambda statuses: STATUS_OPERATIONAL if (statuses == STATUS_OPERATIONAL).any() else STATUS_DEFUNCT)
+    collapsed["apps"] = grouped.size()
+    return collapsed.reset_index()

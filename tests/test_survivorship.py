@@ -114,3 +114,21 @@ def test_popularity_adjustment_removes_a_gap_that_popularity_explains():
     by_popularity = store_adjusted_difference(apps, has_feature, store_and_popularity_strata(apps))
     assert by_store > 0.15
     assert abs(by_popularity) < 0.05
+
+
+def test_a_developer_with_several_apps_counts_once():
+    from etl.survivorship import one_row_per_developer
+
+    apps = pd.DataFrame({
+        "url": ["a", "b", "c", "d"],
+        "store": ["Google Play", "Google Play", "Chrome Web Store", "Chrome Web Store"],
+        "developer_2018": ["Seekrtech Co., Ltd.", "SEEKRTECH", "Solo Dev", None],
+        "Status": ["Operational", "Defunct", "Defunct", "Unknown"],
+        "Reward": [1, 0, 0, 1],
+    })
+    developers = one_row_per_developer(apps, ["Reward"]).set_index("developer_key")
+    assert len(developers) == 2
+    assert developers.loc["seekrtech", "apps"] == 2
+    assert developers.loc["seekrtech", "Status"] == "Operational"
+    assert developers.loc["seekrtech", "Reward"] == 1
+    assert developers.loc["solodev", "Status"] == "Defunct"
