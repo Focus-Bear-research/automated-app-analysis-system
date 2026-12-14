@@ -31,11 +31,13 @@ EVIDENCE_QUALITY = pd.DataFrame(
     [
         ("Sentiment from star ratings", "89% agreement, kappa 0.77", "150 hand-labelled reviews in 5 languages",
          "docs/sentiment_validation.md"),
-        ("Complaint themes (Jev)", "82% agreement, kappa 0.77", "100 hand-labelled reviews; wording tuned on them",
+        ("Complaint themes (Jev)", "82% agreement, kappa 0.77", "100 hand-labelled Google Play reviews; wording tuned on them",
          "data/labels/complaint_analysis_agreement_report.md"),
         ("ND keyword detection", "199 of 200 flagged reviews are real mentions", "Hand-read random sample; recall not measured",
          "docs/nd_detection_validation.md"),
         ("Feature keyword rules", "76% agreement, kappa 0.52", "72 surviving apps hand-coded by Lyngs et al.",
+         "docs/lyngs_comparison.md"),
+        ("Feature LLM extractor", "81% agreement, kappa 0.61", "The same 72 apps",
          "docs/lyngs_comparison.md"),
     ],
     columns=["Measure", "Checked accuracy", "Checked against", "Details"],
@@ -75,7 +77,7 @@ def render() -> None:
   ({summary['first_review_date']} to {summary['last_review_date']}).
   {summary['sentiment_shares'].get(NEGATIVE, 0):.0%} are 1-2 stars and
   {summary['sentiment_shares'].get(POSITIVE, 0):.0%} are 4-5 stars.
-- **Why people leave competitors** (Google Play, 1-2 star reviews, typical app):
+- **Why people leave competitors** (1-2 star reviews, typical app):
   {top_complaints(market)}.
 - **Blockers that are easy to get around:** rare across the market ({bypass_market_share:.0%} of a typical
   app's bad reviews) but a leading complaint for strict blockers: {bypass_leaders(by_app)}.
@@ -89,6 +91,6 @@ def render() -> None:
     st.dataframe(EVIDENCE_QUALITY, hide_index=True, width="stretch")
     st.caption(
         "Reviews come from people who chose to write one, mostly in English-language storefronts, and the "
-        "complaint themes cover Google Play only. Use the findings to decide what to look into, not as "
+        "complaint themes come from a sample of each app's bad reviews. Use the findings to decide what to look into, not as "
         "market-share or retention figures."
     )

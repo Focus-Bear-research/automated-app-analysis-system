@@ -27,8 +27,8 @@ negative,tiimo,31,48,11.79,1881,110224
 negative,help people,41,115,11.67,1881,110224
 negative,audience,30,45,11.66,1881,110224
 negative,targeting,25,19,11.26,1881,110224
-negative,preys,25,15,11.22,1881,110224
 negative,prey,25,22,11.22,1881,110224
+negative,preys,25,15,11.22,1881,110224
 negative,free trial,280,3284,11.21,1881,110224
 negative,overwhelming,55,243,11.18,1881,110224
 negative,treatment,25,27,11.08,1881,110224
@@ -53,8 +53,8 @@ positive,changer,269,583,17.57,6931,150000
 positive,struggles,138,135,17.26,6931,150000
 positive,severe,109,42,16.64,6931,150000
 positive,game changer,231,484,16.62,6931,150000
-positive,time blindness,109,33,16.42,6931,150000
 positive,blindness,109,33,16.42,6931,150000
+positive,time blindness,109,33,16.42,6931,150000
 positive,things,885,3839,16.17,6931,150000
 positive,overwhelmed,151,226,15.84,6931,150000
 positive,joon,96,48,15.62,6931,150000
@@ -78,4 +78,4 @@ positive,manage,251,821,12.25,6931,150000
 positive,life,1029,5445,11.9,6931,150000
 positive,tiimo,58,39,11.9,6931,150000
 positive,diagnosis,68,10,11.77,6931,150000
-positive,meds,56,38,11.68,6931,150000
+positive,quests,78,109,11.68,6931,150000

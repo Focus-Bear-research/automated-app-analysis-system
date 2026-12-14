@@ -1,0 +1,6 @@
+feature,n,n_missing,n_scored,tp,fp,fn,tn,precision,recall,f1,kappa,accuracy,accuracy_ci95_low,accuracy_ci95_high,baseline_majority_accuracy,baseline_always_positive_accuracy,baseline_always_positive_f1
+block_removal,72,0,72,49,6,8,9,0.891,0.86,0.875,0.438,0.806,0.7,0.88,0.792,0.792,0.884
+goal_advancement,72,0,72,13,7,14,38,0.65,0.481,0.553,0.344,0.708,0.595,0.801,0.625,0.375,0.545
+reward_punishment,72,0,72,9,0,7,56,1.0,0.562,0.72,0.667,0.903,0.813,0.952,0.778,0.222,0.364
+self_tracking,72,0,72,31,8,6,27,0.795,0.838,0.816,0.61,0.806,0.7,0.88,0.514,0.514,0.679
+ALL,288,0,288,102,21,35,130,0.829,0.745,0.785,0.608,0.806,0.756,0.847,0.524,0.476,0.645

@@ -7,6 +7,8 @@ could be fetched for 72 ({'chromews': 30, 'playstore': 27, 'appstore': 15}). The
 description and rolled up into the study's four clusters, then compared with the clusters the
 study's authors coded by hand.
 
+## Keyword rules
+
 | feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | block_removal | 72 | 48 | 8 | 9 | 7 | 0.857 | 0.842 | 0.301 | 0.764 | 0.792 |
@@ -14,6 +16,19 @@ study's authors coded by hand.
 | reward_punishment | 72 | 7 | 1 | 9 | 55 | 0.875 | 0.438 | 0.511 | 0.861 | 0.778 |
 | self_tracking | 72 | 29 | 10 | 8 | 25 | 0.744 | 0.784 | 0.499 | 0.75 | 0.514 |
 | ALL | 288 | 95 | 26 | 42 | 125 | 0.785 | 0.693 | 0.524 | 0.764 | 0.524 |
+
+## LLM extractor on the same apps
+
+`llm/feature_llm.py` read the same descriptions. A cluster counts as present when the model
+asserts it, or a feature mapped to it, and its evidence quote appears in the listing.
+
+| feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| block_removal | 72 | 49 | 6 | 8 | 9 | 0.891 | 0.86 | 0.438 | 0.806 | 0.792 |
+| goal_advancement | 72 | 13 | 7 | 14 | 38 | 0.65 | 0.481 | 0.344 | 0.708 | 0.625 |
+| reward_punishment | 72 | 9 | 0 | 7 | 56 | 1.0 | 0.562 | 0.667 | 0.903 | 0.778 |
+| self_tracking | 72 | 31 | 8 | 6 | 27 | 0.795 | 0.838 | 0.61 | 0.806 | 0.514 |
+| ALL | 288 | 102 | 21 | 35 | 130 | 0.829 | 0.745 | 0.608 | 0.806 | 0.524 |
 
 Read with these limits in mind: the study coded the apps in 2018 and listings have changed since;
 the study coded what an app *does* (from using it), while we read what its listing *says*; and
