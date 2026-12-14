@@ -54,11 +54,11 @@ GAP = r"(?:[\w'’-]+\s+){0,3}?"
 FEATURE_PATTERNS: dict[Feature, tuple[str, ...]] = {
     Feature.BLOCKING: (
         r"\b(?:apps?|sites?|websites?|web|url|distractions?|porn|social(?:\s+media)?|shorts|reels?|"
-        r"notifications?|games?|internet|focus|screen[\s-]*time)[\s-]*block(?:er|ers|ing|s)?\b",
+        r"notifications?|games?|internet|focus|screen[\s-]*time|(?:news\s?)?feeds?)[\s-]*block(?:er|ers|ing|s)?\b",
         r"\bblock(?:s|ed|ing)?\s+" + GAP + r"(?:apps?|sites?|websites?|urls?|distract\w*|notifications?|"
-        r"social\s+media|games?|internet|porn\w*|access)\b",
+        r"social\s+media|games?|internet|porn\w*|access|(?:web\s?)?pages?|(?:news\s?)?feeds?)\b",
         r"\b(?:block|allow|deny|black|white)[\s-]?lists?\b",
-        r"\block(?:s|ing)?\s+(?:you\s+out|yourself\s+out|your\s+(?:phone|device|apps?))\b",
+        r"\block(?:s|ing)?\s+(?:you\s+out|yourself\s+out|" + GAP + r"(?:smart)?(?:phone|device|screen))\b",
         r"\bnuclear\s+option\b",
     ),
     Feature.DISTRACTION_REMOVAL: (
@@ -69,6 +69,11 @@ FEATURE_PATTERNS: dict[Feature, tuple[str, ...]] = {
         r"\b(?:without|no|fewer|less|reduce[sd]?|prevent\w*)\s+" + GAP + r"distractions?\b",
         r"\b(?:reader|reading|theat(?:er|re)|zen|focus(?:ed)?)\s+(?:mode|view)\b",
         r"\bgr[ae]yscale\b",
+        r"\b(?:hid(?:e|es|ing)|kills?|remov(?:e|es|ing)|get(?:s|ting)?\s+rid\s+of)\s+" + GAP
+        + r"(?:side\s?bars?|labels?|gifs?|most\s+visited|(?:web)?sites?|logo)\b",
+        r"\b(?:blank|clean|minimal(?:ist)?|custom)\s+" + GAP + r"new[\s-]tab\b",
+        r"\bminimal(?:ist|istic)?\s+(?:design|interface|layout|writing|text\s+editor)\b",
+        r"\bcut(?:s|ting)?\s+out\s+" + GAP + r"(?:ads|clutter|distractions?)\b",
         r"\b(?:pause|snooze|batch)\w*\s+" + GAP + r"(?:inbox|e-?mails?|notifications?)\b",
     ),
     Feature.USAGE_LIMITS: (
@@ -84,6 +89,7 @@ FEATURE_PATTERNS: dict[Feature, tuple[str, ...]] = {
         r"\bstopwatch\b",
         r"\btime[\s-]track(?:er|ing)\b",
         r"\b(?:focus|work|study)\s+sessions?\b",
+        r"\b(?:real[\s-]time|time)\s+counters?\b",
     ),
     Feature.POMODORO: (
         r"\bpomodoros?\b",
@@ -118,6 +124,11 @@ FEATURE_PATTERNS: dict[Feature, tuple[str, ...]] = {
         r"\busage\s+(?:stats?|statistics|limits?|reports?|history|track(?:er|ing))\b",
         r"\b(?:app|time|daily)\s+limits?\b",
         r"\bdigital\s+well[\s-]?being\b",
+        r"\b(?:keeps?\s+track\s+of|track(?:s|ing)?|monitor(?:s|ing)?|record(?:s|ing)?|measur(?:e|es|ing)|count(?:s|ing)?)\s+"
+        + GAP + r"(?:time|usage|unlocks|visits|browsing|behaviou?r)\b",
+        r"\bhow\s+(?:much|long|often|many\s+times)\s+(?:time\s+)?you(?:['’]ve|\s+have|\s+are)?\s+"
+        r"(?:spen[dt]|spending|used?|using|unlock(?:ed)?|check(?:ed)?|pick(?:ed)?)\b",
+        r"\btime\s+(?:you(?:['’]ve)?\s+)?spent\s+(?:on|in)\b",
     ),
     Feature.PARENTAL_CONTROL: (
         r"\bparental[\s-]*controls?\b",
@@ -147,7 +158,8 @@ FEATURE_PATTERNS: dict[Feature, tuple[str, ...]] = {
         r"\bremind(?:s|ing)?\s+(?:you|me)\b",
         r"\bnudges?\b",
         r"\bsnooze\b",
-        r"\balarms?\b",
+        # Bare "alarm" is omitted: it is usually a thing the app silences or part of a name.
+        r"\b(?:set|custom|daily|smart)\s+alarms?\b",
         # Bare "notifications" is omitted: it mostly appears as the thing being
         # blocked or in permission boilerplate.
         r"\b(?:get|receive|sends?|daily|gentle|custom|smart)\s+(?:[\w-]+\s+)?notifications?\b",
@@ -177,12 +189,17 @@ FEATURE_PATTERNS: dict[Feature, tuple[str, ...]] = {
         r"\blevel(?:s|ing|led|ed)?\s+up\b",
         r"\b(?:earn|collect|gain|win)(?:s|ing)?\s+(?:[\w-]+\s+)?(?:points|coins|xp|gems|stars)\b",
         r"\b(?-i:XP|RPG)\b",
+        r"\b\d+\s+points?\b",
+        r"\b(?:your|my|addiction|focus|productivity)\s+scores?\b",
     ),
     Feature.REWARDS: (
         r"\brewards?\b",
         r"\bearn(?:s|ing)?\s+(?:[\w-]+\s+)?(?:coins|points|gems|credits)\b",
         r"\bunlock(?:s|ing)?\s+(?:new\s+)?(?:trees|plants|themes|characters|items|achievements|species|pets)\b",
-        r"\bvirtual\s+(?:pets?|trees?|gardens?|plants?|forests?)\b",
+        r"\bvirtual\s+(?:pets?|trees?|gardens?|plants?|forests?|homes?)\b",
+        r"\b(?:plant|grow|breed|raise|hatch|collect)(?:s|ing)?\s+" + GAP
+        + r"(?:trees?|plants?|fish|pets?|cats?|animals?|seeds?|forests?|gardens?)\b",
+        r"\b(?:trees?|plants?|pets?|fish)\s+(?:will\s+)?(?:die|dies|wither|withers)\b",
     ),
     Feature.CALENDAR_INTEGRATION: (
         r"\b(?:google|apple|outlook|exchange|system|device|phone)\s+calendars?\b",
@@ -239,6 +256,36 @@ FEATURE_PATTERNS: dict[Feature, tuple[str, ...]] = {
         r"\bmulti[\s-]?(?:device|platform)\b",
         r"\b(?:cloud|icloud|device)\s+(?:sync\w*|backup)\b",
         r"\bacross\s+(?:all\s+)?(?:of\s+)?(?:your\s+)?devices\b",
+    ),
+    Feature.GOAL_SETTING: (
+        r"\b(?:set|define|choose|reach|achiev|meet|hit)(?:e|es|s|ting|ing)?\s+" + GAP + r"goals?\b",
+        r"\b(?:daily|weekly|word|time|usage|personal|focus|study)\s+goals?\b",
+        r"\byour\s+goals\b",
+        r"\b(?:usage|time)\s+alerts?\b",
+        r"\b(?:alert|notif(?:y|ies)|warn|nudge)(?:s|ed)?\s+(?:you\s+)?(?:when|if|once)\b",
+    ),
+    Feature.MOTIVATIONAL_PROMPTS: (
+        r"\b(?:motivat\w+|inspir\w+)\s+(?:quotes?|pictures?|images?|messages?|words|reminders?)\b",
+        r"\bquotes\b",
+        r"\breplac(?:e|es|ing)\s+" + GAP + r"(?:news\s?feeds?|feeds?|new[\s-]tab)\b",
+        r"\bredirect(?:s|ed|ing)?\s+(?:you|to)\b",
+        r"\bget\s+back\s+to\s+(?:work|whatever)\b",
+        r"\bmessage\s+reminding\b",
+    ),
+    Feature.SOCIAL_COMPARISON: (
+        r"\bcompar(?:e|es|ing)\s+" + GAP + r"(?:with|to|against)\s+" + GAP + r"(?:friends|others|users)\b",
+        r"\b(?:compet(?:e|es|ing|ition)|challeng(?:e|es|ing))\s+" + GAP + r"(?:friends|others|family|users|classmates)\b",
+        r"\b(?:leader|score)[\s-]?boards?\b",
+        r"\byou\s+rank\b",
+        r"\brankings?\b",
+    ),
+    Feature.PENALTIES: (
+        r"\bpunish\w*\b",
+        r"\bpenalt(?:y|ies)\b",
+        r"\b(?:annoying|non-?stop)\s+(?:alerts?|notifications?|sounds?)\b",
+        r"\bnotifications\s+non-?stop\b",
+        r"\bsham(?:e|es|ing)\b",
+        r"\b(?:lose|lost|losing)\s+" + GAP + r"money\b",
     ),
     Feature.FOCUS_MUSIC_NOISE: (
         r"\bfocus\s+(?:music|sounds?)\b",
