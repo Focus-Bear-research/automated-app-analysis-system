@@ -42,7 +42,7 @@ git lfs install && git lfs pull
 | `complaints` | `scripts/analyze_competitor_complaints.py` | `data/curated/competitor_complaints_*.csv` |
 | `dashboard` | `etl.build_dashboard_tables` | `data/dashboard/*` |
 
-Steps that call a paid API are off by default: `--use-llm` calls AWS Bedrock (set `AWS_PROFILE`, run `aws sso login`; each run prints the tokens it used; `--provider openai` with `OPENAI_API_KEY` is still available on the two LLM modules; the Lyngs coder step runs `llm.lyngs_coder --jev-first --provider claude-cli`, which needs `TYPESAFE_AI_API_KEY` for Jev and a Claude Code login for Sonnet 5.5, and no Bedrock), and
+Steps that call a model are off by default: `--use-llm` labels features with Claude Sonnet 5.5 through the local `claude` CLI (needs a Claude Code login; no API key, and each run prints the tokens it used) and with Jev (`TYPESAFE_AI_API_KEY`). `--provider bedrock` is the alternative on a machine without that login. OpenAI is not used anywhere. And
 `--classify-complaints` needs `TYPESAFE_API_KEY` (Jev).
 
 ## The review corpus

@@ -29,7 +29,7 @@ from llm.feature_registry import COL_APP_KEY
 from llm.llm_client import (
     DEFAULT_CACHE_DIR,
     DEFAULT_MODEL_BY_PROVIDER,
-    PROVIDER_CLAUDE_CLI,
+    DEFAULT_PROVIDER,
     PROVIDERS,
     ChatRequest,
     LlmRequestError,
@@ -40,7 +40,6 @@ from llm.llm_client import (
     TokenMeter,
     complete,
     make_sender,
-    read_base_url,
 )
 from llm.llm_json import LlmParseError, extract_json_object
 from llm.lyngs_coder import (
@@ -185,14 +184,13 @@ def main() -> None:
     parser.add_argument("--apps", type=Path, required=True, help="CSV of listings: app_key, title, description, category")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--web", type=Path, help="website text CSV (app_key, website_text)")
-    parser.add_argument("--provider", choices=PROVIDERS, default=PROVIDER_CLAUDE_CLI)
+    parser.add_argument("--provider", choices=PROVIDERS, default=DEFAULT_PROVIDER)
     parser.add_argument("--model", help="defaults to the provider's default model")
-    parser.add_argument("--base-url", default=read_base_url())
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     args = parser.parse_args()
 
     model = args.model or DEFAULT_MODEL_BY_PROVIDER[args.provider]
-    meter = TokenMeter(make_sender(args.provider, args.base_url))
+    meter = TokenMeter(make_sender(args.provider))
     labelled = classify_apps(pd.read_csv(args.apps), model, meter, ResponseCache(args.cache_dir), load_website_text(args.web))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with_earlier_labels(labelled, args.out).to_csv(args.out, index=False)

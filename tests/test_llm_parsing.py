@@ -1,6 +1,6 @@
 import json
+from types import SimpleNamespace
 
-import httpx
 import pandas as pd
 import pytest
 
@@ -167,54 +167,48 @@ def test_cache_key_depends_on_model_and_prompt():
     assert base.cache_key() != ChatRequest(model="m2", system_prompt="s", user_prompt="u").cache_key()
     assert base.cache_key() != ChatRequest(model="m1", system_prompt="s", user_prompt="u2").cache_key()
 
-
-# ---- retries ----------------------------------------------------------------------
-
-def make_response(status_code: int, payload: dict) -> httpx.Response:
-    return httpx.Response(status_code, json=payload, request=httpx.Request("POST", "https://example.invalid"))
+def cli_output(text: str) -> str:
+    return json.dumps({"is_error": False, "result": text, "usage": {"input_tokens": 5, "output_tokens": 2}})
 
 
-def test_rate_limit_is_retried_then_succeeds(monkeypatch):
-    responses = [
-        make_response(429, {"error": "slow down"}),
-        make_response(503, {"error": "overloaded"}),
-        make_response(200, {"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}]}),
-    ]
-    calls = []
+def fake_cli(outputs: list[str], calls: list[list[str]]):
+    def run(command, **kwargs):
+        calls.append(command)
+        return SimpleNamespace(stdout=outputs[min(len(calls), len(outputs)) - 1])
 
-    def fake_post(url, **kwargs):
-        calls.append(kwargs["json"])
-        return responses[len(calls) - 1]
+    return run
 
-    monkeypatch.setattr(llm_client.httpx, "post", fake_post)
+
+def test_transient_cli_errors_are_retried(monkeypatch):
+    calls: list[list[str]] = []
+    overloaded = json.dumps({"is_error": True, "result": "overloaded"})
+    monkeypatch.setattr(llm_client.subprocess, "run", fake_cli([overloaded, "", cli_output("{}")], calls))
     monkeypatch.setattr(llm_client, "BACKOFF_MULTIPLIER_SECONDS", 0)
-    send = llm_client.make_http_sender(api_key="test-key", base_url="https://example.invalid")
-    reply = send(ChatRequest(model=MODEL, system_prompt="s", user_prompt="u"))
-    assert reply == ChatReply(text="{}", finish_reason="stop")
+    reply = llm_client.make_claude_cli_sender()(ChatRequest(model=MODEL, system_prompt="s", user_prompt="u"))
+    assert reply == ChatReply(text="{}", finish_reason="stop", input_tokens=5, output_tokens=2)
     assert len(calls) == 3
-    assert calls[0]["response_format"] == {"type": "json_object"}
-    assert calls[0]["model"] == MODEL
+    assert calls[0][calls[0].index("--model") + 1] == MODEL
 
 
-def test_persistent_rate_limit_gives_up_with_a_transient_error(monkeypatch):
-    monkeypatch.setattr(llm_client.httpx, "post", lambda url, **kwargs: make_response(429, {}))
+def test_a_persistent_cli_error_gives_up_with_a_transient_error(monkeypatch):
+    calls: list[list[str]] = []
+    monkeypatch.setattr(llm_client.subprocess, "run", fake_cli([json.dumps({"is_error": True, "result": "rate limited"})], calls))
     monkeypatch.setattr(llm_client, "BACKOFF_MULTIPLIER_SECONDS", 0)
-    send = llm_client.make_http_sender(api_key="test-key", base_url="https://example.invalid")
     with pytest.raises(LlmTransientError):
-        send(ChatRequest(model=MODEL, system_prompt="s", user_prompt="u"))
+        llm_client.make_claude_cli_sender()(ChatRequest(model=MODEL, system_prompt="s", user_prompt="u"))
+    assert len(calls) == llm_client.MAX_ATTEMPTS
 
 
-def test_bad_request_is_not_retried(monkeypatch):
+def test_a_missing_cli_is_not_retried(monkeypatch):
     calls = []
 
-    def fake_post(url, **kwargs):
-        calls.append(url)
-        return make_response(401, {"error": "bad key"})
+    def run(command, **kwargs):
+        calls.append(command)
+        raise FileNotFoundError("claude")
 
-    monkeypatch.setattr(llm_client.httpx, "post", fake_post)
-    send = llm_client.make_http_sender(api_key="bad", base_url="https://example.invalid")
+    monkeypatch.setattr(llm_client.subprocess, "run", run)
     with pytest.raises(llm_client.LlmRequestError):
-        send(ChatRequest(model=MODEL, system_prompt="s", user_prompt="u"))
+        llm_client.make_claude_cli_sender()(ChatRequest(model=MODEL, system_prompt="s", user_prompt="u"))
     assert len(calls) == 1
 
 

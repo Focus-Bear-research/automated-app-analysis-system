@@ -4,7 +4,6 @@ from botocore.exceptions import ClientError, NoCredentialsError
 from llm import llm_client
 from llm.llm_client import (
     FINISH_REASON_LENGTH,
-    PROVIDER_OPENAI,
     ChatReply,
     ChatRequest,
     LlmRequestError,
@@ -12,7 +11,6 @@ from llm.llm_client import (
     TokenMeter,
     build_converse_arguments,
     make_bedrock_sender,
-    make_sender,
 )
 
 CLAUDE_REQUEST = ChatRequest("us.anthropic.claude-sonnet-4-6", "system text", "user text")
@@ -102,12 +100,6 @@ def test_missing_credentials_point_to_sso_login():
 def test_malformed_response_is_a_request_error():
     with pytest.raises(LlmRequestError):
         make_bedrock_sender(FakeBedrock({"stopReason": "end_turn"}))(CLAUDE_REQUEST)
-
-
-def test_openai_provider_without_a_key_exits(monkeypatch):
-    monkeypatch.delenv(llm_client.API_KEY_ENV_VAR, raising=False)
-    with pytest.raises(SystemExit):
-        make_sender(PROVIDER_OPENAI, llm_client.DEFAULT_BASE_URL)
 
 
 def test_meter_counts_only_calls_that_reach_the_provider(tmp_path):
