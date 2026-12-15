@@ -6,6 +6,7 @@ from dashboard.pages import (
     competitors,
     complaints,
     features,
+    focus_bear,
     neurodivergent,
     overview,
     sentiment,
@@ -13,5 +14,5 @@ from dashboard.pages import (
     survivorship,
 )
 
-PAGE_MODULES = (summary, overview, competitors, sentiment, complaints, neurodivergent, features, survivorship)
+PAGE_MODULES = (summary, focus_bear, overview, competitors, sentiment, complaints, neurodivergent, features, survivorship)
 PAGES = {module.TITLE: module.render for module in PAGE_MODULES}
