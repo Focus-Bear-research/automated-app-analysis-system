@@ -45,6 +45,9 @@ STEP_FEATURES_LYNGS_CODER = "features-lyngs-coder"
 STEP_FEATURE_MATRIX = "feature-matrix"
 STEP_COMPLAINTS = "complaints"
 STEP_DASHBOARD = "dashboard"
+STEP_PRICING = "pricing"
+STEP_PRICING_SUMMARY = "pricing-summary"
+STEP_FEATURE_GAP = "feature-gap"
 
 DEFAULT_STORES = "play,ios"
 DEFAULT_COUNTRIES = "au,us"
@@ -111,6 +114,9 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
                                                 "--out-dir", CURATED_DIR, "--apps-csv", APPS_CLEAN_CSV)),
         Step(STEP_COMPLAINTS, complaints),
         Step(STEP_DASHBOARD, python_module("etl.build_dashboard_tables")),
+        Step(STEP_PRICING, python_module("scrapers.pricing")),
+        Step(STEP_PRICING_SUMMARY, python_module("etl.pricing_summary")),
+        Step(STEP_FEATURE_GAP, python_module("etl.feature_gap")),
     ]
     return steps
 

@@ -3,9 +3,12 @@ import pytest
 from scripts.refresh_all import (
     STEP_COMPLAINTS,
     STEP_DASHBOARD,
+    STEP_FEATURE_GAP,
     STEP_FEATURE_MATRIX,
     STEP_FEATURES,
     STEP_FEATURES_LLM,
+    STEP_PRICING,
+    STEP_PRICING_SUMMARY,
     STEP_SCRAPE,
     build_steps,
     main,
@@ -33,7 +36,7 @@ def test_paid_steps_can_be_switched_on():
 
 def test_from_starts_midway_and_skip_removes_steps():
     assert step_names("--from", STEP_FEATURES, "--skip", STEP_COMPLAINTS) == [
-        STEP_FEATURES, STEP_FEATURE_MATRIX, STEP_DASHBOARD]
+        STEP_FEATURES, STEP_FEATURE_MATRIX, STEP_DASHBOARD, STEP_PRICING, STEP_PRICING_SUMMARY, STEP_FEATURE_GAP]
 
 
 def test_only_runs_just_those_steps():
