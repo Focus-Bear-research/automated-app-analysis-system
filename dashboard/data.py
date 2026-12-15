@@ -65,3 +65,19 @@ def require(path: Path, how_to_create: str = REBUILD_COMMAND) -> None:
         return
     st.warning(f"`{path.relative_to(PROJECT_ROOT)}` hasn't been built yet. Run `{how_to_create}`.")
     st.stop()
+
+
+STATUS_CHECKED_AT_COLUMN = "status_checked_at"
+DATE_LENGTH = len("2026-01-01")
+
+
+def data_as_of() -> str:
+    """When the data behind the dashboard was last gathered, for the sidebar."""
+    parts = []
+    if CORPUS_SUMMARY_JSON.exists():
+        parts.append(f"Reviews up to {load_json(CORPUS_SUMMARY_JSON)['last_review_date']}")
+    if SURVIVORSHIP_CSV.exists():
+        checked = load_csv(SURVIVORSHIP_CSV).get(STATUS_CHECKED_AT_COLUMN)
+        if checked is not None and checked.notna().any():
+            parts.append(f"store listings checked {str(checked.dropna().max())[:DATE_LENGTH]}")
+    return "Data as of: " + "; ".join(parts) if parts else "Data not built yet"
