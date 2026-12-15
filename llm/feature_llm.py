@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import argparse
 import re
+from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -79,6 +81,8 @@ COL_REVIEW_BODY = "body"
 MAX_TITLE_CHARS = 160
 MAX_DESCRIPTION_CHARS = 4000
 MAX_WEBSITE_CHARS = 3000
+# Apps labelled at the same time; each is one independent API call.
+MAX_WORKERS = 8
 MAX_REVIEW_CHARS = 400
 REVIEWS_PER_APP = 6
 MAX_EVIDENCE_WORDS = 25
@@ -401,20 +405,30 @@ def run_labelling(
     out_csv: Path,
     resume: bool,
 ) -> None:
-    """Label apps one by one, appending each app's rows as soon as it is done."""
+    """Label several apps at a time, appending each app's rows as soon as it is done.
+
+    Only this thread writes the file, so an interrupted run leaves whole apps and --resume can continue.
+    """
     if not resume and out_csv.exists():
         out_csv.unlink()
     completed = find_completed_apps(out_csv)
     pending = [context for context in contexts if context.app_key not in completed]
     print(f"[llm-features] {len(completed)} apps already done, {len(pending)} to label")
+    with ThreadPoolExecutor(MAX_WORKERS) as pool:
+        labelled = pool.map(lambda context: label_app(context, taxonomy, model, send, cache), pending)
+        error_apps = append_as_labelled(out_csv, model, pending, labelled)
+    print(f"[llm-features] done -> {out_csv} ({error_apps} apps with errors; rerun with --resume to retry them)")
+
+
+def append_as_labelled(out_csv: Path, model: str, pending: list[AppContext], labelled: Iterable[dict[str, Judgement]]) -> int:
+    """Write each app's rows as its labels arrive; returns how many apps had an error."""
     error_apps = 0
-    for position, context in enumerate(pending, start=1):
-        judgements = label_app(context, taxonomy, model, send, cache)
+    for position, (context, judgements) in enumerate(zip(pending, labelled, strict=True), start=1):
         append_rows(out_csv, judgements_to_rows(context.app_key, model, judgements))
         has_error = any(judgement.status is LlmStatus.ERROR for judgement in judgements.values())
         error_apps += has_error
         print(f"[llm-features] {position}/{len(pending)} {context.app_key}{' ERROR' if has_error else ''}")
-    print(f"[llm-features] done -> {out_csv} ({error_apps} apps with errors; rerun with --resume to retry them)")
+    return error_apps
 
 
 def main() -> None:

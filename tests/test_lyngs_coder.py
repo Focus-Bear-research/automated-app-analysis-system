@@ -32,7 +32,9 @@ from llm.lyngs_coder import (
     format_example,
     in_fold,
     load_examples,
+    load_website_text,
     parse_reply,
+    to_listings,
 )
 
 MODEL = "test-model"
@@ -207,3 +209,19 @@ def test_examples_carry_the_summary_from_the_coding_sheet():
     listings = pd.DataFrame({"app_key": ["a"], "title": ["A"], "description": ["blocks sites"]})
     coding = pd.DataFrame({"url": ["a"], "summary": ["blocks sites on a list"], "Block": [1]})
     assert load_examples(listings, coding)[0].summary == "blocks sites on a list"
+
+
+def test_website_text_reaches_the_chat_prompt_but_not_jev(tmp_path):
+    web_csv = tmp_path / "websites.csv"
+    pd.DataFrame({"app_key": ["new", "other"], "website_text": ["Earn   coins for every focused hour", None]}).to_csv(web_csv, index=False)
+    apps = pd.DataFrame({"app_key": ["new", "other"], "title": ["New tool", "Other"], "description": ["blocks sites", "x"]})
+    with_site, without_site = to_listings(apps, load_website_text(web_csv))
+    assert with_site.website_text == "Earn coins for every focused hour"
+    assert "Earn coins for every focused hour" in build_user_prompt(with_site, [BLOCKER])
+    assert "Developer's website" not in build_user_prompt(without_site, [BLOCKER])
+    assert "Earn coins" not in json.dumps(build_jev_request(with_site, [BLOCKER], JEV_MODEL).state)
+
+
+def test_no_website_file_means_no_website_text(tmp_path):
+    assert load_website_text(None) == {}
+    assert load_website_text(tmp_path / "missing.csv") == {}

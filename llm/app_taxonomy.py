@@ -47,9 +47,10 @@ from llm.lyngs_coder import (
     COL_ERROR,
     COL_MODEL,
     COL_REASONING,
-    MAX_TARGET_LISTING_CHARS,
     MAX_WORKERS,
     Listing,
+    format_target,
+    load_website_text,
     to_listings,
 )
 
@@ -107,7 +108,7 @@ EXTENDED_MECHANISM_DEFINITIONS: dict[ExtendedMechanism, str] = {
 
 SYSTEM_PROMPT = (
     "You classify apps from their store listings for a study of tools that help people manage attention, time, "
-    "habits and self-control. Judge only what the listing says the app does.\n\n"
+    "habits and self-control. Judge only what the listing, and the developer's website when it is given, say the app does.\n\n"
     "First choose the one app type that fits best:\n"
     + "\n".join(f"- {app_type.value}: {definition}" for app_type, definition in APP_TYPE_DEFINITIONS.items())
     + "\n\nWhen two types fit, choose the app's main job; choose adhd only when the app is built specifically for that audience. "
@@ -125,8 +126,7 @@ OUTPUT_COLUMNS = [COL_APP_KEY, COL_APP_TYPE, COL_IN_SCOPE, *[mechanism.value for
 
 
 def build_user_prompt(listing: Listing, store_category: str) -> str:
-    return (f"Title: {listing.title}\nStore category: {store_category}\n"
-            f"Listing: {listing.description[:MAX_TARGET_LISTING_CHARS]}\n\n{REPLY_INSTRUCTION}")
+    return f"Store category: {store_category}\n{format_target(listing)}\n\n{REPLY_INSTRUCTION}"
 
 
 def parse_reply(reply_text: str) -> dict[str, object]:
@@ -159,17 +159,32 @@ def classify_listing(listing: Listing, store_category: str, model: str, send: Se
     return {COL_APP_KEY: listing.app_key, **labels, COL_MODEL: model, COL_ERROR: error}
 
 
-def classify_apps(apps: pd.DataFrame, model: str, send: SendChat, cache: ResponseCache) -> pd.DataFrame:
+def classify_apps(apps: pd.DataFrame, model: str, send: SendChat, cache: ResponseCache,
+                  website_text_by_app: dict[str, str] | None = None) -> pd.DataFrame:
     categories = apps["category"].fillna("").tolist() if "category" in apps else [""] * len(apps)
     with ThreadPoolExecutor(MAX_WORKERS) as pool:
-        rows = list(pool.map(lambda pair: classify_listing(pair[0], pair[1], model, send, cache), zip(to_listings(apps), categories, strict=True)))
+        rows = list(pool.map(lambda pair: classify_listing(pair[0], pair[1], model, send, cache), zip(to_listings(apps, website_text_by_app), categories, strict=True)))
     return pd.DataFrame(rows, columns=OUTPUT_COLUMNS)
+
+
+def with_earlier_labels(labelled: pd.DataFrame, earlier_csv: Path) -> pd.DataFrame:
+    """Keep the labels of apps this run did not see.
+
+    Apps judged not relevant are removed from the app list, so later runs never
+    relabel them; dropping their rows would let the cleaning step bring them back.
+    """
+    if not earlier_csv.exists():
+        return labelled
+    earlier = pd.read_csv(earlier_csv)
+    unseen = earlier[~earlier[COL_APP_KEY].isin(labelled[COL_APP_KEY])]
+    return pd.concat([labelled, unseen[OUTPUT_COLUMNS]], ignore_index=True)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--apps", type=Path, required=True, help="CSV of listings: app_key, title, description, category")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--web", type=Path, help="website text CSV (app_key, website_text)")
     parser.add_argument("--provider", choices=PROVIDERS, default=PROVIDER_CLAUDE_CLI)
     parser.add_argument("--model", help="defaults to the provider's default model")
     parser.add_argument("--base-url", default=read_base_url())
@@ -178,9 +193,9 @@ def main() -> None:
 
     model = args.model or DEFAULT_MODEL_BY_PROVIDER[args.provider]
     meter = TokenMeter(make_sender(args.provider, args.base_url))
-    labelled = classify_apps(pd.read_csv(args.apps), model, meter, ResponseCache(args.cache_dir))
+    labelled = classify_apps(pd.read_csv(args.apps), model, meter, ResponseCache(args.cache_dir), load_website_text(args.web))
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    labelled.to_csv(args.out, index=False)
+    with_earlier_labels(labelled, args.out).to_csv(args.out, index=False)
     failed = int((labelled[COL_ERROR] != "").sum())
     print(f"[app-taxonomy] labelled {len(labelled)} apps -> {args.out} ({failed} failed)")
     print(f"[app-taxonomy] {model}: {meter.summary()}")
