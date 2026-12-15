@@ -32,6 +32,6 @@ focus_music_noise,feature,False,0.1711,0.0995,0.2,1.1818,48.0
 calendar_integration,feature,False,0.0548,0.0812,0.35,0.3842,73.0
 external_supervision,mechanism,False,0.1561,0.0785,0.05,,
 social_comparison,feature,False,0.0548,0.0759,0.0,7.205,248.0
-parental_control,feature,False,0.1478,0.0681,0.05,0.415,4.0
 distraction_removal,feature,True,0.0482,0.0681,0.05,1.2043,194.0
+parental_control,feature,False,0.1478,0.0681,0.05,0.415,4.0
 penalties,feature,False,0.0365,0.0576,0.1,0.1361,65.0
