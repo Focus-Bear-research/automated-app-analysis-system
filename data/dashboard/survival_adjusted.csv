@@ -1,0 +1,32 @@
+feature,apps_with_feature,survival_with,survival_without,odds_ratio,odds_ratio_low,odds_ratio_high,p_value,apps_in_model,odds_ratio_with_age,age_odds_ratio_low,age_odds_ratio_high,apps_in_age_model
+Reward/punish: Points represented as lifeform,20,0.45,0.175,2.1803,0.6235,7.6237,0.2223,350,,,,
+Block: Session,131,0.2519,0.1566,1.7522,0.9153,3.3544,0.0905,350,4.4282,1.464,13.3939,126.0
+Feature minimisation,141,0.1773,0.1967,1.653,0.7754,3.5241,0.1931,350,,,,
+Reward/punish: Unlock achievements,22,0.5,0.1704,1.6485,0.4726,5.7508,0.433,350,,,,
+Self-tracking: Displays a timer,73,0.3288,0.1564,1.5555,0.7203,3.3591,0.2607,350,2.3388,0.8637,6.3331,126.0
+Block-level: Global,25,0.36,0.1775,1.446,0.4795,4.3601,0.5125,350,1.9629,0.5815,6.6263,126.0
+Goal-advancement: Value/general goal reminder,52,0.1923,0.189,1.4346,0.5975,3.4442,0.4193,350,,,,
+Block,132,0.2348,0.1653,1.418,0.7389,2.7212,0.2937,350,5.1533,1.6323,16.2689,126.0
+Block: Always-on,136,0.1838,0.1926,1.416,0.7135,2.8101,0.3198,350,1.0344,0.3167,3.3786,126.0
+Block-override-friction: Irrelevant effortful task/password,23,0.2609,0.1849,1.211,0.3865,3.7945,0.7425,350,,,,
+Self-tracking-target: Non-use,42,0.2857,0.1775,1.2067,0.4094,3.5565,0.7333,350,1.1333,0.3471,3.7003,126.0
+Block: Time limit,23,0.3043,0.1821,1.155,0.3622,3.6828,0.8076,350,,,,
+Goal-advancement: Motivational quote,28,0.25,0.1847,1.1334,0.4038,3.1811,0.8121,350,,,,
+Block-override-friction: Can't be stopped when on,25,0.32,0.1803,1.1246,0.39,3.2425,0.828,350,1.5317,0.3596,6.524,126.0
+Blacklist,101,0.2178,0.1792,1.1074,0.5678,2.1596,0.7648,350,1.64,0.5876,4.5769,126.0
+Block: Scheduled,59,0.2881,0.1713,1.0496,0.4676,2.356,0.9066,350,1.8939,0.6349,5.6497,126.0
+Block-level: App/site,112,0.2054,0.1828,1.0309,0.5324,1.9959,0.9282,350,1.8901,0.6858,5.2088,126.0
+Reward/punish: Gain points/streaks,42,0.3333,0.1716,1.0247,0.377,2.7848,0.9619,350,1.1521,0.3639,3.6476,126.0
+Whitelist,23,0.3478,0.1793,0.9753,0.3075,3.0934,0.9661,350,,,,
+Self-tracking-level: Global,70,0.3,0.1645,0.9639,0.3914,2.374,0.9363,350,0.738,0.2641,2.062,126.0
+Reward/punish: Social sharing/leaderboards,27,0.3333,0.1785,0.8577,0.264,2.786,0.7984,350,0.7087,0.1933,2.5985,126.0
+Self-tracking: Visualisation,73,0.274,0.1694,0.8019,0.3562,1.805,0.5938,350,0.8232,0.3031,2.2358,126.0
+Goal-advancement: Set concrete time goal/s,39,0.2821,0.1789,0.7941,0.3066,2.0572,0.635,350,0.5757,0.1673,1.9809,126.0
+Goal-advancement: Redirect activity,26,0.1538,0.1921,0.7464,0.1931,2.8856,0.6716,350,,,,
+Self-tracking: Record history,106,0.2453,0.1679,0.7203,0.3415,1.5193,0.3889,350,0.5986,0.215,1.6669,126.0
+Self-tracking-level: App/site,57,0.2281,0.1827,0.5618,0.2272,1.389,0.2118,350,0.6968,0.2104,2.3082,126.0
+Goal-advancement: Concrete goal reminder,58,0.2069,0.1863,0.4715,0.1936,1.1485,0.0979,350,0.8248,0.2554,2.6642,126.0
+Self-tracking-target: Use,73,0.2055,0.1857,0.4308,0.1811,1.0249,0.0569,350,0.3436,0.1066,1.1072,126.0
+Goal-advancement: Compare behaviour w/ goal,15,0.2667,0.1863,0.2825,0.068,1.1746,0.0821,350,,,,
+Goal-advancement: Set activity goal/s,19,0.1053,0.1939,0.2011,0.0237,1.7054,0.1414,350,,,,
+Reward/punish: Praise/blame/please/annoy,39,0.1282,0.1965,0.1604,0.0387,0.6651,0.0117,350,0.2023,0.038,1.0761,126.0
