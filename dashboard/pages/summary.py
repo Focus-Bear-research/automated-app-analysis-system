@@ -9,6 +9,7 @@ from dashboard.data import (
     COMPLAINTS_BY_APP_CSV,
     COMPLAINTS_MARKET_CSV,
     CORPUS_SUMMARY_JSON,
+    DASHBOARD_DIR,
     ND_DISTINCTIVE_TERMS_CSV,
     load_csv,
     load_json,
@@ -16,6 +17,7 @@ from dashboard.data import (
 )
 from etl.complaint_summary import MIN_APP_BAD_REVIEWS_FOR_MARKET
 from etl.complaint_themes import THEME_DISPLAY_NAMES, THEME_UNCERTAIN
+from etl.feature_gap import DIRECT_COMPETITOR_TYPES
 from etl.sentiment import NEGATIVE, POSITIVE
 
 TITLE = "Summary"
@@ -25,6 +27,10 @@ NOT_A_FINDING_THEMES = (THEME_OTHER, THEME_UNCERTAIN)
 TOP_THEMES_SHOWN = 3
 TOP_APPS_SHOWN = 5
 TOP_TERMS_SHOWN = 8
+FEATURE_GAP_CSV = DASHBOARD_DIR / "focus_bear_feature_gap.csv"
+PRICING_APPS_CSV = DASHBOARD_DIR / "pricing_apps.csv"
+COMMON_FEATURE_SHARE = 0.25
+DIRECT_COMPETITOR_TYPE_NAMES = [app_type.value for app_type in DIRECT_COMPETITOR_TYPES]
 
 # Results of one-off validation runs; update the row when its check is re-run.
 EVIDENCE_QUALITY = pd.DataFrame(
@@ -35,10 +41,14 @@ EVIDENCE_QUALITY = pd.DataFrame(
          "data/labels/complaint_analysis_agreement_report.md"),
         ("ND keyword detection", "199 of 200 flagged reviews are real mentions", "Hand-read random sample; recall not measured",
          "docs/nd_detection_validation.md"),
-        ("Feature keyword rules", "76% agreement, kappa 0.52", "72 surviving apps hand-coded by Lyngs et al.",
+        ("Four Lyngs clusters (Jev, then Sonnet 5.5)", "92% agreement, kappa 0.84", "188 held-out apps hand-coded by Lyngs et al.",
          "docs/lyngs_comparison.md"),
-        ("Feature LLM extractor", "81% agreement, kappa 0.61", "The same 72 apps",
+        ("26 features (Sonnet 5.5 extractor)", "88% agreement, kappa 0.74", "The same 188 apps, via the four clusters",
          "docs/lyngs_comparison.md"),
+        ("App type and wider mechanisms", "Not checked yet", "Blind review of 146 apps by two people is under way",
+         "docs/blind_review_instructions.md"),
+        ("Focus Bear's own features", "Not checked", "Read from its store listings and website, not from the product",
+         "etl/feature_gap.py"),
     ],
     columns=["Measure", "Checked accuracy", "Checked against", "Details"],
 )
@@ -59,6 +69,30 @@ def bypass_leaders(by_app: pd.DataFrame) -> str:
 
 def distinctive_phrases(terms: pd.DataFrame, sentiment: str) -> str:
     return ", ".join(terms.loc[terms["sentiment"] == sentiment, "term"].head(TOP_TERMS_SHOWN))
+
+
+def render_focus_bear_position() -> None:
+    """Plain-language statements about Focus Bear, shown only once the gap and pricing tables exist."""
+    if not (FEATURE_GAP_CSV.exists() and PRICING_APPS_CSV.exists()):
+        return
+    gap = load_csv(FEATURE_GAP_CSV)
+    missing = gap[~gap["focus_bear_has"] & (gap["share_direct_competitors"] >= COMMON_FEATURE_SHARE)]
+    rare = gap[gap["focus_bear_has"]].nsmallest(TOP_THEMES_SHOWN, "share_direct_competitors")
+    pricing = load_csv(PRICING_APPS_CSV)
+    is_direct = pricing["app_type"].isin(DIRECT_COMPETITOR_TYPE_NAMES) & ~pricing["is_focus_bear"]
+    monthly = pricing.loc[is_direct, "monthly_price"].dropna()
+    own_monthly = pricing.loc[pricing["is_focus_bear"], "monthly_price"].max()
+    st.subheader("Focus Bear against direct competitors")
+    st.markdown(f"""
+- **Common among direct competitors, not in Focus Bear's listings:**
+  {", ".join(f"{row.feature.replace('_', ' ')} ({row.share_direct_competitors:.0%})" for row in missing.itertuples())}.
+- **Focus Bear has, few of them do:**
+  {", ".join(f"{row.feature.replace('_', ' ')} ({row.share_direct_competitors:.0%})" for row in rare.itertuples())}.
+- **Price:** the {len(monthly):,} direct competitors that name a monthly plan charge a median of
+  ${monthly.median():.2f} a month; Focus Bear's listed monthly plans average ${own_monthly:.2f}, and
+  {(monthly > own_monthly).mean():.0%} of them charge more.
+""")
+    st.caption("Direct competitors are blockers, focus timers, habit, planner and ADHD apps. See the Focus Bear vs market and Pricing pages.")
 
 
 def render() -> None:
@@ -86,6 +120,8 @@ def render() -> None:
   In their 1-2 star reviews they over-use: {distinctive_phrases(terms, NEGATIVE)}.
   In their 4-5 star reviews: {distinctive_phrases(terms, POSITIVE)}.
 """)
+
+    render_focus_bear_position()
 
     st.subheader("How far to trust these numbers")
     st.dataframe(EVIDENCE_QUALITY, hide_index=True, width="stretch")

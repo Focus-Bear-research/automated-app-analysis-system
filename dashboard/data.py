@@ -20,6 +20,7 @@ VALIDATION_DIR = PROJECT_ROOT / "data" / "validation"
 
 APPS_CSV = CURATED_DIR / "apps_all_clean.csv"
 COMPETITOR_APPS_CSV = CURATED_DIR / "competitor_apps.csv"
+APP_TAXONOMY_CSV = CURATED_DIR / "app_taxonomy.csv"
 COMPLAINTS_BY_APP_CSV = CURATED_DIR / "competitor_complaints_summary.csv"
 COMPLAINTS_MARKET_CSV = CURATED_DIR / "competitor_complaints_market.csv"
 SURVIVORSHIP_CSV = CURATED_DIR / "survivorship_results.csv"
