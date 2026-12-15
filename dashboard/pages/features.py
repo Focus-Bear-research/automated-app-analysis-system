@@ -16,6 +16,7 @@ FEATURE_FLAGS_CSV = CURATED_DIR / "features_matrix_flags.csv"
 BUILD_COMMAND = "python -m etl.build_feature_matrix"
 MIN_APPS_PER_GROUP = 10
 FEATURE_PRESENT = 1
+EXPORT_FILE_NAME = "feature_matrix.csv"
 
 
 def display_name(feature: str) -> str:
@@ -87,10 +88,14 @@ def render() -> None:
     st.title(TITLE)
     require(FEATURE_FLAGS_CSV, BUILD_COMMAND)
     flags = load_flags()
+    if flags.empty:
+        st.info("No apps match the sidebar filters.")
+        return
+    st.download_button("Download the feature table for these apps (CSV)", flags.to_csv(index=False), EXPORT_FILE_NAME, "text/csv")
     st.info(
-        "Features are detected by keyword rules over each app's store listing and website, so this shows "
-        "what apps **say** they do. Against the hand coding of 72 apps by Lyngs et al. the rules agree "
-        "76% of the time (kappa 0.52): good for blocking, self-tracking and rewards, weak for goal-setting. "
+        "Features are read from each app's store listing and website by Claude Sonnet 5.5, with the four Lyngs "
+        "clusters coded by Jev and Sonnet, so this shows what apps **say** they do. Against the hand coding of 188 "
+        "apps by Lyngs et al. the clusters agree 92% of the time (kappa 0.84) and the features 88% (kappa 0.74). "
         "A missing flag means the listing doesn't mention it, not that the app lacks it. "
         "Details: docs/lyngs_comparison.md."
     )
