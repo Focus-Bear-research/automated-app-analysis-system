@@ -27,8 +27,8 @@ negative,tiimo,31,48,11.79,1881,110224
 negative,help people,41,115,11.67,1881,110224
 negative,audience,30,45,11.66,1881,110224
 negative,targeting,25,19,11.26,1881,110224
-negative,prey,25,22,11.22,1881,110224
 negative,preys,25,15,11.22,1881,110224
+negative,prey,25,22,11.22,1881,110224
 negative,free trial,280,3284,11.21,1881,110224
 negative,overwhelming,55,243,11.18,1881,110224
 negative,treatment,25,27,11.08,1881,110224
@@ -75,7 +75,7 @@ positive,overwhelming,121,240,12.41,6931,150000
 positive,hard,308,1103,12.31,6931,150000
 positive,folks,65,53,12.27,6931,150000
 positive,manage,251,821,12.25,6931,150000
-positive,tiimo,58,39,11.9,6931,150000
 positive,life,1029,5445,11.9,6931,150000
+positive,tiimo,58,39,11.9,6931,150000
 positive,diagnosis,68,10,11.77,6931,150000
 positive,quests,78,109,11.68,6931,150000

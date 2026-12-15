@@ -11,6 +11,7 @@ from llm.app_taxonomy import (
     build_user_prompt,
     classify_apps,
     parse_reply,
+    with_earlier_labels,
 )
 from llm.llm_client import ChatReply, ChatRequest, LlmRequestError, ResponseCache
 from llm.llm_json import LlmParseError
@@ -60,3 +61,21 @@ def test_a_failed_call_leaves_labels_empty_and_records_the_error(tmp_path):
     assert labelled.loc["ok", "mindfulness_relaxation"] == 1
     assert pd.isna(labelled.loc["broken", COL_APP_TYPE])
     assert labelled.loc["broken", COL_ERROR] == "HTTP 400"
+
+
+def test_prompt_includes_the_website_when_there_is_one():
+    prompt = build_user_prompt(Listing("a", "Calm", "guided meditation", website_text="Sleep stories and breathing"), "Health")
+    assert "Sleep stories and breathing" in prompt
+
+
+def test_labels_of_apps_missing_from_a_rerun_are_kept(tmp_path):
+    from llm.app_taxonomy import OUTPUT_COLUMNS
+
+    earlier_csv = tmp_path / "app_taxonomy.csv"
+    pd.DataFrame([{"app_key": "chatbot", "app_type": "not_relevant", "in_scope": 0}, {"app_key": "calm", "app_type": "other", "in_scope": 1}],
+                 columns=OUTPUT_COLUMNS).to_csv(earlier_csv, index=False)
+    rerun = pd.DataFrame([{"app_key": "calm", "app_type": "meditation_wellbeing", "in_scope": 1}], columns=OUTPUT_COLUMNS)
+    merged = with_earlier_labels(rerun, earlier_csv).set_index("app_key")
+    assert merged.loc["chatbot", "app_type"] == "not_relevant"
+    assert merged.loc["calm", "app_type"] == "meditation_wellbeing"
+    assert len(merged) == 2

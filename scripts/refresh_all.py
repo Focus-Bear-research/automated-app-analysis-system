@@ -80,9 +80,11 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
     if not args.classify_complaints:
         complaints.append("--summary-only")
 
-    # The app-type labels decide which apps are relevant at all, so they come before everything that reads the app list.
+    # The app-type labels decide which apps are relevant at all. They read the website text, so they run
+    # straight after the website scrape and before everything else that reads the app list.
     taxonomy_steps = [
-        Step(STEP_APP_TAXONOMY, python_module("llm.app_taxonomy", "--apps", APPS_CLEAN_CSV, "--out", APP_TAXONOMY_CSV)),
+        Step(STEP_APP_TAXONOMY, python_module("llm.app_taxonomy", "--apps", APPS_CLEAN_CSV, "--web", WEBSITES_CSV,
+                                              "--out", APP_TAXONOMY_CSV)),
         Step(STEP_APP_SCOPE, python_module("etl.app_scope", "--apps", APPS_CLEAN_CSV, "--dropped", APPS_DROPPED_CSV,
                                            "--taxonomy", APP_TAXONOMY_CSV)),
     ] if args.use_llm else []
@@ -91,9 +93,9 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
         Step(STEP_NORMALIZE, python_script("etl/normalize_apps.py", "--in", FULL_DUMP_JSONL, "--out", APPS_ALL_CSV)),
         Step(STEP_CLEAN, python_module("etl.clean_apps", "--in", APPS_ALL_CSV, "--out", APPS_CLEAN_CSV,
                                        "--out-dropped", APPS_DROPPED_CSV)),
-        *taxonomy_steps,
         Step(STEP_WEBSITES, python_module("etl.scrape_websites", "--apps", APPS_CLEAN_CSV, "--out", WEBSITES_CSV,
                                           "--resume")),
+        *taxonomy_steps,
         Step(STEP_REVIEWS, python_module(
             "scrapers.reviews_pipeline", "all", "--in", APPS_CLEAN_CSV, "--out-csv", REVIEWS_LATEST_CSV,
             "--stores", args.stores, "--countries", args.countries, "--langs", args.langs,
@@ -105,7 +107,7 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
         steps.append(Step(STEP_FEATURES_LLM, python_module(
             "llm.feature_llm", "--apps", APPS_CLEAN_CSV, "--web", WEBSITES_CSV, "--out", FEATURES_LLM_CSV, "--resume")))
         steps.append(Step(STEP_FEATURES_LYNGS_CODER, python_module(
-            "llm.lyngs_coder", "--apps", APPS_CLEAN_CSV, "--out", FEATURES_LYNGS_CODER_CSV,
+            "llm.lyngs_coder", "--apps", APPS_CLEAN_CSV, "--web", WEBSITES_CSV, "--out", FEATURES_LYNGS_CODER_CSV,
             "--jev-first", "--provider", LYNGS_CODER_PROVIDER)))
     steps += [
         Step(STEP_FEATURE_MATRIX, python_module("etl.build_feature_matrix", "--in-dir", CURATED_DIR,
