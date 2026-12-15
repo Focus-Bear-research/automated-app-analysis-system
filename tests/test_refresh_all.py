@@ -10,6 +10,7 @@ from scripts.refresh_all import (
     STEP_PRICING,
     STEP_PRICING_SUMMARY,
     STEP_SCRAPE,
+    STEP_SURVIVAL_MODEL,
     build_steps,
     main,
     parse_args,
@@ -36,7 +37,8 @@ def test_paid_steps_can_be_switched_on():
 
 def test_from_starts_midway_and_skip_removes_steps():
     assert step_names("--from", STEP_FEATURES, "--skip", STEP_COMPLAINTS) == [
-        STEP_FEATURES, STEP_FEATURE_MATRIX, STEP_DASHBOARD, STEP_PRICING, STEP_PRICING_SUMMARY, STEP_FEATURE_GAP]
+        STEP_FEATURES, STEP_FEATURE_MATRIX, STEP_DASHBOARD, STEP_PRICING, STEP_PRICING_SUMMARY, STEP_FEATURE_GAP,
+        STEP_SURVIVAL_MODEL]
 
 
 def test_only_runs_just_those_steps():

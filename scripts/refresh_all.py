@@ -48,6 +48,7 @@ STEP_DASHBOARD = "dashboard"
 STEP_PRICING = "pricing"
 STEP_PRICING_SUMMARY = "pricing-summary"
 STEP_FEATURE_GAP = "feature-gap"
+STEP_SURVIVAL_MODEL = "survival-model"
 
 DEFAULT_STORES = "play,ios"
 DEFAULT_COUNTRIES = "au,us"
@@ -117,6 +118,7 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
         Step(STEP_PRICING, python_module("scrapers.pricing")),
         Step(STEP_PRICING_SUMMARY, python_module("etl.pricing_summary")),
         Step(STEP_FEATURE_GAP, python_module("etl.feature_gap")),
+        Step(STEP_SURVIVAL_MODEL, python_module("etl.survival_model")),
     ]
     return steps
 

@@ -6,7 +6,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from dashboard.data import LYNGS_2018_SNAPSHOT_CSV, SURVIVORSHIP_CSV, load_csv, require
+from dashboard.data import DASHBOARD_DIR, LYNGS_2018_SNAPSHOT_CSV, SURVIVORSHIP_CSV, load_csv, require
 from etl.survivorship import (
     ALL_STORES,
     COLUMN_MONTHS_SINCE_UPDATE,
@@ -27,6 +27,7 @@ from etl.survivorship import (
     with_months_since_update,
 )
 
+SURVIVAL_ADJUSTED_CSV = DASHBOARD_DIR / "survival_adjusted.csv"
 TITLE = "Survivorship"
 RECHECK_COMMAND = "python scripts/survivorship_scraper.py"
 STATUS_UNKNOWN = "Unknown"
@@ -183,6 +184,33 @@ def render_app_list(apps: pd.DataFrame) -> None:
     )
 
 
+def render_adjusted() -> None:
+    if not SURVIVAL_ADJUSTED_CSV.exists():
+        return
+    st.subheader("Holding store, popularity and upkeep equal")
+    adjusted = load_csv(SURVIVAL_ADJUSTED_CSV)
+    st.dataframe(
+        adjusted[["feature", "apps_with_feature", "survival_with", "survival_without", "odds_ratio", "odds_ratio_low",
+                  "odds_ratio_high", "p_value"]],
+        hide_index=True, width="stretch",
+        column_config={
+            "feature": "Feature (2019 coding)", "apps_with_feature": "Apps with it",
+            "survival_with": st.column_config.NumberColumn("Survival with it", format="percent"),
+            "survival_without": st.column_config.NumberColumn("Survival without it", format="percent"),
+            "odds_ratio": st.column_config.NumberColumn("Adjusted odds ratio", format="%.2f"),
+            "odds_ratio_low": st.column_config.NumberColumn("Low", format="%.2f"),
+            "odds_ratio_high": st.column_config.NumberColumn("High", format="%.2f"),
+            "p_value": st.column_config.NumberColumn("p", format="%.2f"),
+        },
+    )
+    st.caption(
+        "One logistic regression per feature: survived to today against the feature, the store, the number of "
+        "ratings in 2018 and months since the last update in 2018. An odds ratio above 1 means apps with the "
+        "feature were more likely to survive than otherwise similar apps; an interval that includes 1 means the "
+        "data cannot tell. With about 30 features tested, one or two would fall below p = 0.05 by chance alone."
+    )
+
+
 def render() -> None:
     st.title(TITLE)
     require(SURVIVORSHIP_CSV, RECHECK_COMMAND)
@@ -197,6 +225,7 @@ def render() -> None:
         render_2018_signals(apps)
         st.divider()
     render_feature_ranking(apps)
+    render_adjusted()
     render_by_feature(apps)
     st.divider()
     render_app_list(apps)
