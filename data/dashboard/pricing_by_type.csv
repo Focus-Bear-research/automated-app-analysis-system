@@ -1,0 +1,9 @@
+app_type,apps,share_fully_free,share_paid_download,median_highest_purchase,median_monthly_price,apps_with_monthly_price,median_yearly_price,apps_with_yearly_price,share_with_lifetime_option,median_pricing_complaint_share,mean_stars
+meditation_wellbeing,112,0.0804,0.0089,89.99,11.99,36,59.99,39,0.1161,0.42,4.7045
+app_blocker,74,0.0541,0.027,59.99,8.49,23,42.49,26,0.1757,0.273,4.3669
+habit_routine,69,0.029,0.0145,44.99,4.99,22,29.99,26,0.2754,0.4255,4.5376
+focus_timer,66,0.0303,0.0303,27.99,3.99,20,19.99,21,0.197,0.111,4.6029
+parental_control,51,0.0784,0.0,79.99,9.99,16,59.99,18,0.0196,,4.2118
+planner_todo,46,0.1304,0.0435,49.99,6.99,11,45.74,8,0.0652,0.247,4.5613
+other,25,0.16,0.0,19.99,3.99,3,9.99,3,0.12,,4.636
+adhd,22,0.0455,0.0,119.99,19.99,4,59.99,4,0.0455,0.5835,4.2944
