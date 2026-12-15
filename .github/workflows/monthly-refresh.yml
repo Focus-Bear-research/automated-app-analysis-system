@@ -45,7 +45,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           git commit -am "Monthly data refresh $(date -u +%Y-%m-%d)"
-          git push origin "$branch"
-          gh pr create --base main --head "$branch" \
+          # The branch belongs to this workflow, so a second run on the same day replaces it.
+          git push --force origin "$branch"
+          if ! gh pr create --base main --head "$branch" \
             --title "Monthly data refresh $(date -u +%Y-%m-%d)" \
-            --body "Automated re-check of Lyngs app survival and competitor pricing, with the tables derived from them. Review the diff before merging: a large drop in apps with known pricing usually means a store changed its page."
+            --body "Automated re-check of Lyngs app survival and competitor pricing, with the tables derived from them. Review the diff before merging: a large drop in apps with known pricing usually means a store changed its page."; then
+            # Repositories can forbid Actions from opening pull requests; the data is on the branch either way.
+            echo "::warning::Could not open a pull request. Open one from branch $branch, or allow it under Settings > Actions > General > Workflow permissions."
+            echo "Data refreshed on branch \`$branch\`: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/new/$branch" >> "$GITHUB_STEP_SUMMARY"
+          fi
