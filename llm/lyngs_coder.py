@@ -16,7 +16,7 @@ stays unseen):
 
 The pipeline's coder is Jev first, then Sonnet 5.5 for the apps Jev is unsure about:
 
-    python -m llm.lyngs_coder --jev-first --provider claude-cli --apps ... --out ...
+    python -m llm.lyngs_coder --jev-first --apps ... --out ...
 
 Jev (``llm/jev_client.py``) answers the four cluster questions with a
 probability for a fraction of a cent per app. An app goes to the chat model
@@ -28,8 +28,9 @@ tables in docs/lyngs_comparison.md):
     Jev first, gpt-5.5 for unsure apps     91.0%  kappa 0.81
     Jev first, Sonnet 5.5 for unsure apps  92.3%  kappa 0.84
 
-``--provider claude-cli`` calls the local ``claude`` CLI, so it needs a Claude
-Code login and no API key; ``bedrock`` (the default) and ``openai`` also work.
+The chat model is called through the local ``claude`` CLI (the default
+provider), so it needs a Claude Code login and no API key; ``--provider bedrock``
+also works. OpenAI is not supported: the gpt-5.5 rows are kept as a record.
 The chat model's examples include the coders' one-line summary of each tool.
 The gpt-5.5 rows were measured before that was added, so their cached replies
 no longer replay; their predictions are kept in data/validation/.
@@ -81,7 +82,6 @@ from llm.llm_client import (
     TokenMeter,
     complete,
     make_sender,
-    read_base_url,
 )
 from llm.llm_json import LlmParseError, extract_json_object
 
@@ -411,7 +411,6 @@ def main() -> None:
     parser.add_argument("--example-count", type=int, default=DEFAULT_EXAMPLE_COUNT)
     parser.add_argument("--provider", choices=PROVIDERS, default=DEFAULT_PROVIDER)
     parser.add_argument("--model", help="defaults to the provider's default model")
-    parser.add_argument("--base-url", default=read_base_url())
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     parser.add_argument("--jev-first", action="store_true",
                         help="ask Jev first and send only the apps it is unsure about to the chat model")
@@ -421,7 +420,7 @@ def main() -> None:
     args = parser.parse_args()
 
     model = args.model or DEFAULT_MODEL_BY_PROVIDER[args.provider]
-    meter = TokenMeter(make_sender(args.provider, args.base_url))
+    meter = TokenMeter(make_sender(args.provider))
     apps = pd.read_csv(args.apps)
     example_listings = pd.read_csv(args.examples)
     examples = load_examples(example_listings[in_fold(example_listings[COL_APP_KEY], args.examples_fold)],

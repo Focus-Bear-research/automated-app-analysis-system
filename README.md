@@ -42,7 +42,7 @@ git lfs install && git lfs pull
 | `complaints` | `scripts/analyze_competitor_complaints.py` | `data/curated/competitor_complaints_*.csv` |
 | `dashboard` | `etl.build_dashboard_tables` | `data/dashboard/*` |
 
-Steps that call a paid API are off by default: `--use-llm` calls AWS Bedrock (set `AWS_PROFILE`, run `aws sso login`; each run prints the tokens it used; `--provider openai` with `OPENAI_API_KEY` is still available on the two LLM modules; the Lyngs coder step runs `llm.lyngs_coder --jev-first --provider claude-cli`, which needs `TYPESAFE_AI_API_KEY` for Jev and a Claude Code login for Sonnet 5.5, and no Bedrock), and
+Steps that call a model are off by default: `--use-llm` labels features with Claude Sonnet 5.5 through the local `claude` CLI (needs a Claude Code login; no API key, and each run prints the tokens it used) and with Jev (`TYPESAFE_AI_API_KEY`). `--provider bedrock` is the alternative on a machine without that login. OpenAI is not used anywhere. And
 `--classify-complaints` needs `TYPESAFE_API_KEY` (Jev).
 
 ## The review corpus
@@ -59,7 +59,7 @@ flags reviews that mention an ND condition (`etl/nd_detection.py`); and detects 
 | Sentiment | Star rating (`etl/sentiment.py`) | 89% agreement with hand labels on 150 multilingual reviews; VADER scored 32% | `docs/sentiment_validation.md` |
 | Complaint themes | Jev (`etl/complaint_themes.py`) | 82% agreement, kappa 0.77, on 100 hand-labelled reviews | `data/labels/complaint_analysis_agreement_report.md` |
 | ND mentions | Keyword rules (`etl/nd_detection.py`) | 199 of 200 randomly sampled flagged reviews are real mentions; recall not measured | `docs/nd_detection_validation.md` |
-| Features | Keyword rules over listings (`llm/feature_flags.py`) | Against the Lyngs hand coding on 188 held-out apps (2018 listings): keyword rules 79% agreement, kappa 0.56; LLM extractor 85%, kappa 0.68; Lyngs coder (`llm/lyngs_coder.py`, the study's codebook plus its most similar coded apps as examples) 91%, kappa 0.82. The pipeline runs it as Jev first, then Sonnet 5.5 for the 41% of apps Jev is unsure about: 92%, kappa 0.84 (Jev alone: 90%, kappa 0.80). On the 72 surviving apps: keyword rules 79%, kappa 0.58; LLM extractor 84%, kappa 0.67 | `docs/lyngs_comparison.md`, `docs/feature_validation.md` |
+| Features | Keyword rules over listings (`llm/feature_flags.py`) | Against the Lyngs hand coding on 188 held-out apps (2018 listings): keyword rules 79% agreement, kappa 0.56; LLM extractor (Sonnet 5.5) 88%, kappa 0.74; Lyngs coder (`llm/lyngs_coder.py`, the study's codebook plus its most similar coded apps as examples) 91%, kappa 0.82. The pipeline runs it as Jev first, then Sonnet 5.5 for the 41% of apps Jev is unsure about: 92%, kappa 0.84 (Jev alone: 90%, kappa 0.80). On the 72 surviving apps: keyword rules 79%, kappa 0.58; LLM extractor 85%, kappa 0.71 | `docs/lyngs_comparison.md`, `docs/feature_validation.md` |
 | App survival | One rule per store (`scripts/survivorship_scraper.py`) | Spot-checked against live store pages | - |
 | 2018 baseline for the Lyngs apps | The study's own store scrape from OSF (`scripts/build_lyngs_2018_snapshot.py`) | All 380 apps matched by store id | - |
 

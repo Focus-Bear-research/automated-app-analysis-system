@@ -59,7 +59,6 @@ from llm.llm_client import (
     TokenMeter,
     complete,
     make_sender,
-    read_base_url,
 )
 from llm.llm_json import LlmParseError, extract_json_object
 
@@ -432,7 +431,7 @@ def append_as_labelled(out_csv: Path, model: str, pending: list[AppContext], lab
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="LLM feature extraction against llm/taxonomy.yml (Bedrock or OpenAI-compatible).")
+    parser = argparse.ArgumentParser(description="LLM feature extraction against llm/taxonomy.yml.")
     parser.add_argument("--apps", required=True, type=Path)
     parser.add_argument("--web", default=None, type=Path, help="Optional website text CSV.")
     parser.add_argument("--reviews", default=None, type=Path, help="Optional reviews CSV (small fixed sample per app).")
@@ -440,7 +439,6 @@ def main() -> None:
     parser.add_argument("--taxonomy", default=DEFAULT_TAXONOMY_PATH, type=Path)
     parser.add_argument("--provider", choices=PROVIDERS, default=DEFAULT_PROVIDER)
     parser.add_argument("--model", help="defaults to the provider's default model")
-    parser.add_argument("--base-url", default=read_base_url())
     parser.add_argument("--cache-dir", default=DEFAULT_CACHE_DIR, type=Path, help="Raw reply cache directory.")
     parser.add_argument("--resume", action="store_true", help="Keep existing rows; only label unfinished apps.")
     parser.add_argument("--limit", type=int, default=None, help="Label at most this many apps.")
@@ -453,7 +451,7 @@ def main() -> None:
         print(build_user_prompt(taxonomy, contexts[0]) if contexts else "[llm-features] no apps")
         return
     model = args.model or DEFAULT_MODEL_BY_PROVIDER[args.provider]
-    meter = TokenMeter(make_sender(args.provider, args.base_url))
+    meter = TokenMeter(make_sender(args.provider))
     run_labelling(contexts, taxonomy, model, meter, ResponseCache(args.cache_dir), args.out, args.resume)
     print(f"[llm-features] {model}: {meter.summary()}")
 

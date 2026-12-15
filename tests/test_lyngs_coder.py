@@ -11,7 +11,6 @@ from llm.llm_client import (
     LlmRequestError,
     LlmTransientError,
     ResponseCache,
-    build_payload,
 )
 from llm.llm_json import LlmParseError
 from llm.lyngs_coder import (
@@ -183,17 +182,6 @@ def test_a_jev_failure_falls_back_to_the_chat_model(tmp_path):
     assert len(chat_calls) == 1
     assert (coded["model"] == MODEL).all()
     assert (coded[COL_ERROR] == "").all()
-
-
-def test_reasoning_models_get_no_temperature():
-    for reasoning_model in ("gpt-5.5-2026-04-23", "gpt-6.2-sol"):
-        reasoning_payload = build_payload(ChatRequest(reasoning_model, "system", "user"))
-        assert "temperature" not in reasoning_payload
-        assert "max_tokens" not in reasoning_payload
-        assert "max_completion_tokens" in reasoning_payload
-    chat_payload = build_payload(ChatRequest("gpt-4.1-mini-2025-04-14", "system", "user"))
-    assert chat_payload["temperature"] == 0.0
-    assert "max_tokens" in chat_payload
 
 
 SUMMARISED = CodedExample(BLOCKER.listing, BLOCKER.sub_features, summary="blocks sites; shows an angry face when blocked")

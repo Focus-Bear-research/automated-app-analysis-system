@@ -1,7 +1,8 @@
-"""Chat client for AWS Bedrock (default) or an OpenAI-compatible API, with
-retries and an on-disk cache.
+"""Chat client for Claude, with retries and an on-disk cache.
 
-Bedrock calls go through the Converse API with the standard AWS credential
+The default provider is the local Claude Code CLI (``claude -p``), which uses
+the machine's Claude login: no API key, and nothing billed to an API account.
+AWS Bedrock is the alternative for machines without that login. Bedrock calls go through the Converse API with the standard AWS credential
 chain (set ``AWS_PROFILE`` and run ``aws sso login``), so no API key is stored.
 
 Every successful raw reply is cached under a hash of (model, system prompt,
@@ -22,25 +23,19 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-import httpx
 from tenacity import Retrying, retry_if_exception_type, stop_after_attempt, wait_exponential
 
-# Pinned snapshot, not the floating "gpt-4.1-mini" alias, so labels do not
-# drift when the provider updates the alias.
-DEFAULT_MODEL = "gpt-4.1-mini-2025-04-14"
 PROVIDER_BEDROCK = "bedrock"
-PROVIDER_OPENAI = "openai"
 # The local Claude Code CLI in print mode: uses the machine's Claude login, so
 # it needs no API key and bills the Claude plan, not an API account.
 PROVIDER_CLAUDE_CLI = "claude-cli"
-PROVIDERS: tuple[str, ...] = (PROVIDER_BEDROCK, PROVIDER_OPENAI, PROVIDER_CLAUDE_CLI)
-DEFAULT_PROVIDER = PROVIDER_BEDROCK
+PROVIDERS: tuple[str, ...] = (PROVIDER_CLAUDE_CLI, PROVIDER_BEDROCK)
+DEFAULT_PROVIDER = PROVIDER_CLAUDE_CLI
 # Cross-region inference profile, as used by the systematic-review pipeline.
 DEFAULT_BEDROCK_MODEL = "us.anthropic.claude-sonnet-4-6"
 DEFAULT_CLAUDE_CLI_MODEL = "claude-sonnet-5-5"
 DEFAULT_MODEL_BY_PROVIDER: dict[str, str] = {
     PROVIDER_BEDROCK: DEFAULT_BEDROCK_MODEL,
-    PROVIDER_OPENAI: DEFAULT_MODEL,
     PROVIDER_CLAUDE_CLI: DEFAULT_CLAUDE_CLI_MODEL,
 }
 CLAUDE_CLI_EXECUTABLE = "claude"
@@ -62,23 +57,12 @@ BEDROCK_TRANSIENT_ERROR_CODES: frozenset[str] = frozenset({
     "ThrottlingException", "ServiceUnavailableException", "ModelTimeoutException", "InternalServerException",
     "ModelNotReadyException",
 })
-API_KEY_ENV_VAR = "OPENAI_API_KEY"
-BASE_URL_ENV_VAR = "OPENAI_BASE_URL"
-DEFAULT_BASE_URL = "https://api.openai.com"
-CHAT_COMPLETIONS_PATH = "/v1/chat/completions"
 DEFAULT_CACHE_DIR = Path("data/cache/llm_responses")
 
 TEMPERATURE = 0.0
-# Best-effort determinism on providers that honour it.
-SEED = 20260101
 # 24 features x (flag + short quote) fits comfortably; the old limit of 400
 # truncated replies mid-JSON.
 MAX_OUTPUT_TOKENS = 3000
-# Reasoning models reject a temperature and spend output tokens on thinking
-# before the answer, so they get their own limit and no sampling settings.
-REASONING_MODEL_PREFIXES: tuple[str, ...] = ("gpt-5", "gpt-6", "o3")
-MAX_REASONING_OUTPUT_TOKENS = 12000
-REQUEST_TIMEOUT_SECONDS = 120.0
 
 MAX_ATTEMPTS = 5
 BACKOFF_MULTIPLIER_SECONDS = 2.0
@@ -87,7 +71,6 @@ HTTP_TOO_MANY_REQUESTS = 429
 HTTP_SERVER_ERROR_MIN = 500
 
 FINISH_REASON_LENGTH = "length"
-RESPONSE_FORMAT_JSON = {"type": "json_object"}
 CACHE_FILE_SUFFIX = ".json"
 
 
@@ -125,14 +108,6 @@ class ChatReply:
 SendChat = Callable[[ChatRequest], ChatReply]
 
 
-def read_api_key() -> str:
-    return os.environ.get(API_KEY_ENV_VAR, "")
-
-
-def read_base_url() -> str:
-    return os.environ.get(BASE_URL_ENV_VAR, DEFAULT_BASE_URL)
-
-
 class ResponseCache:
     """One JSON file per request hash."""
 
@@ -156,51 +131,8 @@ class ResponseCache:
         self._path(request.cache_key()).write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def is_reasoning_model(model: str) -> bool:
-    return model.startswith(REASONING_MODEL_PREFIXES)
-
-
-def build_payload(request: ChatRequest) -> dict[str, object]:
-    payload: dict[str, object] = {
-        "model": request.model,
-        "messages": [
-            {"role": "system", "content": request.system_prompt},
-            {"role": "user", "content": request.user_prompt},
-        ],
-        "response_format": RESPONSE_FORMAT_JSON,
-    }
-    if is_reasoning_model(request.model):
-        return {**payload, "max_completion_tokens": MAX_REASONING_OUTPUT_TOKENS}
-    return {**payload, "temperature": TEMPERATURE, "seed": SEED, "max_tokens": MAX_OUTPUT_TOKENS}
-
-
 def is_transient_status(status_code: int) -> bool:
     return status_code == HTTP_TOO_MANY_REQUESTS or status_code >= HTTP_SERVER_ERROR_MIN
-
-
-def parse_api_response(response: httpx.Response) -> ChatReply:
-    if is_transient_status(response.status_code):
-        raise LlmTransientError(f"HTTP {response.status_code}")
-    if response.is_error:
-        raise LlmRequestError(f"HTTP {response.status_code}: {response.text[:200]}")
-    try:
-        body = response.json()
-        choice = body["choices"][0]
-        usage = body.get("usage") or {}
-        return ChatReply(text=choice["message"]["content"] or "", finish_reason=choice.get("finish_reason") or "",
-                         input_tokens=usage.get("prompt_tokens", 0), output_tokens=usage.get("completion_tokens", 0))
-    except (ValueError, KeyError, IndexError, TypeError) as error:
-        raise LlmRequestError(f"unexpected API response shape: {error}") from error
-
-
-def post_chat_once(request: ChatRequest, api_key: str, base_url: str) -> ChatReply:
-    url = base_url.rstrip("/") + CHAT_COMPLETIONS_PATH
-    headers = {"Authorization": f"Bearer {api_key}"}
-    try:
-        response = httpx.post(url, headers=headers, json=build_payload(request), timeout=REQUEST_TIMEOUT_SECONDS)
-    except httpx.TransportError as error:
-        raise LlmTransientError(f"network error: {error}") from error
-    return parse_api_response(response)
 
 
 def retry_transient_failures() -> Retrying:
@@ -210,16 +142,6 @@ def retry_transient_failures() -> Retrying:
         stop=stop_after_attempt(MAX_ATTEMPTS),
         reraise=True,
     )
-
-
-def make_http_sender(api_key: str, base_url: str) -> SendChat:
-    """A sender that retries transient failures with exponential backoff."""
-    retrying = retry_transient_failures()
-
-    def send(request: ChatRequest) -> ChatReply:
-        return retrying(post_chat_once, request, api_key, base_url)
-
-    return send
 
 
 def build_converse_arguments(request: ChatRequest) -> dict[str, Any]:
@@ -326,16 +248,10 @@ def make_claude_cli_sender() -> SendChat:
     return lambda request: retrying(run_claude_cli_once, request)
 
 
-def make_sender(provider: str, base_url: str) -> SendChat:
-    """The sender for a provider. Exits with a clear message when OpenAI is chosen without a key."""
+def make_sender(provider: str) -> SendChat:
     if provider == PROVIDER_BEDROCK:
         return make_bedrock_sender(make_bedrock_client(read_bedrock_region()))
-    if provider == PROVIDER_CLAUDE_CLI:
-        return make_claude_cli_sender()
-    api_key = read_api_key()
-    if not api_key:
-        raise SystemExit(f"{API_KEY_ENV_VAR} is not set")
-    return make_http_sender(api_key, base_url)
+    return make_claude_cli_sender()
 
 
 @dataclass

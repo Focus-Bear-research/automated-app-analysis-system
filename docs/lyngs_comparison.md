@@ -41,21 +41,21 @@ after looking at the development half, so the held-out half is again the figure 
 
 | feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| block_removal | 188 | 128 | 24 | 12 | 24 | 0.842 | 0.914 | 0.451 | 0.809 | 0.745 |
-| goal_advancement | 188 | 45 | 13 | 16 | 114 | 0.776 | 0.738 | 0.644 | 0.846 | 0.676 |
-| reward_punishment | 188 | 24 | 4 | 16 | 144 | 0.857 | 0.6 | 0.643 | 0.894 | 0.787 |
-| self_tracking | 188 | 58 | 20 | 11 | 99 | 0.744 | 0.841 | 0.655 | 0.835 | 0.633 |
-| ALL | 752 | 255 | 61 | 55 | 381 | 0.807 | 0.823 | 0.683 | 0.846 | 0.588 |
+| block_removal | 188 | 134 | 14 | 6 | 34 | 0.905 | 0.957 | 0.704 | 0.894 | 0.745 |
+| goal_advancement | 188 | 51 | 13 | 10 | 114 | 0.797 | 0.836 | 0.724 | 0.878 | 0.676 |
+| reward_punishment | 188 | 25 | 0 | 15 | 148 | 1.0 | 0.625 | 0.724 | 0.92 | 0.787 |
+| self_tracking | 188 | 62 | 29 | 7 | 90 | 0.681 | 0.899 | 0.614 | 0.809 | 0.633 |
+| ALL | 752 | 272 | 56 | 38 | 386 | 0.829 | 0.877 | 0.744 | 0.875 | 0.588 |
 
 ### Development half (179 apps)
 
 | feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| block_removal | 179 | 127 | 15 | 11 | 26 | 0.894 | 0.92 | 0.574 | 0.855 | 0.771 |
-| goal_advancement | 179 | 40 | 11 | 29 | 99 | 0.784 | 0.58 | 0.504 | 0.777 | 0.615 |
-| reward_punishment | 179 | 22 | 5 | 18 | 134 | 0.815 | 0.55 | 0.581 | 0.872 | 0.777 |
-| self_tracking | 179 | 62 | 24 | 9 | 84 | 0.721 | 0.873 | 0.628 | 0.816 | 0.603 |
-| ALL | 716 | 251 | 55 | 67 | 343 | 0.82 | 0.789 | 0.654 | 0.83 | 0.556 |
+| block_removal | 179 | 128 | 9 | 10 | 32 | 0.934 | 0.928 | 0.702 | 0.894 | 0.771 |
+| goal_advancement | 179 | 48 | 8 | 21 | 102 | 0.857 | 0.696 | 0.646 | 0.838 | 0.615 |
+| reward_punishment | 179 | 21 | 1 | 19 | 138 | 0.955 | 0.525 | 0.617 | 0.888 | 0.777 |
+| self_tracking | 179 | 62 | 22 | 9 | 86 | 0.738 | 0.873 | 0.649 | 0.827 | 0.603 |
+| ALL | 716 | 259 | 40 | 59 | 358 | 0.866 | 0.814 | 0.718 | 0.862 | 0.556 |
 
 ## Lyngs coder on the 2018 listings
 
@@ -126,11 +126,11 @@ half above, so this table is partly in-sample.
 
 | feature | n_scored | tp | fp | fn | tn | precision | recall | kappa | accuracy | baseline_majority_accuracy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| block_removal | 72 | 49 | 7 | 8 | 8 | 0.875 | 0.86 | 0.384 | 0.792 | 0.792 |
-| goal_advancement | 72 | 19 | 7 | 8 | 38 | 0.731 | 0.704 | 0.552 | 0.792 | 0.625 |
-| reward_punishment | 72 | 14 | 2 | 2 | 54 | 0.875 | 0.875 | 0.839 | 0.944 | 0.778 |
-| self_tracking | 72 | 32 | 8 | 5 | 27 | 0.8 | 0.865 | 0.638 | 0.819 | 0.514 |
-| ALL | 288 | 114 | 24 | 23 | 127 | 0.826 | 0.832 | 0.673 | 0.837 | 0.524 |
+| block_removal | 72 | 48 | 5 | 9 | 10 | 0.906 | 0.842 | 0.463 | 0.806 | 0.792 |
+| goal_advancement | 72 | 21 | 6 | 6 | 39 | 0.778 | 0.778 | 0.644 | 0.833 | 0.625 |
+| reward_punishment | 72 | 13 | 1 | 3 | 55 | 0.929 | 0.812 | 0.832 | 0.944 | 0.778 |
+| self_tracking | 72 | 34 | 9 | 3 | 26 | 0.791 | 0.919 | 0.665 | 0.833 | 0.514 |
+| ALL | 288 | 116 | 21 | 21 | 130 | 0.847 | 0.847 | 0.708 | 0.854 | 0.524 |
 
 Limits: the study coded what an app *does* (from using it) while we read what its listing
 *says*, so features a listing never mentions (a blocker's praise or blame messages, for
