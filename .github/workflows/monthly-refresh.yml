@@ -1,0 +1,51 @@
+name: Monthly data refresh
+
+# Re-checks the things that go stale without anyone noticing and need no model
+# or browser: which Lyngs apps are still listed, what every app charges, and
+# the tables derived from them. Results arrive as a pull request, never as a
+# direct commit, so a bad scrape cannot reach main unreviewed.
+#
+# The full pipeline (store scrape, reviews, Sonnet and Jev labelling) is not
+# run here: it needs a Claude Code login and a browser, so it is run by hand
+# with `python scripts/refresh_all.py --use-llm`.
+
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Re-check which Lyngs apps are still listed
+        run: python scripts/survivorship_scraper.py
+      - name: Refresh pricing and the tables built from it
+        run: python scripts/refresh_all.py --only pricing pricing-summary feature-gap survival-model
+      - name: Open a pull request if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          branch="data/refresh-$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -am "Monthly data refresh $(date -u +%Y-%m-%d)"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Monthly data refresh $(date -u +%Y-%m-%d)" \
+            --body "Automated re-check of Lyngs app survival and competitor pricing, with the tables derived from them. Review the diff before merging: a large drop in apps with known pricing usually means a store changed its page."

@@ -93,3 +93,10 @@ docs/                  validation write-ups and the original project reports
 
 - **Lyngs clusters** (block/removal, self-tracking, goal advancement, reward/punishment): the study's own scheme, coded by `llm/lyngs_coder.py`, and what the survivorship analysis uses.
 - **App type and extended mechanisms** (`llm/app_taxonomy.py`): what kind of app it is (blocker, focus timer, habit, planner, meditation, parental control, ADHD, other, not relevant) and seven mechanisms the Lyngs clusters have no word for (planning, habit building, mindfulness, mood journaling, social accountability, coaching, external supervision). These have no hand-coded ground truth yet; the blind review (`docs/blind_review_instructions.md`) is what checks them.
+
+## Refresh cadence
+
+- **Monthly, automatic:** `.github/workflows/monthly-refresh.yml` re-checks which Lyngs apps are still listed and what every app charges, rebuilds the tables derived from them, and opens a pull request with the changes. It can also be started by hand from the Actions tab.
+- **By hand, when a fresh picture is wanted:** `python scripts/refresh_all.py --use-llm` on a machine with a Claude Code login and `TYPESAFE_AI_API_KEY`. This is the full scrape, review collection and Sonnet/Jev labelling, which cannot run in GitHub Actions.
+
+The dashboard sidebar shows the date of the newest review and of the last store-listing check.
