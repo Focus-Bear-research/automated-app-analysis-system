@@ -61,3 +61,21 @@ def test_a_failed_fetch_is_recorded_as_unknown_with_the_error(monkeypatch):
 
 def test_chrome_extensions_are_unknown_not_free():
     assert pricing_row("cws:abc", "chromews")["pricing_model"] == MODEL_UNKNOWN
+
+
+def test_a_failed_fetch_keeps_the_price_an_earlier_run_found():
+    import pandas as pd
+
+    from scrapers.pricing import PRICING_COLUMNS, keep_earlier_where_fetch_failed
+
+    def row(app_key, model, error="", highest=None):
+        return {**{column: None for column in PRICING_COLUMNS}, "app_key": app_key, "pricing_model": model, "error": error,
+                "highest_purchase": highest}
+
+    earlier = pd.DataFrame([row("known", MODEL_FREE_WITH_PURCHASES, highest=9.99), row("never", MODEL_UNKNOWN, "404")])
+    fresh = pd.DataFrame([row("known", MODEL_UNKNOWN, "429"), row("never", MODEL_UNKNOWN, "404"), row("new", MODEL_FREE)])
+    merged = keep_earlier_where_fetch_failed(fresh, earlier).set_index("app_key")
+    assert merged.loc["known", "pricing_model"] == MODEL_FREE_WITH_PURCHASES
+    assert merged.loc["known", "highest_purchase"] == 9.99
+    assert merged.loc["never", "pricing_model"] == MODEL_UNKNOWN
+    assert merged.loc["new", "pricing_model"] == MODEL_FREE

@@ -127,6 +127,21 @@ def pricing_row(app_key: str, store: str) -> dict[str, object]:
     return {"app_key": app_key, "store": store, **pricing}
 
 
+def keep_earlier_where_fetch_failed(fresh: pd.DataFrame, earlier: pd.DataFrame) -> pd.DataFrame:
+    """Where this run could not fetch an app, keep what an earlier run found.
+
+    Stores rate-limit and time out, so without this a known price would flip to
+    unknown and back from one run to the next.
+    """
+    failed = fresh["error"].fillna("") != ""
+    known_earlier = earlier[earlier["pricing_model"] != MODEL_UNKNOWN].set_index("app_key")
+    carried = fresh[failed & fresh["app_key"].isin(known_earlier.index)]
+    replacements = known_earlier.loc[carried["app_key"], [column for column in PRICING_COLUMNS if column != "app_key"]]
+    result = fresh.astype(object)
+    result.loc[carried.index, replacements.columns] = replacements.to_numpy()
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--apps", type=Path, nargs="+", default=[APPS_CSV, OWN_APPS_CSV])
@@ -136,6 +151,8 @@ def main() -> None:
     with ThreadPoolExecutor(MAX_WORKERS) as pool:
         rows = list(pool.map(pricing_row, apps["app_key"], apps["store"]))
     pricing = pd.DataFrame(rows, columns=PRICING_COLUMNS)
+    if args.out.exists():
+        pricing = keep_earlier_where_fetch_failed(pricing, pd.read_csv(args.out))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     pricing.to_csv(args.out, index=False)
     failed = int((pricing["error"].fillna("") != "").sum())
