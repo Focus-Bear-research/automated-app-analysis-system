@@ -52,8 +52,8 @@ COL_EVIDENCE = "evidence"
 COL_SCREENSHOTS_SEEN = "screenshots_seen"
 KEY_PRESENT = "present"
 KEY_SOURCE = "source"
-# Each call reads up to five images, which is slower than a text-only call; more workers hit the CLI's rate limit.
-MAX_WORKERS = 6
+# Each call reads up to five images and takes a couple of minutes, so the run is only bearable with this many at once.
+MAX_WORKERS = 14
 
 
 class FineFeature(StrEnum):
