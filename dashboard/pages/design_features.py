@@ -14,7 +14,7 @@ BUILD_COMMAND = "python -m llm.fine_features --apps data/curated/apps_all_clean.
                 "--out data/curated/features_fine.csv && python -m etl.fine_feature_outcomes"
 REVIEW_CITATION = ("Monge Roffarello & De Russis (2023), Achieving Digital Wellbeing Through Digital Self-control Tools: "
                    "A Systematic Review and Meta-analysis, ACM TOCHI 30(4)")
-FEATURE_COLUMNS = ["feature", "review_section", "focus_bear_has", "apps_with_feature", "share_all_apps", "share_self_control_tools",
+FEATURE_COLUMNS = ["feature", "review_section", "focus_bear_has", "apps_with_feature", "share_of_apps", "share_self_control_tools",
                    "popularity_ratio", "rating_difference", "bypass_difference", "holds_after_correction"]
 
 
@@ -23,15 +23,17 @@ def display_feature(feature: str) -> str:
 
 
 def render_features(outcomes: pd.DataFrame) -> None:
+    scope = st.radio("Compare among", outcomes["scope"].unique(), horizontal=True)
     only_recommended = st.toggle("Only features the review recommends", value=False)
-    shown = outcomes[outcomes["review_section"].notna()] if only_recommended else outcomes
+    shown = outcomes[outcomes["scope"] == scope]
+    shown = shown[shown["review_section"].notna()] if only_recommended else shown
     st.dataframe(
         shown[FEATURE_COLUMNS].assign(feature=shown["feature"].map(display_feature)).sort_values("share_self_control_tools", ascending=False),
         hide_index=True, width="stretch",
         column_config={
             "feature": "Feature", "review_section": "Review section", "focus_bear_has": "Focus Bear has it",
             "apps_with_feature": "Apps with it",
-            "share_all_apps": st.column_config.NumberColumn("Share of all apps", format="percent"),
+            "share_of_apps": st.column_config.NumberColumn("Share of these apps", format="percent"),
             "share_self_control_tools": st.column_config.NumberColumn("Share of blockers and focus timers", format="percent"),
             "popularity_ratio": st.column_config.NumberColumn("Times as many ratings", format="%.2f"),
             "rating_difference": st.column_config.NumberColumn("Stars difference", format="%+.2f"),

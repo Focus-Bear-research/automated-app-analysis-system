@@ -80,7 +80,7 @@ def test_focus_bear_flags_are_reported(tmp_path):
 
 def test_score_is_tested_against_each_outcome_for_both_scopes(tmp_path):
     scores = score_outcomes(write_inputs(tmp_path).assign(bypass_complaint_share=0.1))
-    assert scores["scope"].tolist() == ["all apps"] * 3 + ["self-control tools"] * 3
+    assert scores["scope"].tolist() == ["all apps"] * 3 + ["app blockers"] * 3 + ["self-control tools"] * 3
     popularity = scores.iloc[0]
     assert popularity["effect"] == pytest.approx(10, rel=0.1)
 

@@ -88,13 +88,14 @@ FEATURE_SPECS: dict[FineFeature, FeatureSpec] = {
     FineFeature.CROSS_DEVICE_BLOCKING: FeatureSpec(
         "a block, limit or focus session set once also applies on the user's other devices (phone and computer, or several "
         "phones or computers), through an account or sync. Being sold on several platforms is not enough: the rules or "
-        "sessions must carry across", "7.1.1"),
+        "sessions must carry across. A parent managing a child's phone from their own counts only when the rule covers several of the child's devices", "7.1.1"),
     FineFeature.MULTI_PLATFORM: FeatureSpec(
         "the same product has versions for both a phone or tablet and a computer or browser (for example iOS plus Mac, or "
         "Android plus a Chrome extension), whether or not anything syncs. iPhone plus iPad, or iPhone plus Android, alone does not count", "7.1.1"),
     FineFeature.IN_APP_CONTENT_BLOCKING: FeatureSpec(
         "blocks or hides a specific part inside an app or site while leaving the rest usable: Shorts, Reels, a news feed, "
-        "recommendations, autoplay, comments, a like counter, an explore tab. Blocking the whole app or site does not count", "7.1.2"),
+        "recommendations, autoplay, comments, a like counter, an explore tab. Blocking the whole app or site does not count; nor "
+        "does filtering explicit or unsafe content (adult-image filters, safe search, blocking single videos or channels), which is keyword_category_filter", "7.1.2"),
     FineFeature.FRICTION_BEFORE_ACCESS: FeatureSpec(
         "puts a delay or an effortful step in front of a distracting app instead of, or before, a hard block: a wait timer, a "
         "breathing pause, typing a sentence, a puzzle, a walk, slower loading", "7.1.1"),
@@ -106,7 +107,7 @@ FEATURE_SPECS: dict[FineFeature, FeatureSpec] = {
         "user's list, a productive site, an exercise. A plain motivational quote on the block page does not count", "7.1.2"),
     FineFeature.CONTEXT_TRIGGERED: FeatureSpec(
         "rules switch on from the user's situation other than the clock: location, Wi-Fi network, calendar events, the app or "
-        "document in use, motion or sleep state", "7.1.1"),
+        "document in use, motion or sleep state. Judging whether a page is relevant to the task is adaptive_personalisation, not this", "7.1.1"),
     FineFeature.ADAPTIVE_PERSONALISATION: FeatureSpec(
         "the app itself works out what to block, limit or suggest from the user's behaviour or stated goal: learns usage "
         "patterns, proposes limits, uses AI to judge whether a page is relevant to the current task. Settings the user picks by hand do not count", "7.1.1"),
@@ -119,7 +120,8 @@ FEATURE_SPECS: dict[FineFeature, FeatureSpec] = {
     FineFeature.NOTIFICATION_MANAGEMENT: FeatureSpec(
         "filters, batches, delays or silences notifications from other apps", "4.2"),
     FineFeature.PRIVACY_ON_DEVICE: FeatureSpec(
-        "states that usage data stays on the device, is not collected or sold, or that no account is needed", "7.3.1"),
+        "states that usage data stays on the device, is not collected or sold, or that no account is needed. A statement about "
+        "one permission only does not count", "7.3.1"),
     FineFeature.CITES_SCIENTIFIC_BASIS: FeatureSpec(
         "names a behavioural theory, a therapy (CBT, ACT), research studies or researchers as the basis of its design. "
         "'Science-backed' with nothing named does not count", "7.2.1"),

@@ -10,8 +10,10 @@ whether Focus Bear has it, and how apps with it compare on:
 * bypass complaints: the share of an app's bad reviews saying it is too easy to get around.
 
 Each comparison is also adjusted for store and app type, and satisfaction for
-popularity too, with one regression per feature. It then does the same for the
-number of review-recommended features an app has.
+popularity too, with one regression per feature. It is made twice: over every
+app, and over app blockers alone, where most of these features live and where
+the comparison is like with like. It then does the same for the number of
+review-recommended features an app has.
 
 These are associations in one snapshot of store data. Big apps can afford more
 features, so a feature going with popularity does not show that it causes it.
@@ -46,6 +48,8 @@ COL_LOG_RATINGS = "log_rating_count"
 COL_BYPASS_SHARE = "bypass_complaint_share"
 COL_SCORE = "recommendations_met"
 COL_SELF_CONTROL_TOOL = "is_self_control_tool"
+COL_SCOPE = "scope"
+SCOPE_ALL, SCOPE_BLOCKERS, SCOPE_SELF_CONTROL = "all apps", "app blockers", "self-control tools"
 THEME_BYPASS = "too_easy_to_bypass"
 
 # The app types whose main job is the user's own self-control: the tools the review is about.
@@ -59,7 +63,7 @@ SIGNIFICANCE_LEVEL = 0.05
 FEATURE_PRESENT = 1
 
 OUTCOME_COLUMNS = [
-    "feature", "review_section", "focus_bear_has", "apps_with_feature", "share_all_apps", "share_self_control_tools",
+    COL_SCOPE, "feature", "review_section", "focus_bear_has", "apps_with_feature", "share_of_apps", "share_self_control_tools",
     "median_ratings_with", "median_ratings_without", "popularity_ratio", "popularity_ratio_low", "popularity_ratio_high",
     "popularity_p", "mean_rating_with", "mean_rating_without", "rating_difference", "rating_difference_low",
     "rating_difference_high", "rating_p", "bypass_share_with", "bypass_share_without", "bypass_difference", "bypass_p",
@@ -116,7 +120,7 @@ def feature_row(apps: pd.DataFrame, feature: FineFeature, own_has: bool | None) 
     rated_has, complained_has = rated[feature.value] == FEATURE_PRESENT, complained[feature.value] == FEATURE_PRESENT
     return {
         "feature": feature.value, "review_section": FEATURE_SPECS[feature].review_section, "focus_bear_has": own_has,
-        "apps_with_feature": int(has.sum()), "share_all_apps": has.mean(),
+        "apps_with_feature": int(has.sum()), "share_of_apps": has.mean(),
         "share_self_control_tools": has[apps[COL_SELF_CONTROL_TOOL]].mean(),
         "median_ratings_with": apps.loc[has, COL_RATING_COUNT].median(), "median_ratings_without": apps.loc[~has, COL_RATING_COUNT].median(),
         # The model is on log ratings, so the exponent of its coefficient is "times as many ratings".
@@ -142,9 +146,15 @@ def benjamini_hochberg(p_values: pd.Series, level: float = SIGNIFICANCE_LEVEL) -
     return (p_values <= cutoff).fillna(False)
 
 
-def feature_outcomes(apps: pd.DataFrame, own: pd.Series | None) -> pd.DataFrame:
+def scoped(apps: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    return {SCOPE_ALL: apps, SCOPE_BLOCKERS: apps[apps[COL_APP_TYPE] == AppType.APP_BLOCKER.value],
+            SCOPE_SELF_CONTROL: apps[apps[COL_SELF_CONTROL_TOOL]]}
+
+
+def feature_outcomes(apps: pd.DataFrame, own: pd.Series | None, scope: str = SCOPE_ALL) -> pd.DataFrame:
+    """One row per feature for the apps given; the correction for many tests is made within them."""
     rows = [feature_row(apps, feature, bool(own[feature.value]) if own is not None else None) for feature in FineFeature]
-    table = pd.DataFrame(rows)
+    table = pd.DataFrame(rows).assign(**{COL_SCOPE: scope})
     all_p_values = pd.concat([table["popularity_p"], table["rating_p"], table["bypass_p"]], ignore_index=True)
     survives = benjamini_hochberg(all_p_values).to_numpy().reshape(3, len(table))
     labels = np.array(["popularity", "rating", "bypass"])
@@ -155,7 +165,7 @@ def feature_outcomes(apps: pd.DataFrame, own: pd.Series | None) -> pd.DataFrame:
 def score_outcomes(apps: pd.DataFrame) -> pd.DataFrame:
     """Does meeting one more of the review's recommendations go with each outcome, for all apps and for self-control tools?"""
     rows = []
-    for scope, subset in (("all apps", apps), ("self-control tools", apps[apps[COL_SELF_CONTROL_TOOL]])):
+    for scope, subset in scoped(apps).items():
         outcomes = (
             ("ratings count (times as many)", subset, COL_LOG_RATINGS, ()),
             ("average rating (stars)", rated_enough(subset), COL_RATING_AVG, (COL_LOG_RATINGS,)),
@@ -179,13 +189,15 @@ def own_flags(own_fine_csv: Path) -> pd.Series | None:
 
 def main() -> None:
     apps = load_apps(APPS_CSV, APP_TAXONOMY_CSV, FINE_FEATURES_CSV, COMPLAINTS_CSV)
-    outcomes = feature_outcomes(apps, own_flags(OWN_FINE_FEATURES_CSV))
+    own = own_flags(OWN_FINE_FEATURES_CSV)
+    subsets = scoped(apps)
+    outcomes = pd.concat([feature_outcomes(subsets[scope], own, scope) for scope in (SCOPE_ALL, SCOPE_BLOCKERS)], ignore_index=True)
     scores = score_outcomes(apps)
     DASHBOARD_DIR.mkdir(parents=True, exist_ok=True)
     outcomes.to_csv(OUTCOMES_CSV, index=False)
     scores.to_csv(SCORE_CSV, index=False)
-    print(f"[fine-feature-outcomes] {len(apps)} apps, {len(outcomes)} features -> {OUTCOMES_CSV}, {SCORE_CSV}")
-    print(outcomes[["feature", "apps_with_feature", "share_self_control_tools", "popularity_ratio", "rating_difference",
+    print(f"[fine-feature-outcomes] {len(apps)} apps, {len(FineFeature)} features -> {OUTCOMES_CSV}, {SCORE_CSV}")
+    print(outcomes[[COL_SCOPE, "feature", "apps_with_feature", "share_self_control_tools", "popularity_ratio", "rating_difference",
                     "bypass_difference", "holds_after_correction"]].round(3).to_string(index=False))
     print(scores.round(3).to_string(index=False))
 
