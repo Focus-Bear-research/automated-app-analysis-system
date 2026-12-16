@@ -6,7 +6,9 @@ from scripts.refresh_all import (
     STEP_FEATURE_GAP,
     STEP_FEATURE_MATRIX,
     STEP_FEATURES,
+    STEP_FEATURES_FINE,
     STEP_FEATURES_LLM,
+    STEP_FINE_FEATURE_OUTCOMES,
     STEP_PRICING,
     STEP_PRICING_SUMMARY,
     STEP_SCRAPE,
@@ -32,13 +34,14 @@ def test_paid_steps_are_off_by_default():
 def test_paid_steps_can_be_switched_on():
     steps = {step.name: step.command for step in build_steps(parse_args(["--use-llm", "--classify-complaints"]))}
     assert STEP_FEATURES_LLM in steps
+    assert STEP_FEATURES_FINE in steps
     assert "--summary-only" not in steps[STEP_COMPLAINTS]
 
 
 def test_from_starts_midway_and_skip_removes_steps():
     assert step_names("--from", STEP_FEATURES, "--skip", STEP_COMPLAINTS) == [
         STEP_FEATURES, STEP_FEATURE_MATRIX, STEP_DASHBOARD, STEP_PRICING, STEP_PRICING_SUMMARY, STEP_FEATURE_GAP,
-        STEP_SURVIVAL_MODEL]
+        STEP_SURVIVAL_MODEL, STEP_FINE_FEATURE_OUTCOMES]
 
 
 def test_only_runs_just_those_steps():
