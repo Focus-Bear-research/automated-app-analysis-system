@@ -31,6 +31,7 @@ REVIEWS_LATEST_CSV = CURATED_DIR / "reviews_latest.csv"
 FEATURES_LLM_CSV = CURATED_DIR / "features_llm.csv"
 FEATURES_LYNGS_CODER_CSV = CURATED_DIR / "features_lyngs_coder.csv"
 APP_TAXONOMY_CSV = CURATED_DIR / "app_taxonomy.csv"
+FEATURES_FINE_CSV = CURATED_DIR / "features_fine.csv"
 
 STEP_SCRAPE = "scrape"
 STEP_NORMALIZE = "normalize"
@@ -38,10 +39,12 @@ STEP_CLEAN = "clean"
 STEP_APP_TAXONOMY = "app-taxonomy"
 STEP_APP_SCOPE = "app-scope"
 STEP_WEBSITES = "websites"
+STEP_SCREENSHOTS = "screenshots"
 STEP_REVIEWS = "reviews"
 STEP_FEATURES = "features"
 STEP_FEATURES_LLM = "features-llm"
 STEP_FEATURES_LYNGS_CODER = "features-lyngs-coder"
+STEP_FEATURES_FINE = "features-fine"
 STEP_FEATURE_MATRIX = "feature-matrix"
 STEP_COMPLAINTS = "complaints"
 STEP_DASHBOARD = "dashboard"
@@ -49,6 +52,7 @@ STEP_PRICING = "pricing"
 STEP_PRICING_SUMMARY = "pricing-summary"
 STEP_FEATURE_GAP = "feature-gap"
 STEP_SURVIVAL_MODEL = "survival-model"
+STEP_FINE_FEATURE_OUTCOMES = "fine-feature-outcomes"
 
 DEFAULT_STORES = "play,ios"
 DEFAULT_COUNTRIES = "au,us"
@@ -96,6 +100,7 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
                                        "--out-dropped", APPS_DROPPED_CSV)),
         Step(STEP_WEBSITES, python_module("etl.scrape_websites", "--apps", APPS_CLEAN_CSV, "--out", WEBSITES_CSV,
                                           "--resume")),
+        Step(STEP_SCREENSHOTS, python_module("scrapers.screenshots")),
         *taxonomy_steps,
         Step(STEP_REVIEWS, python_module(
             "scrapers.reviews_pipeline", "all", "--in", APPS_CLEAN_CSV, "--out-csv", REVIEWS_LATEST_CSV,
@@ -110,6 +115,8 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
         steps.append(Step(STEP_FEATURES_LYNGS_CODER, python_module(
             "llm.lyngs_coder", "--apps", APPS_CLEAN_CSV, "--web", WEBSITES_CSV, "--out", FEATURES_LYNGS_CODER_CSV,
             "--jev-first")))
+        steps.append(Step(STEP_FEATURES_FINE, python_module(
+            "llm.fine_features", "--apps", APPS_CLEAN_CSV, "--web", WEBSITES_CSV, "--out", FEATURES_FINE_CSV)))
     steps += [
         Step(STEP_FEATURE_MATRIX, python_module("etl.build_feature_matrix", "--in-dir", CURATED_DIR,
                                                 "--out-dir", CURATED_DIR, "--apps-csv", APPS_CLEAN_CSV)),
@@ -119,6 +126,7 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
         Step(STEP_PRICING_SUMMARY, python_module("etl.pricing_summary")),
         Step(STEP_FEATURE_GAP, python_module("etl.feature_gap")),
         Step(STEP_SURVIVAL_MODEL, python_module("etl.survival_model")),
+        Step(STEP_FINE_FEATURE_OUTCOMES, python_module("etl.fine_feature_outcomes")),
     ]
     return steps
 

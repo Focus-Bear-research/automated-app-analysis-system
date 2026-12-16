@@ -17,3 +17,4 @@ requests==2.34.2
 numpy==2.4.6
 boto3==1.35.99
 statsmodels==0.15.0
+pillow==13.0.0
