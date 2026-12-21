@@ -19,7 +19,9 @@ import json
 from typesafe_sdk import Choice
 
 # Exact Jev model, so results don't change when TypeSafe releases a new one.
-JEV_MODEL = "jev-1.14.0"
+# 1.16 is TypeSafe's first long-term-support (LTSafe) model: supported until
+# at least 16 Dec 2028, with 12 months' notice before it is retired.
+JEV_MODEL = "jev-1.16.0"
 
 # Below this confidence, the full analysis stores the theme as "uncertain"
 # instead of trusting Jev. In the test set, answers at >= 0.5 confidence
