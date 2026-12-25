@@ -73,6 +73,11 @@ SKIP_REPORT_COLS: Final[list[str]] = ["store", "app_id", "country", "lang", "sta
 ISO_TIMESTAMP_FORMAT: Final = "%Y-%m-%dT%H:%M:%SZ"
 
 STORE_BY_CLI_NAME: Final[dict[str, str]] = {"play": STORE_PLAY, "ios": STORE_IOS, "cws": STORE_CWS}
+# Only these stores have a review fetcher. The Chrome Web Store has no review
+# API, so _fetch_once() can do nothing but raise for it. Deciding that here,
+# once, keeps "there was never a fetcher for this store" out of the skip
+# report, which is for fetches that genuinely failed and can be re-run.
+STORES_WITH_REVIEW_FETCHER: Final[frozenset[str]] = frozenset({STORE_PLAY, STORE_IOS})
 
 DEDUPE_SCOPE_GLOBAL: Final = "global"
 DEDUPE_SCOPE_COUNTRY: Final = "country"
@@ -123,6 +128,10 @@ class TransientFetchError(Exception):
     def __init__(self, message: str, partial_rows: list[Row] | None = None) -> None:
         super().__init__(message)
         self.partial_rows: list[Row] = partial_rows or []
+
+
+class NoFetchableStoresError(ValueError):
+    """Every store the run asked for lacks a review fetcher, so there is nothing to do."""
 
 
 @dataclass(frozen=True)
@@ -509,6 +518,10 @@ class RunReport:
     rows_written: int = 0
     problems: list[Row] = field(default_factory=list)
     attempted_by_store: dict[str, int] = field(default_factory=dict)
+    # Apps dropped before any fetch because their store has no review API,
+    # counted per store so the summary can say it once instead of once per app.
+    # Deliberately not part of is_complete: nothing failed, and no re-run helps.
+    unfetchable_apps: dict[str, int] = field(default_factory=dict)
 
     def record(self, store: str, app_id: str, country: str, lang: str, outcome: FetchOutcome) -> None:
         self.attempted += 1
@@ -564,15 +577,28 @@ def _write_skip_report(report_path: Path, problems: list[Row]) -> None:
 def _print_summary(report: RunReport, out: Path, skip_report: str | None) -> None:
     print(f"[DONE] appended {report.rows_written} new reviews -> {out}")
     print(f"[SUMMARY] {report.completed}/{report.attempted} app/country/language fetches completed")
+    for store, count in sorted(report.unfetchable_apps.items()):
+        print(f"[SUMMARY] {count} {store} apps were left out: no review API for this store")
     if report.failed:
         print(f"[SUMMARY] {len(report.failed)} fetches failed - THIS SCRAPE IS INCOMPLETE")
     if report.has_suspicious_empties:
         print(f"[SUMMARY] more than {SUSPICIOUS_EMPTY_SHARE:.0%} of Play fetches came back empty - "
               "Play was probably throttling; re-run the 'empty' apps - THIS SCRAPE IS INCOMPLETE")
     if report.is_complete:
-        print("[SUMMARY] no apps were skipped")
+        print("[SUMMARY] no fetches were skipped")
     if skip_report:
         print(f"[SUMMARY] failed and empty fetches are listed in {skip_report} ({len(report.problems)} rows)")
+
+
+def split_requested_stores(stores: Iterable[str]) -> tuple[list[str], list[str]]:
+    """Split requested CLI store names into those we can fetch and those we cannot.
+
+    Names that are not stores at all are ignored, as they always have been.
+    """
+    requested = [STORE_BY_CLI_NAME[name] for name in stores if name in STORE_BY_CLI_NAME]
+    fetchable = [store for store in requested if store in STORES_WITH_REVIEW_FETCHER]
+    unfetchable = [store for store in requested if store not in STORES_WITH_REVIEW_FETCHER]
+    return fetchable, unfetchable
 
 
 def run_reviews_to_csv(
@@ -590,18 +616,32 @@ def run_reviews_to_csv(
     retry_wait: float = DEFAULT_RETRY_WAIT_SECONDS,
     skip_report: str | None = None,
 ) -> RunReport:
+    # Checked before anything is deleted, so a refused --overwrite run keeps the old reviews.
+    wanted_stores, unfetchable_stores = split_requested_stores(stores)
+    if not wanted_stores:
+        supported = ", ".join(sorted(
+            name for name, store in STORE_BY_CLI_NAME.items() if store in STORES_WITH_REVIEW_FETCHER
+        ))
+        asked = ", ".join(unfetchable_stores)
+        reason = f"no review fetcher for {asked}" if asked else "no known store was requested"
+        raise NoFetchableStoresError(f"{reason}; reviews can only be fetched from: {supported}")
+
     out = Path(out_csv)
     if overwrite and out.exists():
         out.unlink()
 
-    wanted_stores = [STORE_BY_CLI_NAME[name] for name in stores if name in STORE_BY_CLI_NAME]
-    apps = [app for app in load_candidates_from_dump(Path(dump_path)) if app["store"] in wanted_stores]
+    candidates = load_candidates_from_dump(Path(dump_path))
+    apps = [app for app in candidates if app["store"] in wanted_stores]
     apps.sort(key=lambda app: wanted_stores.index(app["store"]))
 
     deduper = ReviewDeduper(dedupe_scope)
     deduper.load_existing(out)
     cutoff = datetime.now(UTC) - timedelta(days=since_days) if since_days and since_days > 0 else None
     report = RunReport()
+    for store in unfetchable_stores:
+        left_out = sum(1 for app in candidates if app["store"] == store)
+        if left_out:
+            report.unfetchable_apps[store] = left_out
     batch: list[Row] = []
 
     def flush() -> None:
@@ -661,12 +701,15 @@ def main() -> None:
                        help="delete output CSV before writing (fresh run)")
 
     args = parser.parse_args()
-    run_reviews_to_csv(
-        args.inp, args.out_csv, _split_csv_arg(args.stores), _split_csv_arg(args.countries),
-        _split_csv_arg(args.langs), args.max_per_app, args.since_days, args.flush_every,
-        dedupe_scope=args.dedupe_scope, overwrite=args.overwrite,
-        retries=args.retries, retry_wait=args.retry_wait, skip_report=args.skip_report,
-    )
+    try:
+        run_reviews_to_csv(
+            args.inp, args.out_csv, _split_csv_arg(args.stores), _split_csv_arg(args.countries),
+            _split_csv_arg(args.langs), args.max_per_app, args.since_days, args.flush_every,
+            dedupe_scope=args.dedupe_scope, overwrite=args.overwrite,
+            retries=args.retries, retry_wait=args.retry_wait, skip_report=args.skip_report,
+        )
+    except NoFetchableStoresError as error:
+        sys.exit(f"[ERROR] {error}")
 
 
 if __name__ == "__main__":

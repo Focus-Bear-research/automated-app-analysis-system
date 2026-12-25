@@ -4,7 +4,7 @@ import pytest
 import requests
 
 from scrapers import reviews_pipeline as rp
-from scrapers.common import STORE_IOS, STORE_PLAY
+from scrapers.common import STORE_CWS, STORE_IOS, STORE_PLAY
 
 APP_ID = "com.example.focus"
 IOS_APP_ID = "123456789"
@@ -338,6 +338,83 @@ def test_clean_rerun_empties_the_skip_report(run_pipeline):
     run_pipeline({"gone": rp.PermanentFetchError("nope")})
     run_pipeline({"app0": reviews_for("app0", 1)})
     assert pd.read_csv(run_pipeline.skip_csv).empty
+
+
+# ------------------ stores without a review fetcher ------------------
+
+@pytest.fixture
+def run_with_chrome(tmp_path, monkeypatch):
+    """run(play_results_by_app, chrome_apps, stores) -> RunReport, for a dump that mixes both stores."""
+    apps_csv = tmp_path / "apps.csv"
+    out_csv = tmp_path / "reviews.csv"
+    skip_csv = tmp_path / "skipped.csv"
+    monkeypatch.setattr(rp, "load_excluded_app_keys", lambda: set())
+    monkeypatch.setattr(rp.time, "sleep", lambda _seconds: None)
+
+    def run(play_results_by_app, chrome_apps, stores=("play", "ios", "cws"), **kwargs):
+        app_keys = [f"play:{app}" for app in play_results_by_app] + [f"cws:{app}" for app in chrome_apps]
+        pd.DataFrame({"app_key": app_keys, "title": "x"}).to_csv(apps_csv, index=False)
+
+        def fake_play(app_id, lang, country, max_per_app):
+            result = play_results_by_app[app_id]
+            if isinstance(result, Exception):
+                raise result
+            return result
+
+        monkeypatch.setattr(rp, "fetch_play_reviews", fake_play)
+        return rp.run_reviews_to_csv(
+            str(apps_csv), str(out_csv), list(stores), ["au"], ["en"], max_per_app=100, since_days=0,
+            flush_every=2, retry_wait=0, skip_report=str(skip_csv), **kwargs,
+        )
+
+    run.out_csv = out_csv
+    run.skip_csv = skip_csv
+    return run
+
+
+def test_chrome_apps_do_not_make_a_clean_run_incomplete(run_with_chrome, capsys):
+    report = run_with_chrome({"app0": reviews_for("app0", 2)}, ["chrome0", "chrome1", "chrome2"])
+    assert report.is_complete
+    assert (report.attempted, report.completed) == (1, 1)
+    assert pd.read_csv(run_with_chrome.skip_csv).empty
+
+    printed = capsys.readouterr().out
+    assert "INCOMPLETE" not in printed
+    assert printed.count("review API") == 1
+    assert f"[SUMMARY] 3 {STORE_CWS} apps were left out" in printed
+
+
+def test_a_failed_play_fetch_is_still_incomplete_alongside_chrome_apps(run_with_chrome, capsys):
+    apps = {"app0": reviews_for("app0", 2), "gone": rp.PermanentFetchError("Play app not found: gone")}
+    report = run_with_chrome(apps, ["chrome0"])
+    assert not report.is_complete
+    assert pd.read_csv(run_with_chrome.skip_csv)["store"].tolist() == [STORE_PLAY]
+    assert "THIS SCRAPE IS INCOMPLETE" in capsys.readouterr().out
+
+
+def test_summary_does_not_mention_chrome_when_the_dump_has_no_chrome_apps(run_with_chrome, capsys):
+    run_with_chrome({"app0": reviews_for("app0", 1)}, [])
+    assert "left out" not in capsys.readouterr().out
+
+
+def test_chrome_only_run_is_refused_and_leaves_existing_reviews_alone(run_with_chrome):
+    run_with_chrome({"app0": reviews_for("app0", 2)}, [])
+    before = run_with_chrome.out_csv.read_bytes()
+    with pytest.raises(rp.NoFetchableStoresError, match=f"no review fetcher for {STORE_CWS}"):
+        run_with_chrome({}, ["chrome0"], stores=["cws"], overwrite=True)
+    assert run_with_chrome.out_csv.read_bytes() == before
+
+
+def test_chrome_only_command_exits_with_a_message(tmp_path, monkeypatch):
+    out_csv = tmp_path / "reviews.csv"
+    monkeypatch.setattr("sys.argv", [
+        "reviews_pipeline", "all", "--stores", "cws", "--in", str(tmp_path / "apps.csv"),
+        "--out-csv", str(out_csv), "--skip-report", str(tmp_path / "skipped.csv"),
+    ])
+    with pytest.raises(SystemExit, match="no review fetcher for") as stopped:
+        rp.main()
+    assert stopped.value.code != 0
+    assert not out_csv.exists()
 
 
 def test_deduper_rejects_unknown_scope():
