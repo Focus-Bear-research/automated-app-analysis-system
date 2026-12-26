@@ -5,7 +5,8 @@
 Each review is written exactly once: a run appends only rows it has not
 written before, and a re-run without --overwrite first reads the existing CSV
 so it resumes instead of duplicating. Fetches that could not be completed are
-listed in the skip report with the reason.
+listed in the skip report with the reason. A store that keeps failing is given
+up on for the rest of the run, so a block costs minutes rather than days.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import json
 import re
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -106,6 +108,9 @@ TRANSIENT_HTTP_STATUSES: Final[frozenset[int]] = frozenset({408, 425, 429, 500, 
 DEFAULT_RETRIES: Final = 4
 DEFAULT_RETRY_WAIT_SECONDS: Final = 30.0
 RETRY_BACKOFF_FACTOR: Final = 2
+# Each give-up sleeps 3.5 minutes with the defaults above, so a store that is
+# blocking us is noticed after about 35 minutes instead of being retried for days.
+DEFAULT_MAX_CONSECUTIVE_FAILURES: Final = 10
 # Play signals throttling by returning an empty list, so one cheap second look
 # is worth it; the App Store raises on throttling, so its empties are real.
 EMPTY_CONFIRMATION_RETRIES_BY_STORE: Final[dict[str, int]] = {STORE_PLAY: 1, STORE_IOS: 0}
@@ -116,6 +121,7 @@ SUSPICIOUS_EMPTY_SHARE: Final = 0.2
 
 STATUS_FAILED: Final = "failed"
 STATUS_EMPTY: Final = "empty"
+STATUS_NOT_ATTEMPTED: Final = "not_attempted"
 
 
 class PermanentFetchError(Exception):
@@ -140,12 +146,14 @@ class FetchOutcome:
 
     `skip_reason` is None when `rows` is the store's full answer - including a
     confirmed "this app has no reviews". Otherwise `rows` holds whatever
-    partial data was retrieved before the fetch was abandoned.
+    partial data was retrieved before the fetch was abandoned. `gave_up` is True
+    when every retry failed, as opposed to a permanent error such as a 404.
     """
 
     rows: list[Row]
     skip_reason: str | None = None
     attempts: int = 1
+    gave_up: bool = False
 
     @property
     def is_complete(self) -> bool:
@@ -504,10 +512,39 @@ def fetch_reviews_with_retry(
     if reason == "not attempted":
         return FetchOutcome([], attempts=retries)
     kept = f"; kept {len(best_partial)} partial rows" if best_partial else ""
-    return FetchOutcome(best_partial, skip_reason=f"gave up after {retries} attempts: {reason}{kept}", attempts=retries)
+    return FetchOutcome(best_partial, skip_reason=f"gave up after {retries} attempts: {reason}{kept}",
+                        attempts=retries, gave_up=True)
 
 
 # ------------------ runner ------------------
+
+@dataclass
+class CircuitBreaker:
+    """Stops asking a store that has given up on too many fetches in a row.
+
+    Only a fetch that returned reviews resets the count. An empty or not-found
+    app neither adds to it nor resets it: it is no sign of a block, but Play
+    also answers with empty lists while throttling, so it does not prove the
+    store is answering normally either.
+    """
+
+    max_consecutive_failures: int = DEFAULT_MAX_CONSECUTIVE_FAILURES
+    failures_in_a_row: dict[str, int] = field(default_factory=dict)
+    stopped_stores: set[str] = field(default_factory=set)
+
+    def record(self, store: str, outcome: FetchOutcome) -> None:
+        if outcome.gave_up:
+            self.failures_in_a_row[store] = self.failures_in_a_row.get(store, 0) + 1
+            if self.failures_in_a_row[store] >= self.max_consecutive_failures:
+                self.stopped_stores.add(store)
+        elif outcome.rows:
+            self.failures_in_a_row[store] = 0
+
+    def stop_reason(self, store: str) -> str | None:
+        if store not in self.stopped_stores:
+            return None
+        return f"{store} stopped after {self.max_consecutive_failures} consecutive failures"
+
 
 @dataclass
 class RunReport:
@@ -534,12 +571,20 @@ class RunReport:
         if not outcome.rows:
             self.problems.append({**target, "status": STATUS_EMPTY, "reason": "store returned no reviews"})
 
+    def record_not_attempted(self, store: str, app_id: str, country: str, lang: str, stop_reason: str) -> None:
+        self.problems.append({"store": store, "app_id": app_id, "country": country, "lang": lang,
+                              "status": STATUS_NOT_ATTEMPTED, "reason": f"not attempted: {stop_reason}"})
+
     def _with_status(self, status: str) -> list[Row]:
         return [problem for problem in self.problems if problem["status"] == status]
 
     @property
     def failed(self) -> list[Row]:
         return self._with_status(STATUS_FAILED)
+
+    @property
+    def not_attempted(self) -> list[Row]:
+        return self._with_status(STATUS_NOT_ATTEMPTED)
 
     @property
     def has_suspicious_empties(self) -> bool:
@@ -549,7 +594,7 @@ class RunReport:
 
     @property
     def is_complete(self) -> bool:
-        return not self.failed and not self.has_suspicious_empties
+        return not self.failed and not self.not_attempted and not self.has_suspicious_empties
 
 
 def _is_within_cutoff(row: Row, cutoff: datetime | None) -> bool:
@@ -581,13 +626,15 @@ def _print_summary(report: RunReport, out: Path, skip_report: str | None) -> Non
         print(f"[SUMMARY] {count} {store} apps were left out: no review API for this store")
     if report.failed:
         print(f"[SUMMARY] {len(report.failed)} fetches failed - THIS SCRAPE IS INCOMPLETE")
+    for reason, count in Counter(row["reason"] for row in report.not_attempted).items():
+        print(f"[SUMMARY] {count} fetches were {reason} - THIS SCRAPE IS INCOMPLETE")
     if report.has_suspicious_empties:
         print(f"[SUMMARY] more than {SUSPICIOUS_EMPTY_SHARE:.0%} of Play fetches came back empty - "
               "Play was probably throttling; re-run the 'empty' apps - THIS SCRAPE IS INCOMPLETE")
     if report.is_complete:
         print("[SUMMARY] no fetches were skipped")
     if skip_report:
-        print(f"[SUMMARY] failed and empty fetches are listed in {skip_report} ({len(report.problems)} rows)")
+        print(f"[SUMMARY] failed, empty and unattempted fetches are listed in {skip_report} ({len(report.problems)} rows)")
 
 
 def split_requested_stores(stores: Iterable[str]) -> tuple[list[str], list[str]]:
@@ -615,6 +662,7 @@ def run_reviews_to_csv(
     retries: int = DEFAULT_RETRIES,
     retry_wait: float = DEFAULT_RETRY_WAIT_SECONDS,
     skip_report: str | None = None,
+    max_consecutive_failures: int = DEFAULT_MAX_CONSECUTIVE_FAILURES,
 ) -> RunReport:
     # Checked before anything is deleted, so a refused --overwrite run keeps the old reviews.
     wanted_stores, unfetchable_stores = split_requested_stores(stores)
@@ -638,6 +686,7 @@ def run_reviews_to_csv(
     deduper.load_existing(out)
     cutoff = datetime.now(UTC) - timedelta(days=since_days) if since_days and since_days > 0 else None
     report = RunReport()
+    breaker = CircuitBreaker(max_consecutive_failures)
     for store in unfetchable_stores:
         left_out = sum(1 for app in candidates if app["store"] == store)
         if left_out:
@@ -653,12 +702,20 @@ def run_reviews_to_csv(
     for app in tqdm(apps, desc="Apps", unit="app"):
         for country in countries:
             for lang in langs:
+                stop_reason = breaker.stop_reason(app["store"])
+                if stop_reason:
+                    report.record_not_attempted(app["store"], app["id"], country, lang, stop_reason)
+                    continue
                 outcome = fetch_reviews_with_retry(
                     app["store"], app["id"], country, lang, max_per_app, retries=retries, base_wait=retry_wait,
                 )
                 report.record(app["store"], app["id"], country, lang, outcome)
+                breaker.record(app["store"], outcome)
                 if not outcome.is_complete:
                     print(f"[WARN] {app['store']} {app['id']} ({country}/{lang}): {outcome.skip_reason}", file=sys.stderr)
+                newly_stopped = breaker.stop_reason(app["store"])
+                if newly_stopped:
+                    print(f"[STOP] {newly_stopped}; skipping the rest of its apps", file=sys.stderr)
                 batch.extend(outcome.rows)
                 if len(batch) >= flush_every:
                     flush()
@@ -672,6 +729,13 @@ def run_reviews_to_csv(
 
 def _split_csv_arg(value: str) -> list[str]:
     return [part.strip() for part in value.split(",") if part.strip()]
+
+
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"must be 1 or more, got {number}")
+    return number
 
 
 def main() -> None:
@@ -692,8 +756,10 @@ def main() -> None:
                        help="attempts per app for throttling/network errors")
     p_all.add_argument("--retry-wait", type=float, default=DEFAULT_RETRY_WAIT_SECONDS,
                        help="seconds before the first retry, doubling each time")
+    p_all.add_argument("--max-consecutive-failures", type=_positive_int, default=DEFAULT_MAX_CONSECUTIVE_FAILURES,
+                       help="stop fetching a store after this many fetches in a row give up")
     p_all.add_argument("--skip-report", default="data/curated/skipped_fetches.csv",
-                       help="where to list fetches that failed or came back empty")
+                       help="where to list fetches that failed, came back empty or were never attempted")
     p_all.add_argument("--flush-every", type=int, default=200)
     p_all.add_argument("--dedupe-scope", choices=DEDUPE_SCOPES, default=DEDUPE_SCOPE_GLOBAL,
                        help="global/per-app (default) also removes cross-country duplicates")
@@ -707,6 +773,7 @@ def main() -> None:
             _split_csv_arg(args.langs), args.max_per_app, args.since_days, args.flush_every,
             dedupe_scope=args.dedupe_scope, overwrite=args.overwrite,
             retries=args.retries, retry_wait=args.retry_wait, skip_report=args.skip_report,
+            max_consecutive_failures=args.max_consecutive_failures,
         )
     except NoFetchableStoresError as error:
         sys.exit(f"[ERROR] {error}")
