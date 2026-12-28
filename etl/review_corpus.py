@@ -31,6 +31,7 @@ from scrapers.common import (
     APP_KEY_PREFIX_PLAY,
     APP_KEY_SEPARATOR,
     IOS_ID_PREFIX,
+    SORT_MOST_HELPFUL,
     STORE_IOS,
     STORE_PLAY,
 )
@@ -38,7 +39,7 @@ from scrapers.common import (
 PROJECT_ROOT: Final = Path(__file__).resolve().parents[1]
 CURATED_DIR: Final = PROJECT_ROOT / "data" / "curated"
 MAIN_REVIEWS_PATH: Final = CURATED_DIR / "reviews.csv.gz"
-IOS_REVIEWS_PATH: Final = CURATED_DIR / "ios_reviews.csv"
+IOS_REVIEWS_PATH: Final = CURATED_DIR / "ios_reviews.csv.gz"
 # Output of a fresh scripts/refresh_all.py scrape. Optional: merged in when present.
 LATEST_REVIEWS_PATH: Final = CURATED_DIR / "reviews_latest.csv"
 # Plain .csv on purpose: .gitattributes sends data/curated/*.csv.gz to Git LFS,
@@ -64,6 +65,12 @@ COL_IS_OTHER_ND: Final = "is_other_nd"
 COL_LANGUAGE: Final = "language"
 COL_APP_KEY_REPAIRED: Final = "app_key_repaired"
 COL_TITLE_IS_JUNK: Final = "title_is_junk"
+# True for reviews only Apple's "most helpful" feed returned. They are not a
+# random sample, so leave them out of rating shares and trends (see
+# `representative_reviews`); they are fine for reading and complaint mining.
+COL_IS_HELPFUL_ONLY: Final = "is_helpful_only"
+# Which App Store feed a row came from. Only ios_reviews.csv.gz has it.
+_COL_SORT: Final = "sort"
 # Working column, dropped before the corpus is returned.
 _COL_STORE_WAS_MISSING: Final = "_store_was_missing"
 
@@ -157,7 +164,7 @@ def _read_source(path: Path) -> pd.DataFrame:
     missing = [column for column in SOURCE_COLUMNS if column not in frame.columns]
     if missing:
         raise ReviewCorpusError(f"{path} is missing expected columns: {missing}")
-    return frame[list(SOURCE_COLUMNS)]
+    return frame.reindex(columns=[*SOURCE_COLUMNS, _COL_SORT])
 
 
 def _read_all_sources() -> pd.DataFrame:
@@ -236,6 +243,22 @@ def _normalised_text(reviews: pd.DataFrame) -> pd.Series:
     text = reviewer_titles(reviews) + " " + reviews[COL_BODY]
     text = text.str.lower().str.replace(r"[^\w\s]", " ", regex=True)
     return text.str.replace(r"\s+", " ", regex=True).str.strip()
+
+
+def flag_helpful_only(reviews: pd.DataFrame) -> pd.Series:
+    """True where no copy of the review came from anywhere but the "most helpful" feed.
+
+    Call it before de-duplicating: a review that another file also holds is part
+    of the ordinary sample, whichever copy survives.
+    """
+    from_other_feed = reviews[_COL_SORT].ne(SORT_MOST_HELPFUL)
+    is_elsewhere = from_other_feed.groupby([reviews[COL_STORE], reviews[COL_REVIEW_ID]], dropna=False).transform("any")
+    return ~from_other_feed & ~is_elsewhere
+
+
+def representative_reviews(reviews: pd.DataFrame) -> pd.DataFrame:
+    """The reviews to use for rating shares, averages and trends."""
+    return reviews[~reviews[COL_IS_HELPFUL_ONLY]]
 
 
 def _drop_duplicate_ids(reviews: pd.DataFrame) -> pd.DataFrame:
@@ -373,7 +396,8 @@ def _load_with_language_cache(include_text: bool) -> tuple[pd.DataFrame, dict[st
     for column in (COL_TITLE, COL_BODY):
         reviews[column] = reviews[column].fillna("")
     reviews = repair_store_and_app_key(reviews)
-    reviews = _drop_duplicate_ids(reviews)
+    reviews[COL_IS_HELPFUL_ONLY] = flag_helpful_only(reviews)
+    reviews = _drop_duplicate_ids(reviews.drop(columns=[_COL_SORT]))
     reviews[COL_TITLE_IS_JUNK] = flag_junk_titles(reviews)
     reviews = _drop_duplicate_idless_text(reviews)
     reviews = add_nd_columns(reviews)
@@ -387,7 +411,7 @@ def _load_with_language_cache(include_text: bool) -> tuple[pd.DataFrame, dict[st
 
 
 def load_review_corpus(include_text: bool = True) -> pd.DataFrame:
-    """Every unique review from reviews.csv.gz + ios_reviews.csv, cleaned.
+    """Every unique review from reviews.csv.gz + ios_reviews.csv.gz, cleaned.
 
     Raises ReviewCorpusError when an input is missing or is a Git LFS pointer.
     `include_text=False` drops title/body/user_name for aggregate-only callers.
@@ -406,6 +430,7 @@ def corpus_summary(reviews: pd.DataFrame) -> dict[str, Any]:
         "app_key_repaired_rows": int(reviews[COL_APP_KEY_REPAIRED].sum()),
         "rows_without_app_key": int(reviews[COL_APP_KEY].isna().sum()),
         "rows_without_review_id": int(reviews[COL_REVIEW_ID].isna().sum()),
+        "helpful_only_reviews": int(reviews[COL_IS_HELPFUL_ONLY].sum()),
         "nd_reviews": int(reviews[COL_SPECIAL_REVIEWS].sum()),
         "adhd_reviews": int(reviews[COL_IS_ADHD].sum()),
         "autism_reviews": int(reviews[COL_IS_AUTISM].sum()),

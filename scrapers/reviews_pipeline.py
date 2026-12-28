@@ -31,6 +31,7 @@ from etl.nd_detection import get_nd_categories, is_special_review
 from etl.review_filters import load_excluded_app_keys
 from scrapers.common import (
     APP_KEY_SEPARATOR,
+    SORT_MOST_RECENT,
     STORE_BY_APP_KEY_PREFIX,
     STORE_CWS,
     STORE_IOS,
@@ -48,9 +49,11 @@ except ImportError:
 # Re-exported so existing `from scrapers.reviews_pipeline import ...` keeps working.
 __all__ = [
     "CSV_COLS",
+    "CircuitBreaker",
     "FetchOutcome",
     "PermanentFetchError",
     "ReviewDeduper",
+    "RunReport",
     "TransientFetchError",
     "append_rows_to_csv",
     "compute_app_key",
@@ -61,7 +64,10 @@ __all__ = [
     "is_special_review",
     "norm_ios_id",
     "parse_ios_feed_page",
+    "print_summary",
+    "retry_fetch",
     "run_reviews_to_csv",
+    "write_skip_report",
 ]
 
 Row = dict[str, Any]
@@ -94,8 +100,21 @@ IOS_REVIEWS_PER_PAGE: Final = 50
 IOS_MAX_PAGES: Final = 10
 IOS_PAGE_PAUSE_SECONDS: Final = 0.25
 IOS_REQUEST_TIMEOUT_SECONDS: Final = 20
+# The feed stops here however many reviews the app has; each sort order has its own cap.
+IOS_FEED_MAX_REVIEWS: Final = IOS_MAX_PAGES * IOS_REVIEWS_PER_PAGE
+# Apple occasionally serves an empty page in the middle of a feed, sometimes for
+# more than a few seconds. Callers that ask for it re-request such a page, then
+# look a little further before stopping.
+IOS_EMPTY_PAGE_WAIT_SECONDS: Final = 2.0
+IOS_MAX_EMPTY_PAGES_IN_A_ROW: Final = 3
+IOS_END_OF_FEED_WAIT_SECONDS: Final = 30.0
+# When Apple throttles it often answers HTTP 200 with a feed that has no reviews,
+# exactly as it does for an app without any. Instagram and YouTube have reviews in
+# every storefront, so if both of their feeds are blank too, the answer means
+# nothing. Two apps, because one can be blank for good: WhatsApp is in Germany.
+IOS_REFERENCE_APP_IDS: Final = ("389801252", "544007664")
 IOS_RSS_URL: Final = (
-    "https://itunes.apple.com/{country}/rss/customerreviews/page={page}/id={app_id}/sortby=mostrecent/json"
+    "https://itunes.apple.com/{country}/rss/customerreviews/page={page}/id={app_id}/sortby={sort}/json"
 )
 # Only real reviews carry a rating; the feed sometimes leads with an entry
 # describing the app itself.
@@ -112,7 +131,7 @@ RETRY_BACKOFF_FACTOR: Final = 2
 # blocking us is noticed after about 35 minutes instead of being retried for days.
 DEFAULT_MAX_CONSECUTIVE_FAILURES: Final = 10
 # Play signals throttling by returning an empty list, so one cheap second look
-# is worth it; the App Store raises on throttling, so its empties are real.
+# is worth it; fetch_ios_reviews already checks its own empties.
 EMPTY_CONFIRMATION_RETRIES_BY_STORE: Final[dict[str, int]] = {STORE_PLAY: 1, STORE_IOS: 0}
 EMPTY_CONFIRMATION_WAIT_SECONDS: Final = 5.0
 # A handful of apps with no reviews is normal; a large share means Play was
@@ -124,16 +143,20 @@ STATUS_EMPTY: Final = "empty"
 STATUS_NOT_ATTEMPTED: Final = "not_attempted"
 
 
-class PermanentFetchError(Exception):
-    """The store gave an answer that retrying cannot change (404, bad id, ...)."""
-
-
-class TransientFetchError(Exception):
-    """Throttling or a network blip. Carries whatever was fetched before it hit."""
+class FetchError(Exception):
+    """A fetch that did not finish. Carries whatever was fetched before it stopped."""
 
     def __init__(self, message: str, partial_rows: list[Row] | None = None) -> None:
         super().__init__(message)
         self.partial_rows: list[Row] = partial_rows or []
+
+
+class PermanentFetchError(FetchError):
+    """The store gave an answer that retrying cannot change (404, bad id, ...)."""
+
+
+class TransientFetchError(FetchError):
+    """Throttling or a network blip."""
 
 
 class NoFetchableStoresError(ValueError):
@@ -225,12 +248,14 @@ def load_candidates_from_dump(dump_path: Path) -> list[Row]:
 
 # ------------------ CSV output ------------------
 
-def append_rows_to_csv(csv_path: Path, rows: list[Row], header_if_new: bool = True) -> None:
+def append_rows_to_csv(csv_path: Path, rows: list[Row], header_if_new: bool = True,
+                       columns: list[str] = CSV_COLS) -> None:
     if not rows:
         return
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     is_new_file = not csv_path.exists()
-    pd.DataFrame([{column: row.get(column) for column in CSV_COLS} for row in rows], columns=CSV_COLS).to_csv(
+    # A .csv.gz path is compressed: each append adds a gzip member, which readers treat as one file.
+    pd.DataFrame([{column: row.get(column) for column in columns} for row in rows], columns=columns).to_csv(
         csv_path,
         mode="a",
         index=False,
@@ -404,9 +429,10 @@ def _ios_entry_to_row(entry: Row, app_id: str, country: str, lang: str) -> Row:
     }
 
 
-def _get_ios_feed_page(app_id: str, country: str, lang: str, page: int, rows_so_far: list[Row]) -> Row | None:
+def _get_ios_feed_page(app_id: str, country: str, lang: str, page: int, rows_so_far: list[Row],
+                       sort: str = SORT_MOST_RECENT) -> Row | None:
     """One RSS page as JSON; None when the feed has ended (HTTP 404)."""
-    url = IOS_RSS_URL.format(country=country, page=page, app_id=app_id)
+    url = IOS_RSS_URL.format(country=country, page=page, app_id=app_id, sort=sort)
     where = f"{app_id} ({country}/{lang}) page {page}"
     try:
         response = requests.get(url, params={"l": lang}, timeout=IOS_REQUEST_TIMEOUT_SECONDS)
@@ -419,26 +445,73 @@ def _get_ios_feed_page(app_id: str, country: str, lang: str, page: int, rows_so_
     if status in TRANSIENT_HTTP_STATUSES:
         raise TransientFetchError(f"App Store HTTP {status} for {where}", partial_rows=rows_so_far)
     if status != requests.codes.ok:
-        raise PermanentFetchError(f"App Store HTTP {status} for {where}")
+        raise PermanentFetchError(f"App Store HTTP {status} for {where}", partial_rows=rows_so_far)
     try:
         return response.json()
     except ValueError as error:
         raise TransientFetchError(f"App Store sent invalid JSON for {where}", partial_rows=rows_so_far) from error
 
 
-def fetch_ios_reviews(app_id: str, country: str, lang: str, max_per_app: int) -> list[Row]:
+def _is_app_store_serving_reviews(country: str, lang: str) -> bool:
+    return any(parse_ios_feed_page(_get_ios_feed_page(app_id, country, lang, 1, []) or {})
+               for app_id in IOS_REFERENCE_APP_IDS)
+
+
+def fetch_ios_reviews(app_id: str, country: str, lang: str, max_per_app: int,
+                      sort: str = SORT_MOST_RECENT, empty_page_retries: int = 0) -> list[Row]:
+    """One app's reviews from Apple's RSS feed, at most IOS_FEED_MAX_REVIEWS of them.
+
+    By default the first empty page ends the feed. With `empty_page_retries`, an
+    empty page that is not preceded by a short one is requested again that many
+    times, and the pages after it are tried too. If the feed turns out to have a
+    hole in it, TransientFetchError is raised so that the caller fetches it again
+    later instead of taking it for the full answer. The same goes for a feed with
+    no reviews at all while Apple is sending blank feeds for every app.
+    """
     rows: list[Row] = []
-    pages_needed = -(-max_per_app // IOS_REVIEWS_PER_PAGE)
     app_id_number = norm_ios_id(app_id)
+    pages_needed = -(-max_per_app // IOS_REVIEWS_PER_PAGE)
+    was_previous_page_full = True
+    empty_pages: list[int] = []
+    missing_pages: list[int] = []
+
     for page in range(1, min(IOS_MAX_PAGES, max(1, pages_needed)) + 1):
-        feed_json = _get_ios_feed_page(app_id_number, country, lang, page, rows)
-        entries = parse_ios_feed_page(feed_json) if feed_json is not None else []
-        if not entries:
+        feed_json = _get_ios_feed_page(app_id_number, country, lang, page, rows, sort)
+        for retry in range(1, empty_page_retries + 1):
+            if feed_json is None or parse_ios_feed_page(feed_json) or not was_previous_page_full:
+                break
+            time.sleep(IOS_EMPTY_PAGE_WAIT_SECONDS * retry)
+            feed_json = _get_ios_feed_page(app_id_number, country, lang, page, rows, sort)
+        if feed_json is None:
             break
+        entries = parse_ios_feed_page(feed_json)
+        if not entries:
+            empty_pages.append(page)
+            could_be_a_gap = empty_page_retries > 0 and page > 1 and was_previous_page_full
+            if not could_be_a_gap or len(empty_pages) >= IOS_MAX_EMPTY_PAGES_IN_A_ROW:
+                break
+            continue
+        missing_pages += empty_pages
+        empty_pages = []
+        was_previous_page_full = len(entries) >= IOS_REVIEWS_PER_PAGE
         rows.extend(_ios_entry_to_row(entry, app_id_number, country, lang) for entry in entries)
         if len(rows) >= max_per_app:
-            return rows[:max_per_app]
+            rows = rows[:max_per_app]
+            break
         time.sleep(IOS_PAGE_PAUSE_SECONDS)
+
+    if not rows and empty_pages and not _is_app_store_serving_reviews(country, lang):
+        raise TransientFetchError(f"App Store is sending blank feeds in {country}, also for apps that have reviews")
+    if empty_page_retries and rows and empty_pages and was_previous_page_full:
+        # A full page followed by nothing is either the exact end of the feed or a gap at its end.
+        time.sleep(IOS_END_OF_FEED_WAIT_SECONDS)
+        feed_json = _get_ios_feed_page(app_id_number, country, lang, empty_pages[0], rows, sort)
+        if feed_json is not None and parse_ios_feed_page(feed_json):
+            missing_pages.append(empty_pages[0])
+    if missing_pages:
+        pages = ", ".join(map(str, missing_pages))
+        raise TransientFetchError(f"App Store left page {pages} of the feed empty for "
+                                  f"{app_id_number} ({country}/{lang})", partial_rows=rows)
     return rows
 
 
@@ -463,6 +536,10 @@ def _is_transient(error: Exception) -> bool:
     return True
 
 
+def _kept(partial_rows: list[Row]) -> str:
+    return f"; kept {len(partial_rows)} partial rows" if partial_rows else ""
+
+
 def fetch_reviews_with_retry(
     store: str,
     app_id: str,
@@ -473,11 +550,28 @@ def fetch_reviews_with_retry(
     base_wait: float = DEFAULT_RETRY_WAIT_SECONDS,
     sleep: Callable[[float], None] | None = None,
 ) -> FetchOutcome:
-    """Fetch one app's reviews, retrying only what a retry can fix.
+    """Fetch one app's reviews from its store; see `retry_fetch` for what is retried."""
+    return retry_fetch(
+        lambda: _fetch_once(store, app_id, country, lang, max_per_app),
+        label=f"{store} {app_id} ({country}/{lang})", retries=retries, base_wait=base_wait,
+        empty_confirmations=EMPTY_CONFIRMATION_RETRIES_BY_STORE.get(store, 0), sleep=sleep,
+    )
+
+
+def retry_fetch(
+    fetch: Callable[[], list[Row]],
+    label: str,
+    retries: int = DEFAULT_RETRIES,
+    base_wait: float = DEFAULT_RETRY_WAIT_SECONDS,
+    empty_confirmations: int = 0,
+    sleep: Callable[[float], None] | None = None,
+) -> FetchOutcome:
+    """Call `fetch`, retrying only what a retry can fix.
 
     - rows returned                -> done.
-    - empty but successful         -> one cheap confirmation on Play, then
-                                      accepted as "no reviews" (not a skip).
+    - empty but successful         -> confirmed `empty_confirmations` times
+                                      (once on Play), then accepted as "no
+                                      reviews" (not a skip).
     - permanent error (404, ...)   -> no retry; reported with the reason.
     - 429 / 5xx / network error    -> retried with exponential backoff; if it
                                       never succeeds, the largest partial
@@ -485,19 +579,19 @@ def fetch_reviews_with_retry(
     """
     sleep = sleep or time.sleep
     wait = base_wait
-    empty_confirmations_left = EMPTY_CONFIRMATION_RETRIES_BY_STORE.get(store, 0)
+    empty_confirmations_left = empty_confirmations
     best_partial: list[Row] = []
     reason = "not attempted"
-    label = f"{store} {app_id} ({country}/{lang})"
 
     for attempt in range(1, retries + 1):
         try:
-            rows = _fetch_once(store, app_id, country, lang, max_per_app)
+            rows = fetch()
         except Exception as error:
             reason = f"{type(error).__name__}: {error}"
-            if not _is_transient(error):
-                return FetchOutcome([], skip_reason=f"permanent error: {reason}", attempts=attempt)
             best_partial = max(best_partial, getattr(error, "partial_rows", []), key=len)
+            if not _is_transient(error):
+                return FetchOutcome(best_partial, skip_reason=f"permanent error: {reason}{_kept(best_partial)}",
+                                    attempts=attempt)
             if attempt < retries:
                 print(f"[RETRY] {label} attempt {attempt}/{retries}: {reason} - waiting {wait:.0f}s", file=sys.stderr)
                 sleep(wait)
@@ -511,8 +605,7 @@ def fetch_reviews_with_retry(
 
     if reason == "not attempted":
         return FetchOutcome([], attempts=retries)
-    kept = f"; kept {len(best_partial)} partial rows" if best_partial else ""
-    return FetchOutcome(best_partial, skip_reason=f"gave up after {retries} attempts: {reason}{kept}",
+    return FetchOutcome(best_partial, skip_reason=f"gave up after {retries} attempts: {reason}{_kept(best_partial)}",
                         attempts=retries, gave_up=True)
 
 
@@ -559,6 +652,10 @@ class RunReport:
     # counted per store so the summary can say it once instead of once per app.
     # Deliberately not part of is_complete: nothing failed, and no re-run helps.
     unfetchable_apps: dict[str, int] = field(default_factory=dict)
+    # Off for scrapes where most app/country pairs legitimately have no reviews:
+    # listing them would bury the fetches that need another look.
+    lists_empty_fetches: bool = True
+    empty_fetches: int = 0
 
     def record(self, store: str, app_id: str, country: str, lang: str, outcome: FetchOutcome) -> None:
         self.attempted += 1
@@ -568,7 +665,10 @@ class RunReport:
             self.problems.append({**target, "status": STATUS_FAILED, "reason": outcome.skip_reason})
             return
         self.completed += 1
-        if not outcome.rows:
+        if outcome.rows:
+            return
+        self.empty_fetches += 1
+        if self.lists_empty_fetches:
             self.problems.append({**target, "status": STATUS_EMPTY, "reason": "store returned no reviews"})
 
     def record_not_attempted(self, store: str, app_id: str, country: str, lang: str, stop_reason: str) -> None:
@@ -609,7 +709,7 @@ def _is_within_cutoff(row: Row, cutoff: datetime | None) -> bool:
         return True
 
 
-def _write_skip_report(report_path: Path, problems: list[Row]) -> None:
+def write_skip_report(report_path: Path, problems: list[Row]) -> None:
     # Written on every run, clean or not, so a stale report from an earlier
     # failed run cannot outlive a successful re-run.
     report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -619,11 +719,13 @@ def _write_skip_report(report_path: Path, problems: list[Row]) -> None:
         writer.writerows(problems)
 
 
-def _print_summary(report: RunReport, out: Path, skip_report: str | None) -> None:
+def print_summary(report: RunReport, out: Path, skip_report: str | None) -> None:
     print(f"[DONE] appended {report.rows_written} new reviews -> {out}")
     print(f"[SUMMARY] {report.completed}/{report.attempted} app/country/language fetches completed")
     for store, count in sorted(report.unfetchable_apps.items()):
         print(f"[SUMMARY] {count} {store} apps were left out: no review API for this store")
+    if report.empty_fetches and not report.lists_empty_fetches:
+        print(f"[SUMMARY] {report.empty_fetches} of those found no reviews")
     if report.failed:
         print(f"[SUMMARY] {len(report.failed)} fetches failed - THIS SCRAPE IS INCOMPLETE")
     for reason, count in Counter(row["reason"] for row in report.not_attempted).items():
@@ -634,7 +736,8 @@ def _print_summary(report: RunReport, out: Path, skip_report: str | None) -> Non
     if report.is_complete:
         print("[SUMMARY] no fetches were skipped")
     if skip_report:
-        print(f"[SUMMARY] failed, empty and unattempted fetches are listed in {skip_report} ({len(report.problems)} rows)")
+        kinds = "failed, empty and unattempted" if report.lists_empty_fetches else "failed and unattempted"
+        print(f"[SUMMARY] {kinds} fetches are listed in {skip_report} ({len(report.problems)} rows)")
 
 
 def split_requested_stores(stores: Iterable[str]) -> tuple[list[str], list[str]]:
@@ -722,8 +825,8 @@ def run_reviews_to_csv(
     flush()
 
     if skip_report:
-        _write_skip_report(Path(skip_report), report.problems)
-    _print_summary(report, out, skip_report)
+        write_skip_report(Path(skip_report), report.problems)
+    print_summary(report, out, skip_report)
     return report
 
 
@@ -731,7 +834,7 @@ def _split_csv_arg(value: str) -> list[str]:
     return [part.strip() for part in value.split(",") if part.strip()]
 
 
-def _positive_int(value: str) -> int:
+def positive_int(value: str) -> int:
     number = int(value)
     if number < 1:
         raise argparse.ArgumentTypeError(f"must be 1 or more, got {number}")
@@ -756,7 +859,7 @@ def main() -> None:
                        help="attempts per app for throttling/network errors")
     p_all.add_argument("--retry-wait", type=float, default=DEFAULT_RETRY_WAIT_SECONDS,
                        help="seconds before the first retry, doubling each time")
-    p_all.add_argument("--max-consecutive-failures", type=_positive_int, default=DEFAULT_MAX_CONSECUTIVE_FAILURES,
+    p_all.add_argument("--max-consecutive-failures", type=positive_int, default=DEFAULT_MAX_CONSECUTIVE_FAILURES,
                        help="stop fetching a store after this many fetches in a row give up")
     p_all.add_argument("--skip-report", default="data/curated/skipped_fetches.csv",
                        help="where to list fetches that failed, came back empty or were never attempted")

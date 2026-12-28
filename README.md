@@ -48,9 +48,12 @@ Steps that call a model are off by default: `--use-llm` labels features with Cla
 ## The review corpus
 
 `etl/review_corpus.py` is the only way code should read reviews. `load_review_corpus()` merges
-`data/curated/reviews.csv.gz` (Git LFS), `data/curated/ios_reviews.csv` and, when present, a fresh
+`data/curated/reviews.csv.gz` and `data/curated/ios_reviews.csv.gz` (both Git LFS) and, when present, a fresh
 scrape in `reviews_latest.csv`; repairs rows with a missing store or app key; removes duplicates;
 flags reviews that mention an ND condition (`etl/nd_detection.py`); and detects language.
+
+Reviews that only Apple's "most helpful" feed returned are marked `is_helpful_only`. They are not a random
+sample, so use `representative_reviews()` for rating shares, averages and trends.
 
 ## How far to trust each number
 

@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from etl import review_corpus as rc
-from scrapers.common import STORE_IOS, STORE_PLAY
+from scrapers.common import SORT_MOST_HELPFUL, SORT_MOST_RECENT, STORE_IOS, STORE_PLAY
 
 UUID_1 = "27f2a90a-b4ea-4aa9-b573-ebc443ef1422"
 UUID_2 = "e7a1dfb7-1714-4424-87e3-14fa1bee7a39"
@@ -29,7 +29,7 @@ def corpus_files(tmp_path, monkeypatch):
     """write(main=[...], ios=[...], latest=[...]) creates the source files the loader reads."""
     paths = {
         "main": tmp_path / "reviews.csv.gz",
-        "ios": tmp_path / "ios_reviews.csv",
+        "ios": tmp_path / "ios_reviews.csv.gz",
         "latest": tmp_path / "reviews_latest.csv",
     }
     monkeypatch.setattr(rc, "MAIN_REVIEWS_PATH", paths["main"])
@@ -39,7 +39,8 @@ def corpus_files(tmp_path, monkeypatch):
 
     def write(**rows_by_source):
         for name, rows in rows_by_source.items():
-            pd.DataFrame(rows, columns=list(source_row())).to_csv(paths[name], index=False)
+            columns = [*source_row(), "sort"] if name == "ios" else list(source_row())
+            pd.DataFrame(rows, columns=columns).to_csv(paths[name], index=False)
         return paths
 
     return write
@@ -285,6 +286,33 @@ def test_include_text_false_drops_review_text(corpus_files):
     reviews = rc.load_review_corpus(include_text=False)
     assert not {rc.COL_TITLE, rc.COL_BODY, rc.COL_USER_NAME} & set(reviews.columns)
     assert rc.COL_LANGUAGE in reviews.columns
+
+
+# ------------------ the "most helpful" App Store feed ------------------
+
+@pytest.fixture
+def corpus_with_helpful_rows(corpus_files):
+    corpus_files(
+        ios=[ios_row(review_id="recent", sort=SORT_MOST_RECENT), ios_row(review_id="untagged", body="Before the column"),
+             ios_row(review_id="helpful", body="Very helpful", sort=SORT_MOST_HELPFUL),
+             ios_row(review_id="both", body="In the archive too", sort=SORT_MOST_HELPFUL)],
+        main=[ios_row(review_id="both", body="In the archive too"), source_row()],
+    )
+    return rc.load_review_corpus()
+
+
+def test_only_reviews_no_other_source_has_are_marked_helpful_only(corpus_with_helpful_rows):
+    reviews = corpus_with_helpful_rows.set_index(rc.COL_REVIEW_ID)
+    assert len(reviews) == 5
+    assert reviews.index[reviews[rc.COL_IS_HELPFUL_ONLY]].tolist() == ["helpful"]
+    assert "sort" not in reviews.columns
+
+
+def test_representative_reviews_leave_out_helpful_only_rows(corpus_with_helpful_rows):
+    kept = rc.representative_reviews(corpus_with_helpful_rows)
+    assert "helpful" not in set(kept[rc.COL_REVIEW_ID])
+    assert len(kept) == 4
+    assert rc.corpus_summary(corpus_with_helpful_rows)["helpful_only_reviews"] == 1
 
 
 # ------------------ the real corpus ------------------

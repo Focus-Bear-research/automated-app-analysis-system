@@ -17,7 +17,7 @@ from etl.app_names import load_app_names
 from etl.complaint_summary import assign_themes
 from etl.distinctive_terms import distinctive_terms
 from etl.praised_features import CORE_COMPETITOR_GROUPS, praised_features
-from etl.review_corpus import load_review_corpus
+from etl.review_corpus import load_review_corpus, representative_reviews
 from etl.review_filters import load_excluded_app_keys
 from etl.sentiment import NEGATIVE, NEUTRAL, POSITIVE, sentiment_from_ratings
 
@@ -67,6 +67,8 @@ def prepare(corpus: pd.DataFrame, app_names: dict[str, str],
 
 
 def corpus_summary(reviews: pd.DataFrame) -> dict[str, object]:
+    """Counts cover every review; rating averages and shares only the representative ones."""
+    representative = representative_reviews(reviews)
     return {
         "reviews": len(reviews),
         "apps_with_reviews": int(reviews["app_key"].nunique()),
@@ -76,8 +78,8 @@ def corpus_summary(reviews: pd.DataFrame) -> dict[str, object]:
         "autism_reviews": int(reviews["is_autism"].sum()),
         "other_nd_reviews": int(reviews["is_other_nd"].sum()),
         "non_english_reviews": int((reviews["language"] != ENGLISH).sum()),
-        "sentiment_shares": reviews["sentiment"].value_counts(normalize=True).round(4).to_dict(),
-        "mean_rating": round(float(reviews["rating"].mean()), 3),
+        "sentiment_shares": representative["sentiment"].value_counts(normalize=True).round(4).to_dict(),
+        "mean_rating": round(float(representative["rating"].mean()), 3),
         "first_review_date": reviews["reviewed_at"].min().strftime(DATE_FORMAT),
         "last_review_date": reviews["reviewed_at"].max().strftime(DATE_FORMAT),
     }
@@ -195,15 +197,18 @@ def core_english_reviews(reviews: pd.DataFrame, groups: pd.DataFrame) -> pd.Data
 
 
 def build_tables(reviews: pd.DataFrame, groups: pd.DataFrame, labels: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    # Tables of rating shares, averages and trends leave out the "most helpful" App Store
+    # rows, which over-represent some ratings. Tables about what reviews say keep them.
+    representative = representative_reviews(reviews)
     return {
-        "app_review_stats.csv": app_review_stats(reviews, groups),
-        "rating_distribution.csv": rating_distribution(reviews),
-        "monthly_ratings.csv": monthly_ratings(reviews),
+        "app_review_stats.csv": app_review_stats(representative, groups),
+        "rating_distribution.csv": rating_distribution(representative),
+        "monthly_ratings.csv": monthly_ratings(representative),
         "nd_reviews.csv.gz": nd_review_table(reviews),
-        "nd_rating_comparison.csv": nd_rating_comparison(reviews),
+        "nd_rating_comparison.csv": nd_rating_comparison(representative),
         "nd_distinctive_terms.csv": nd_distinctive_terms(reviews),
         "nd_complaint_themes.csv": nd_complaint_themes(reviews, labels),
-        "praised_features.csv": praised_features(core_english_reviews(reviews, groups)).round(4),
+        "praised_features.csv": praised_features(core_english_reviews(representative, groups)).round(4),
     }
 
 

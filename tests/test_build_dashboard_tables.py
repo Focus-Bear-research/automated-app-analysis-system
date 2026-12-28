@@ -5,6 +5,7 @@ from etl.build_dashboard_tables import (
     ND_GROUP,
     OTHER_GROUP,
     app_review_stats,
+    build_tables,
     corpus_summary,
     monthly_ratings,
     nd_complaint_themes,
@@ -31,6 +32,7 @@ def corpus_fixture() -> pd.DataFrame:
     corpus["at"] = pd.to_datetime(corpus["at"], utc=True)
     corpus["title"] = ""
     corpus["country"] = "au"
+    corpus["is_helpful_only"] = False
     corpus["is_autism"] = False
     corpus["is_other_nd"] = False
     corpus["special_reviews"] = corpus["is_adhd"]
@@ -100,6 +102,22 @@ def test_nd_review_table_holds_only_flagged_reviews(reviews):
     table = nd_review_table(reviews)
     assert table["review_id"].tolist() == ["1"]
     assert table["app_name"].tolist() == ["Focus App"]
+
+
+def test_most_helpful_rows_stay_out_of_ratings_but_not_out_of_the_review_table(reviews):
+    helpful = reviews[reviews["review_id"] == "1"].assign(review_id="6", is_helpful_only=True, rating=1)
+    with_helpful = pd.concat([reviews, helpful], ignore_index=True)
+    groups = pd.DataFrame({"app_key": [APP_WITH_ND], "group": ["not_a_core_group"]})
+    labels = pd.DataFrame({"review_id": ["1"], "jev_label": ["pricing"], "jev_confidence": [0.9]})
+
+    before, after = build_tables(reviews, groups, labels), build_tables(with_helpful, groups, labels)
+    for name in ("app_review_stats.csv", "rating_distribution.csv", "monthly_ratings.csv", "nd_rating_comparison.csv"):
+        pd.testing.assert_frame_equal(before[name], after[name])
+    assert set(after["nd_reviews.csv.gz"]["review_id"]) == {"1", "6"}
+
+    summary = corpus_summary(with_helpful)
+    assert summary["reviews"] == 6
+    assert summary["mean_rating"] == corpus_summary(reviews)["mean_rating"]
 
 
 def test_prepare_drops_excluded_apps():

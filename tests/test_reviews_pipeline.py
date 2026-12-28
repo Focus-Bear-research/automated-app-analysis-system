@@ -116,6 +116,22 @@ def test_ios_throttling_is_transient(monkeypatch, status):
         rp.fetch_ios_reviews(IOS_APP_ID, "au", "en", 10)
 
 
+@pytest.mark.parametrize("reference_apps_with_reviews", [0, 1, 2], ids=["throttled", "one-is-blank", "no-reviews"])
+def test_ios_blank_feed_is_checked_against_apps_that_have_reviews(monkeypatch, reference_apps_with_reviews):
+    answering = rp.IOS_REFERENCE_APP_IDS[len(rp.IOS_REFERENCE_APP_IDS) - reference_apps_with_reviews:]
+
+    def fake_get(url, **_):
+        has_reviews = any(f"id={app_id}/" in url for app_id in answering)
+        return FakeResponse(200, {"feed": {"entry": [ios_entry("r1")] if has_reviews else []}})
+
+    monkeypatch.setattr(rp.requests, "get", fake_get)
+    if not answering:
+        with pytest.raises(rp.TransientFetchError, match="blank feeds"):
+            rp.fetch_ios_reviews(IOS_APP_ID, "au", "en", 10)
+    else:
+        assert rp.fetch_ios_reviews(IOS_APP_ID, "au", "en", 10) == []
+
+
 def test_ios_404_is_a_real_empty(monkeypatch):
     monkeypatch.setattr(rp.requests, "get", lambda *_a, **_k: FakeResponse(404))
     assert rp.fetch_ios_reviews(IOS_APP_ID, "au", "en", 10) == []

@@ -19,7 +19,7 @@ from etl.review_corpus import CURATED_DIR, corpus_summary, load_review_corpus
 PROTECTED_OUTPUTS = frozenset({
     (CURATED_DIR / "reviews.csv").resolve(),
     (CURATED_DIR / "reviews.csv.gz").resolve(),
-    (CURATED_DIR / "ios_reviews.csv").resolve(),
+    (CURATED_DIR / "ios_reviews.csv.gz").resolve(),
 })
 
 
