@@ -7,6 +7,15 @@ written before, and a re-run without --overwrite first reads the existing CSV
 so it resumes instead of duplicating. Fetches that could not be completed are
 listed in the skip report with the reason. A store that keeps failing is given
 up on for the rest of the run, so a block costs minutes rather than days.
+
+    python -m scrapers.reviews_pipeline all --stores play --only-new \
+        --in data/curated/apps_all_clean.csv --out-csv data/curated/play_reviews.csv.gz
+
+--only-new brings the saved Google Play reviews up to date: every Play app the
+corpus already has reviews for (plus the apps in --in) is paged newest-first
+only until it reaches the newest review already saved for it, and only reviews
+newer than that are written. Nothing else ever re-scraped Play, which is why its
+reviews stopped at the 21 Oct 2026 scrape for two months.
 """
 from __future__ import annotations
 
@@ -18,7 +27,7 @@ import re
 import sys
 import time
 from collections import Counter
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -28,6 +37,7 @@ import pandas as pd
 import requests
 
 from etl.nd_detection import get_nd_categories, is_special_review
+from etl.review_corpus import LATEST_REVIEWS_PATH, MAIN_REVIEWS_PATH, PLAY_REVIEWS_PATH
 from etl.review_filters import load_excluded_app_keys
 from scrapers.common import (
     APP_KEY_SEPARATOR,
@@ -80,7 +90,8 @@ CSV_COLS: Final[list[str]] = [
 SKIP_REPORT_COLS: Final[list[str]] = ["store", "app_id", "country", "lang", "status", "reason"]
 ISO_TIMESTAMP_FORMAT: Final = "%Y-%m-%dT%H:%M:%SZ"
 
-STORE_BY_CLI_NAME: Final[dict[str, str]] = {"play": STORE_PLAY, "ios": STORE_IOS, "cws": STORE_CWS}
+CLI_STORE_PLAY: Final = "play"
+STORE_BY_CLI_NAME: Final[dict[str, str]] = {CLI_STORE_PLAY: STORE_PLAY, "ios": STORE_IOS, "cws": STORE_CWS}
 # Only these stores have a review fetcher. The Chrome Web Store has no review
 # API, so _fetch_once() can do nothing but raise for it. Deciding that here,
 # once, keeps "there was never a fetcher for this store" out of the skip
@@ -95,7 +106,9 @@ DEDUPE_SCOPE_PER_APP: Final = "per-app"
 DEDUPE_SCOPES: Final[tuple[str, ...]] = (DEDUPE_SCOPE_GLOBAL, DEDUPE_SCOPE_COUNTRY, DEDUPE_SCOPE_PER_APP)
 
 PLAY_PAGE_SIZE: Final = 200
-PLAY_PAGE_PAUSE_SECONDS: Final = 0.35
+# About one request a second, between apps too: an update asks for every saved app, and being
+# blocked would cost that month's reviews.
+PLAY_PAGE_PAUSE_SECONDS: Final = 1.0
 IOS_REVIEWS_PER_PAGE: Final = 50
 IOS_MAX_PAGES: Final = 10
 IOS_PAGE_PAUSE_SECONDS: Final = 0.25
@@ -141,6 +154,9 @@ SUSPICIOUS_EMPTY_SHARE: Final = 0.2
 STATUS_FAILED: Final = "failed"
 STATUS_EMPTY: Final = "empty"
 STATUS_NOT_ATTEMPTED: Final = "not_attempted"
+# --only-new reached --max-per-app before the newest saved review, so the reviews
+# between the two are still missing. A limit we chose, not a failure.
+STATUS_CAPPED: Final = "capped"
 
 
 class FetchError(Exception):
@@ -338,6 +354,22 @@ def _to_iso(value: datetime | str | None) -> str | None:
         return None
 
 
+def _parse_review_at(value: object) -> datetime | None:
+    """A row's `at` as an aware datetime; None when it is missing or unreadable."""
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def _oldest_review_at(rows: Iterable[Row]) -> datetime | None:
+    dates = [at for at in (_parse_review_at(row.get("at")) for row in rows) if at is not None]
+    return min(dates) if dates else None
+
+
 def _play_review_to_row(review: Row, app_id: str, country: str, lang: str) -> Row:
     body = review.get("content") or ""
     # Play reviews have no title. (This column used to be filled with the app
@@ -360,7 +392,14 @@ def _play_review_to_row(review: Row, app_id: str, country: str, lang: str) -> Ro
     }
 
 
-def fetch_play_reviews(app_id: str, lang: str, country: str, max_per_app: int) -> list[Row]:
+def fetch_play_reviews(app_id: str, lang: str, country: str, max_per_app: int,
+                       stop_at: datetime | None = None) -> list[Row]:
+    """Newest-first Play reviews, at most `max_per_app`.
+
+    With `stop_at`, paging ends at the first page that reaches back to it. That
+    page is returned whole, so an app with nothing new still proves Play answered
+    rather than looking like the empty list Play sends while it throttles.
+    """
     try:
         from google_play_scraper import Sort, reviews
         from google_play_scraper.exceptions import NotFoundError
@@ -382,12 +421,21 @@ def fetch_play_reviews(app_id: str, lang: str, country: str, max_per_app: int) -
             raise TransientFetchError(str(error), partial_rows=rows) from error
         if not page:
             break
-        rows.extend(_play_review_to_row(review, app_id, country, lang) for review in page)
+        page_rows = [_play_review_to_row(review, app_id, country, lang) for review in page]
+        rows.extend(page_rows)
         remaining -= len(page)
-        if token is None:
-            break
+        # Also after an app's last page, so the next app's first request is paced too.
         time.sleep(PLAY_PAGE_PAUSE_SECONDS)
+        if token is None or _reaches_back_to(page_rows, stop_at):
+            break
     return rows
+
+
+def _reaches_back_to(rows: list[Row], stop_at: datetime | None) -> bool:
+    if stop_at is None:
+        return False
+    oldest = _oldest_review_at(rows)
+    return oldest is not None and oldest <= stop_at
 
 
 # ------------------ iOS reviews ------------------
@@ -517,10 +565,11 @@ def fetch_ios_reviews(app_id: str, country: str, lang: str, max_per_app: int,
 
 # ------------------ fetching with retries ------------------
 
-def _fetch_once(store: str, app_id: str, country: str, lang: str, max_per_app: int) -> list[Row]:
+def _fetch_once(store: str, app_id: str, country: str, lang: str, max_per_app: int,
+                stop_at: datetime | None = None) -> list[Row]:
     # Looked up at call time so tests can swap the fetchers for fakes.
     if store == STORE_PLAY:
-        return fetch_play_reviews(app_id, lang, country, max_per_app)
+        return fetch_play_reviews(app_id, lang, country, max_per_app, stop_at=stop_at)
     if store == STORE_IOS:
         return fetch_ios_reviews(app_id, country, lang, max_per_app)
     raise PermanentFetchError(f"store not supported: {store}")
@@ -549,10 +598,14 @@ def fetch_reviews_with_retry(
     retries: int = DEFAULT_RETRIES,
     base_wait: float = DEFAULT_RETRY_WAIT_SECONDS,
     sleep: Callable[[float], None] | None = None,
+    stop_at: datetime | None = None,
 ) -> FetchOutcome:
-    """Fetch one app's reviews from its store; see `retry_fetch` for what is retried."""
+    """Fetch one app's reviews from its store; see `retry_fetch` for what is retried.
+
+    `stop_at` (Play only) is the newest review already saved; see fetch_play_reviews.
+    """
     return retry_fetch(
-        lambda: _fetch_once(store, app_id, country, lang, max_per_app),
+        lambda: _fetch_once(store, app_id, country, lang, max_per_app, stop_at),
         label=f"{store} {app_id} ({country}/{lang})", retries=retries, base_wait=base_wait,
         empty_confirmations=EMPTY_CONFIRMATION_RETRIES_BY_STORE.get(store, 0), sleep=sleep,
     )
@@ -671,6 +724,11 @@ class RunReport:
         if self.lists_empty_fetches:
             self.problems.append({**target, "status": STATUS_EMPTY, "reason": "store returned no reviews"})
 
+    def record_capped(self, store: str, app_id: str, country: str, lang: str, max_per_app: int) -> None:
+        self.problems.append({"store": store, "app_id": app_id, "country": country, "lang": lang,
+                              "status": STATUS_CAPPED,
+                              "reason": f"more than {max_per_app} new reviews; older new ones not fetched"})
+
     def record_not_attempted(self, store: str, app_id: str, country: str, lang: str, stop_reason: str) -> None:
         self.problems.append({"store": store, "app_id": app_id, "country": country, "lang": lang,
                               "status": STATUS_NOT_ATTEMPTED, "reason": f"not attempted: {stop_reason}"})
@@ -687,6 +745,10 @@ class RunReport:
         return self._with_status(STATUS_NOT_ATTEMPTED)
 
     @property
+    def capped(self) -> list[Row]:
+        return self._with_status(STATUS_CAPPED)
+
+    @property
     def has_suspicious_empties(self) -> bool:
         play_empties = [row for row in self._with_status(STATUS_EMPTY) if row["store"] == STORE_PLAY]
         play_attempts = self.attempted_by_store.get(STORE_PLAY, 0)
@@ -700,13 +762,46 @@ class RunReport:
 def _is_within_cutoff(row: Row, cutoff: datetime | None) -> bool:
     if cutoff is None:
         return True
-    at = row.get("at")
-    if not at:
+    if not row.get("at"):
         return False
-    try:
-        return datetime.fromisoformat(str(at).replace("Z", "+00:00")) >= cutoff
-    except ValueError:
-        return True
+    at = _parse_review_at(row["at"])
+    return at is None or at >= cutoff
+
+
+def _is_newer_than_saved(row: Row, newest_saved: Mapping[str, datetime]) -> bool:
+    saved = newest_saved.get(row.get("app_key") or "")
+    at = _parse_review_at(row.get("at"))
+    # An undated row cannot be placed; the de-duplication still catches a copy.
+    return saved is None or at is None or at > saved
+
+
+def load_newest_saved_reviews(paths: Iterable[Path], store: str = STORE_PLAY) -> dict[str, datetime]:
+    """app_key -> date of the newest review of that store already saved in any of `paths`."""
+    newest: dict[str, datetime] = {}
+    for path in paths:
+        if not path.exists():
+            continue
+        saved = pd.read_csv(path, dtype=str, usecols=["app_key", "store", "app_id", "at"], low_memory=False)
+        saved = saved[saved["store"].eq(store)]
+        app_keys = saved["app_key"].fillna(saved["app_id"].map(lambda app_id: compute_app_key(store, app_id)))
+        dates = pd.to_datetime(saved["at"], errors="coerce", utc=True)
+        for app_key, timestamp in dates.groupby(app_keys).max().dropna().items():
+            at = timestamp.to_pydatetime()
+            newest[app_key] = max(newest.get(app_key, at), at)
+    return newest
+
+
+def _with_saved_apps(candidates: list[Row], newest_saved: Mapping[str, datetime], store: str) -> list[Row]:
+    """`candidates` plus every app of `store` with saved reviews, so an app that left the list stays current."""
+    excluded = load_excluded_app_keys()
+    listed = {(app["store"], app["id"]) for app in candidates}
+    saved_apps = []
+    for app_key in sorted(newest_saved):
+        prefix, _, platform_id = app_key.partition(APP_KEY_SEPARATOR)
+        is_wanted = STORE_BY_APP_KEY_PREFIX.get(prefix) == store and app_key not in excluded
+        if is_wanted and (store, platform_id) not in listed:
+            saved_apps.append({"store": store, "id": platform_id, "title": ""})
+    return [*candidates, *saved_apps]
 
 
 def write_skip_report(report_path: Path, problems: list[Row]) -> None:
@@ -733,10 +828,13 @@ def print_summary(report: RunReport, out: Path, skip_report: str | None) -> None
     if report.has_suspicious_empties:
         print(f"[SUMMARY] more than {SUSPICIOUS_EMPTY_SHARE:.0%} of Play fetches came back empty - "
               "Play was probably throttling; re-run the 'empty' apps - THIS SCRAPE IS INCOMPLETE")
+    if report.capped:
+        print(f"[SUMMARY] {len(report.capped)} apps had more new reviews than --max-per-app; "
+              "the oldest of their new reviews were not fetched")
     if report.is_complete:
         print("[SUMMARY] no fetches were skipped")
     if skip_report:
-        kinds = "failed, empty and unattempted" if report.lists_empty_fetches else "failed and unattempted"
+        kinds = "failed, empty, capped and unattempted" if report.lists_empty_fetches else "failed and unattempted"
         print(f"[SUMMARY] {kinds} fetches are listed in {skip_report} ({len(report.problems)} rows)")
 
 
@@ -766,7 +864,13 @@ def run_reviews_to_csv(
     retry_wait: float = DEFAULT_RETRY_WAIT_SECONDS,
     skip_report: str | None = None,
     max_consecutive_failures: int = DEFAULT_MAX_CONSECUTIVE_FAILURES,
+    only_newer_than_saved_in: Sequence[Path] = (),
 ) -> RunReport:
+    """Fetch and append reviews; see the module docstring.
+
+    `only_newer_than_saved_in` turns on --only-new (Play only): the files whose
+    saved reviews mark, per app, where fetching stops and what counts as new.
+    """
     # Checked before anything is deleted, so a refused --overwrite run keeps the old reviews.
     wanted_stores, unfetchable_stores = split_requested_stores(stores)
     if not wanted_stores:
@@ -777,11 +881,18 @@ def run_reviews_to_csv(
         reason = f"no review fetcher for {asked}" if asked else "no known store was requested"
         raise NoFetchableStoresError(f"{reason}; reviews can only be fetched from: {supported}")
 
+    if only_newer_than_saved_in and wanted_stores != [STORE_PLAY]:
+        raise ValueError("--only-new works for Play only; App Store reviews come from scrapers.ios_reviews")
+
     out = Path(out_csv)
     if overwrite and out.exists():
         out.unlink()
 
     candidates = load_candidates_from_dump(Path(dump_path))
+    newest_saved: dict[str, datetime] = {}
+    if only_newer_than_saved_in:
+        newest_saved = load_newest_saved_reviews(dict.fromkeys([*only_newer_than_saved_in, out]))
+        candidates = _with_saved_apps(candidates, newest_saved, STORE_PLAY)
     apps = [app for app in candidates if app["store"] in wanted_stores]
     apps.sort(key=lambda app: wanted_stores.index(app["store"]))
 
@@ -797,7 +908,8 @@ def run_reviews_to_csv(
     batch: list[Row] = []
 
     def flush() -> None:
-        new_rows = [row for row in batch if _is_within_cutoff(row, cutoff) and deduper.add(row)]
+        new_rows = [row for row in batch
+                    if _is_within_cutoff(row, cutoff) and _is_newer_than_saved(row, newest_saved) and deduper.add(row)]
         append_rows_to_csv(out, new_rows)
         report.rows_written += len(new_rows)
         batch.clear()
@@ -809,10 +921,14 @@ def run_reviews_to_csv(
                 if stop_reason:
                     report.record_not_attempted(app["store"], app["id"], country, lang, stop_reason)
                     continue
+                saved_until = newest_saved.get(compute_app_key(app["store"], app["id"]))
                 outcome = fetch_reviews_with_retry(
                     app["store"], app["id"], country, lang, max_per_app, retries=retries, base_wait=retry_wait,
+                    stop_at=saved_until,
                 )
                 report.record(app["store"], app["id"], country, lang, outcome)
+                if _stopped_short_of(outcome, saved_until, max_per_app):
+                    report.record_capped(app["store"], app["id"], country, lang, max_per_app)
                 breaker.record(app["store"], outcome)
                 if not outcome.is_complete:
                     print(f"[WARN] {app['store']} {app['id']} ({country}/{lang}): {outcome.skip_reason}", file=sys.stderr)
@@ -830,6 +946,13 @@ def run_reviews_to_csv(
     return report
 
 
+def _stopped_short_of(outcome: FetchOutcome, saved_until: datetime | None, max_per_app: int) -> bool:
+    if saved_until is None or len(outcome.rows) < max_per_app:
+        return False
+    oldest = _oldest_review_at(outcome.rows)
+    return oldest is not None and oldest > saved_until
+
+
 def _split_csv_arg(value: str) -> list[str]:
     return [part.strip() for part in value.split(",") if part.strip()]
 
@@ -839,6 +962,11 @@ def positive_int(value: str) -> int:
     if number < 1:
         raise argparse.ArgumentTypeError(f"must be 1 or more, got {number}")
     return number
+
+
+def saved_review_files() -> list[Path]:
+    """The committed review files --only-new compares against (the iOS file holds no Play reviews)."""
+    return [MAIN_REVIEWS_PATH, PLAY_REVIEWS_PATH, LATEST_REVIEWS_PATH]
 
 
 def main() -> None:
@@ -868,18 +996,29 @@ def main() -> None:
                        help="global/per-app (default) also removes cross-country duplicates")
     p_all.add_argument("--overwrite", action="store_true",
                        help="delete output CSV before writing (fresh run)")
+    p_all.add_argument("--only-new", action="store_true",
+                       help="Play only: fetch every app the corpus has reviews for, newest first, only back to its "
+                            "newest saved review, and write only newer ones; exits 1 if the update is incomplete")
 
     args = parser.parse_args()
+    if args.only_new and args.overwrite:
+        sys.exit("[ERROR] --only-new adds to saved reviews; it cannot be combined with --overwrite")
+    if args.only_new and _split_csv_arg(args.stores) != [CLI_STORE_PLAY]:
+        sys.exit("[ERROR] --only-new works for --stores play only; App Store reviews come from scrapers.ios_reviews")
     try:
-        run_reviews_to_csv(
+        report = run_reviews_to_csv(
             args.inp, args.out_csv, _split_csv_arg(args.stores), _split_csv_arg(args.countries),
             _split_csv_arg(args.langs), args.max_per_app, args.since_days, args.flush_every,
             dedupe_scope=args.dedupe_scope, overwrite=args.overwrite,
             retries=args.retries, retry_wait=args.retry_wait, skip_report=args.skip_report,
             max_consecutive_failures=args.max_consecutive_failures,
+            only_newer_than_saved_in=saved_review_files() if args.only_new else (),
         )
     except NoFetchableStoresError as error:
         sys.exit(f"[ERROR] {error}")
+    # A scheduled update that silently half-ran is how Play went two months stale.
+    if args.only_new and not report.is_complete:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

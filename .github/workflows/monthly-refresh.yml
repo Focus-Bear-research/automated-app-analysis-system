@@ -1,13 +1,16 @@
 name: Monthly data refresh
 
 # Re-checks the things that go stale without anyone noticing and need no model
-# or browser: which Lyngs apps are still listed, what every app charges, and
-# the tables derived from them. Results arrive as a pull request, never as a
-# direct commit, so a bad scrape cannot reach main unreviewed.
+# or browser: which Lyngs apps are still listed, what every app charges, the
+# Google Play reviews posted since the last run, and the tables derived from
+# them. Results arrive as a pull request, never as a direct commit, so a bad
+# scrape cannot reach main unreviewed.
 #
-# The full pipeline (store scrape, reviews, Sonnet and Jev labelling) is not
-# run here: it needs a Claude Code login and a browser, so it is run by hand
-# with `python scripts/refresh_all.py --use-llm`.
+# Play reviews are here because nothing else re-scraped them: they stopped at
+# the 21 Oct 2026 scrape and went unnoticed for two months. App Store reviews
+# (scrapers.ios_reviews, 18 storefronts, often throttled) and the full pipeline
+# (store scrape, Sonnet and Jev labelling, which need a Claude Code login and a
+# browser) are still run by hand with `python scripts/refresh_all.py --use-llm`.
 
 on:
   schedule:
@@ -23,6 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The review corpus is in Git LFS; the Play update and dashboard tables need the real files.
+          lfs: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -32,6 +38,13 @@ jobs:
         run: python scripts/survivorship_scraper.py
       - name: Refresh pricing and the tables built from it
         run: python scripts/refresh_all.py --only pricing pricing-summary feature-gap survival-model
+      - name: Add the Google Play reviews posted since the last run
+        id: play_reviews
+        # A blocked or partial update still lets the pricing changes through; the last step fails the run.
+        continue-on-error: true
+        run: python scripts/refresh_all.py --only play-reviews
+      - name: Rebuild the dashboard tables from the review corpus
+        run: python scripts/refresh_all.py --only dashboard
       - name: Open a pull request if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,3 +67,8 @@ jobs:
             echo "::warning::Could not open a pull request. Open one from branch $branch, or allow it under Settings > Actions > General > Workflow permissions."
             echo "Data refreshed on branch \`$branch\`: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/new/$branch" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Fail the run if the Play review update was incomplete
+        if: steps.play_reviews.outcome == 'failure'
+        run: |
+          echo "::error::The Google Play review update failed or was incomplete; see its step log. Re-run it by hand with: python scripts/refresh_all.py --only play-reviews dashboard"
+          exit 1

@@ -34,6 +34,7 @@ git lfs install && git lfs pull
 | `normalize`, `clean` | `etl/normalize_apps.py`, `etl.clean_apps` | `data/curated/apps_all_clean.csv` |
 | `websites` | `etl.scrape_websites` | `data/curated/websites.csv` |
 | `reviews` | `scrapers.reviews_pipeline all` | `data/curated/reviews_latest.csv` (merged into the corpus on load) |
+| `play-reviews` | `scrapers.reviews_pipeline all --only-new --stores play` | `data/curated/play_reviews.csv.gz`: Play reviews newer than the newest saved one per app (also run monthly) |
 | `features` | `llm.feature_flags` | `data/curated/features_heuristic.csv` |
 | `features-llm` (opt-in, `--use-llm`) | `llm.feature_llm` | `data/curated/features_llm.csv` |
 | `app-taxonomy`, `app-scope` (opt-in, `--use-llm`) | `llm.app_taxonomy`, `etl.app_scope` | `data/curated/app_taxonomy.csv` (app type and seven mechanisms beyond the Lyngs clusters); apps labelled not relevant move from `apps_all_clean.csv` to `apps_dropped.csv` |
@@ -48,7 +49,8 @@ Steps that call a model are off by default: `--use-llm` labels features with Cla
 ## The review corpus
 
 `etl/review_corpus.py` is the only way code should read reviews. `load_review_corpus()` merges
-`data/curated/reviews.csv.gz` and `data/curated/ios_reviews.csv.gz` (both Git LFS) and, when present, a fresh
+`data/curated/reviews.csv.gz` (the archive, scraped on 21 Oct 2026), `data/curated/ios_reviews.csv.gz` and
+`data/curated/play_reviews.csv.gz` (the Play reviews since the archive) (all Git LFS) and, when present, a fresh
 scrape in `reviews_latest.csv`; repairs rows with a missing store or app key; removes duplicates;
 flags reviews that mention an ND condition (`etl/nd_detection.py`); and detects language.
 
@@ -99,7 +101,7 @@ docs/                  validation write-ups and the original project reports
 
 ## Refresh cadence
 
-- **Monthly, automatic:** `.github/workflows/monthly-refresh.yml` re-checks which Lyngs apps are still listed and what every app charges, rebuilds the tables derived from them, and opens a pull request with the changes. It can also be started by hand from the Actions tab.
-- **By hand, when a fresh picture is wanted:** `python scripts/refresh_all.py --use-llm` on a machine with a Claude Code login and `TYPESAFE_AI_API_KEY`. This is the full scrape, review collection and Sonnet/Jev labelling, which cannot run in GitHub Actions.
+- **Monthly, automatic:** `.github/workflows/monthly-refresh.yml` re-checks which Lyngs apps are still listed and what every app charges, adds the Google Play reviews posted since the last run, rebuilds the tables derived from them, and opens a pull request with the changes. It can also be started by hand from the Actions tab.
+- **By hand, when a fresh picture is wanted:** `python scripts/refresh_all.py --use-llm` on a machine with a Claude Code login and `TYPESAFE_AI_API_KEY`. This is the full scrape, review collection and Sonnet/Jev labelling, which cannot run in GitHub Actions. App Store reviews are refreshed by hand with `python -m scrapers.ios_reviews --method rss`.
 
-The dashboard sidebar shows the date of the newest review and of the last store-listing check.
+The dashboard sidebar shows the date of the newest review in each store and of the last store-listing check. If one store's date is well behind the other's, its reviews have not been refreshed.
