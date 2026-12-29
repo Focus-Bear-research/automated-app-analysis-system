@@ -40,8 +40,8 @@ from etl.review_filters import filter_reviews  # noqa: E402  (issue #25: no app_
 
 CURATED_DIR = Path(os.environ.get("CURATED_DIR", PROJECT_ROOT / "data" / "curated"))
 
-# ios_reviews.csv, not reviews.csv: only the iOS scrape has foreign stores.
-REVIEWS_CSV = CURATED_DIR / "ios_reviews.csv"
+# ios_reviews.csv.gz, not reviews.csv.gz: only the iOS scrape has foreign stores.
+REVIEWS_CSV = CURATED_DIR / "ios_reviews.csv.gz"
 OUT_CSV = PROJECT_ROOT / "data" / "labels" / "issue31_test_set.csv"
 
 # Which stores to look in for each language (language code -> store countries).

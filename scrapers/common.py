@@ -16,6 +16,11 @@ APP_KEY_PREFIX_CWS: Final = "cws"
 APP_KEY_SEPARATOR: Final = ":"
 IOS_ID_PREFIX: Final = "id"
 
+# The two sort orders of Apple's review feed, as they appear in its URL and in
+# the `sort` column. Each has its own cap, so together they reach more reviews.
+SORT_MOST_RECENT: Final = "mostrecent"
+SORT_MOST_HELPFUL: Final = "mosthelpful"
+
 STORE_BY_APP_KEY_PREFIX: Final[dict[str, str]] = {
     APP_KEY_PREFIX_PLAY: STORE_PLAY,
     APP_KEY_PREFIX_IOS: STORE_IOS,
@@ -48,7 +53,7 @@ def norm_ios_id(raw_id: str) -> str:
 def compute_app_key(store: str, platform_id: str) -> str:
     """Build the join key used across every curated CSV.
 
-    Convention (matches apps_all_clean.csv and ios_reviews.csv):
+    Convention (matches apps_all_clean.csv and ios_reviews.csv.gz):
     'play:<package>', 'ios:id<digits>', 'cws:<extension id>'.
     """
     store_name = (store or "").strip().lower()
