@@ -25,8 +25,9 @@ from llm.llm_client import LlmRequestError, LlmTransientError, is_transient_stat
 
 JEV_API_URL = "https://api.typesafe.ai/v1/systemone"
 JEV_API_KEY_ENV_VAR = "TYPESAFE_AI_API_KEY"
-# Pinned: 1.14 scored the same on the Lyngs held-out half, so there is no reason to move.
-DEFAULT_JEV_MODEL = "jev-1.13.0"
+# Pinned to TypeSafe's first long-term-support (LTSafe) model, supported until at least 16 Dec 2028.
+# Jev alone on the Lyngs held-out half: 91.1% accuracy (kappa 0.82) against 1.13's 90.2% (0.79).
+DEFAULT_JEV_MODEL = "jev-1.16.0"
 DEFAULT_JEV_CACHE_DIR = Path("data/cache/jev_responses")
 JEV_QUESTION_TYPE_YES_NO = "noul"
 JEV_REQUEST_TIMEOUT_SECONDS = 60.0
