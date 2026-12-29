@@ -417,6 +417,109 @@ def test_chrome_only_command_exits_with_a_message(tmp_path, monkeypatch):
     assert not out_csv.exists()
 
 
+# ------------------ circuit breaker: stop when a store is blocking us ------------------
+
+BLOCKED = rp.TransientFetchError("HTTP 429")
+
+
+@pytest.fixture
+def run_stores(tmp_path, monkeypatch, sleeps):
+    """run(play=[...], ios=[...]) -> (RunReport, skip-report DataFrame); one result per app, in order.
+
+    `run.calls` lists every app id a store was actually asked for.
+    """
+    apps_csv = tmp_path / "apps.csv"
+    skip_csv = tmp_path / "skipped.csv"
+    monkeypatch.setattr(rp, "load_excluded_app_keys", lambda: set())
+    monkeypatch.setattr(rp.time, "sleep", sleeps.append)
+
+    def run(play=(), ios=(), limit=3, countries=("au",), retries=2):
+        results = {f"play{n}": result for n, result in enumerate(play)}
+        results |= {str(n): result for n, result in enumerate(ios)}
+        app_keys = [f"play:play{n}" for n in range(len(play))] + [f"ios:id{n}" for n in range(len(ios))]
+        pd.DataFrame({"app_key": app_keys, "title": "x"}).to_csv(apps_csv, index=False)
+        run.calls = []
+
+        def answer(app_id):
+            app_id = app_id.removeprefix("id")
+            run.calls.append(app_id)
+            if isinstance(results[app_id], Exception):
+                raise results[app_id]
+            return results[app_id]
+
+        monkeypatch.setattr(rp, "fetch_play_reviews", lambda app_id, *_args: answer(app_id))
+        monkeypatch.setattr(rp, "fetch_ios_reviews", lambda app_id, *_args: answer(app_id))
+        report = rp.run_reviews_to_csv(
+            str(apps_csv), str(tmp_path / "reviews.csv"), ["play", "ios"], list(countries), ["en"], max_per_app=100,
+            since_days=0, flush_every=50, retries=retries, retry_wait=30, skip_report=str(skip_csv),
+            max_consecutive_failures=limit,
+        )
+        return report, pd.read_csv(skip_csv, dtype=str)
+
+    return run
+
+
+def test_breaker_stops_a_blocked_store_and_lists_what_it_never_tried(run_stores, sleeps, capsys):
+    report, skipped = run_stores(play=[BLOCKED] * 6, countries=("au", "us"))
+    # Two countries per app: the third failure in a row is play1/au.
+    assert run_stores.calls == ["play0"] * 4 + ["play1"] * 2
+    assert sleeps == [30, 30, 30]
+    assert (report.attempted, len(report.failed), len(report.not_attempted)) == (3, 3, 9)
+    assert not report.is_complete
+
+    assert len(skipped) == 12
+    untried = skipped[skipped["status"] == "not_attempted"]
+    assert set(untried["reason"]) == {f"not attempted: {STORE_PLAY} stopped after 3 consecutive failures"}
+    first = untried.iloc[0]
+    assert (first["app_id"], first["country"]) == ("play1", "us")
+
+    printed = capsys.readouterr().out
+    assert "[SUMMARY] 9 fetches were not attempted" in printed
+    assert f"{STORE_PLAY} stopped after 3 consecutive failures - THIS SCRAPE IS INCOMPLETE" in printed
+
+
+def test_a_blocked_store_does_not_stop_the_other_one(run_stores):
+    ios_reviews = [[make_review(f"r{n}", store=STORE_IOS, app_id=str(n))] for n in range(4)]
+    report, skipped = run_stores(play=[BLOCKED] * 5, ios=ios_reviews)
+    assert run_stores.calls[-4:] == ["0", "1", "2", "3"]
+    assert report.rows_written == 4
+    assert set(skipped["store"]) == {STORE_PLAY}
+
+
+def test_failures_are_counted_per_store(run_stores):
+    report, _ = run_stores(play=[BLOCKED] * 2, ios=[BLOCKED] * 2)
+    assert report.not_attempted == []
+    assert len(report.failed) == 4
+
+
+def test_a_successful_fetch_resets_the_breaker(run_stores):
+    ok = [make_review("ok", app_id="play2")]
+    report, _ = run_stores(play=[BLOCKED, BLOCKED, ok, BLOCKED, BLOCKED])
+    assert report.attempted == 5
+    assert report.not_attempted == []
+
+
+@pytest.mark.parametrize("answer", [[], rp.PermanentFetchError("Play app not found")], ids=["empty", "not found"])
+def test_empty_and_missing_apps_never_trip_the_breaker(run_stores, answer):
+    report, _ = run_stores(play=[answer] * 8)
+    assert report.attempted == 8
+    assert report.not_attempted == []
+
+
+def test_an_empty_answer_between_failures_does_not_hide_a_block(run_stores):
+    # Play also signals throttling with empty results, so an empty is not proof that it is answering again.
+    report, _ = run_stores(play=[BLOCKED, [], BLOCKED, [], BLOCKED, BLOCKED])
+    assert report.attempted == 5
+    assert len(report.not_attempted) == 1
+
+
+def test_a_give_up_that_kept_partial_rows_still_counts(run_stores):
+    partial = [make_review("half", app_id="play0")]
+    report, _ = run_stores(play=[rp.TransientFetchError("HTTP 429", partial_rows=partial)] * 4)
+    assert report.rows_written == 1
+    assert len(report.not_attempted) == 1
+
+
 def test_deduper_rejects_unknown_scope():
     with pytest.raises(ValueError, match="dedupe scope"):
         rp.ReviewDeduper("everywhere")
