@@ -28,6 +28,8 @@ ios_ids:
 # These apps are not Focus Bear competitors, so they are left out of the
 # review scraping (scrapers/reviews_pipeline.py) and the competitor
 # complaints analysis (etl/review_filters.py).
+# Apps that data/curated/app_taxonomy.csv labels not relevant are left out
+# too, without being listed here (etl/review_filters.py).
 # Format: the app_key used in data/curated/reviews.csv (<store>:<app id>).
 # To exclude another app, add its app_key below with a short comment.
 # Rule (Oct 2026): keep only clear competitors (blockers, screen time, focus
@@ -35,7 +37,7 @@ ios_ids:
 # and apps whose purpose was unclear are excluded to be safe.
 exclude_app_keys:
   # Not competitors: parental controls, clocks, office/PDF, AI chat, phone-maker apps, and other non-focus apps
-  - play:ai.x.grok.bot    # AI chatbot
+  - play:ai.x.grok.bot    # Grok Bot, a third-party AI chatbot (the real Grok is listed below)
   - play:aws.exam    # exam prep
   - play:com.adobe.reader    # Adobe Acrobat Reader: Edit PDF
   - play:com.apps.clock.theclock    # alarm clock
@@ -104,3 +106,30 @@ exclude_app_keys:
   - play:com.tryhypermonkey.hypermonkey    # unknown
   - play:com.viaapp    # unknown
   - play:io.mindist.well    # unknown
+
+# General-purpose AI assistants (Jeremy, Dec 2026: "not the type of tools
+# we're interested in"). Left out everywhere: discovery, review scraping,
+# analysis and the dashboard. Listed by store id; a title starting with one
+# of these names is also left out, as a fallback for an id not listed here.
+general_ai_assistant_app_keys:
+  - play:com.openai.chatgpt    # ChatGPT
+  - ios:id6448311069    # ChatGPT
+  - play:ai.x.grok    # Grok
+  - ios:id6670324846    # Grok
+  - play:com.google.android.apps.bard    # Google Gemini
+  - ios:id6477489729    # Google Gemini
+  - play:com.anthropic.claude    # Claude by Anthropic
+  - ios:id6473753684    # Claude by Anthropic
+  - play:com.microsoft.copilot    # Microsoft Copilot
+  - ios:id541164041    # Microsoft Copilot
+  - play:ai.perplexity.app.android    # Perplexity
+  - ios:id1668000334    # Perplexity
+  - play:com.facebook.stella    # Meta AI
+  - ios:id1558240027    # Meta AI
+  - play:com.deepseek.chat    # DeepSeek
+  - ios:id6737597349    # DeepSeek
+  - play:ai.character.app    # Character.AI
+  - ios:id1671705818    # Character.AI
+  - play:com.microsoft.office.officehubrow    # Microsoft 365 Copilot
+  - play:tech.butterfly.app    # Manus, a general AI agent
+  - ios:id1220976145    # Google Assistant

@@ -47,3 +47,8 @@ def test_type_summary_leaves_out_focus_bear_and_apps_with_unknown_pricing(monkey
     assert summary["share_fully_free"] == 0.5
     assert summary["median_monthly_price"] == 10.0
     assert summary["share_with_lifetime_option"] == 0.5
+
+
+def test_apps_excluded_by_hand_are_left_out_even_when_the_taxonomy_keeps_them():
+    table = pricing_apps(*frames(), excluded_app_keys={"b"})
+    assert set(table["app_key"]) == {"a", "c", "fb"}

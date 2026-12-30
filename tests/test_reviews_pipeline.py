@@ -1,4 +1,6 @@
 """Offline tests for scrapers/reviews_pipeline.py - every store call is faked."""
+import json
+
 import pandas as pd
 import pytest
 import requests
@@ -547,3 +549,14 @@ def test_country_scope_keeps_the_same_review_per_country():
     assert deduper.add(review)
     assert deduper.add({**review, "country": "us"})
     assert not deduper.add(review)
+
+
+def test_candidates_leave_out_excluded_apps_by_key_and_assistants_by_title(tmp_path, monkeypatch):
+    monkeypatch.setattr(rp, "load_excluded_app_keys", lambda: {"play:listed.out"})
+    dump = tmp_path / "apps.jsonl"
+    dump.write_text("\n".join(json.dumps(app) for app in [
+        {"store": "PlayStore", "id": "focus.timer", "title": "Focus Timer"},
+        {"store": "PlayStore", "id": "listed.out", "title": "Prayer Times"},
+        {"store": "PlayStore", "id": "unlisted.chatbot", "title": "ChatGPT"},
+    ]))
+    assert [app["id"] for app in rp.load_candidates_from_dump(dump)] == ["focus.timer"]

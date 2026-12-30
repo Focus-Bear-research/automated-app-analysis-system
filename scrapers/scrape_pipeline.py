@@ -3,11 +3,13 @@ import argparse
 import json
 import subprocess
 import sys
+from collections.abc import Collection
 from pathlib import Path
 
 import pandas as pd
 import yaml
 
+from etl.review_filters import is_excluded_app, load_excluded_app_keys
 from scrapers.common import STORE_CWS, STORE_IOS, STORE_PLAY, setup_logger
 from scrapers.discovery.filtering import keep_title_or_desc
 from scrapers.discovery.search_cws import discover_cws_by_keywords
@@ -129,12 +131,16 @@ def cmd_discover(out_candidates="data/input/candidates.jsonl"):
 
 
 def prefilter_rows(rows: list[dict], include_terms: list[str], exclude_terms: list[str],
-                   protected_ids: set[str]) -> list[dict]:
-    """Drop scraped apps the discovery filter rejects; seed apps are never dropped."""
+                   protected_ids: set[str], excluded_app_keys: Collection[str] = ()) -> list[dict]:
+    """Drop excluded apps (etl/review_filters.py) and apps the discovery filter rejects.
+
+    The terms never drop a seed app; an excluded app is dropped even from the seeds.
+    """
     return [
         row for row in rows
-        if keep_title_or_desc(row.get("title"), row.get("description"), include_terms, exclude_terms,
-                              app_id=row.get("id"), protected_ids=protected_ids)
+        if not is_excluded_app(row.get("app_key") or "", row.get("title"), excluded_app_keys)
+        and keep_title_or_desc(row.get("title"), row.get("description"), include_terms, exclude_terms,
+                               app_id=row.get("id"), protected_ids=protected_ids)
     ]
 
 
@@ -241,7 +247,8 @@ def cmd_full(out: str = "data/input/full_dump.jsonl",
 
     if not no_filter and (include_terms or exclude_terms):
         logger.info("pre-filtering scraped rows using filters.include_terms/exclude_terms from discovery.yml …")
-        filtered = prefilter_rows(rows, include_terms, exclude_terms, protected_ids={seed["id"] for seed in seeds})
+        filtered = prefilter_rows(rows, include_terms, exclude_terms, protected_ids={seed["id"] for seed in seeds},
+                                  excluded_app_keys=load_excluded_app_keys())
         # An empty result means the terms are misconfigured, not that no app is relevant.
         if filtered:
             logger.info(f"pre-filter kept {len(filtered)} of {len(rows)} rows")
