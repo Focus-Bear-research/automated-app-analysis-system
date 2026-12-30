@@ -18,7 +18,7 @@ from etl.complaint_summary import assign_themes
 from etl.distinctive_terms import distinctive_terms
 from etl.praised_features import CORE_COMPETITOR_GROUPS, praised_features
 from etl.review_corpus import load_review_corpus, representative_reviews
-from etl.review_filters import load_excluded_app_keys
+from etl.review_filters import is_general_ai_assistant_name, load_excluded_app_keys
 from etl.sentiment import NEGATIVE, NEUTRAL, POSITIVE, sentiment_from_ratings
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -58,10 +58,12 @@ ND_REVIEW_COLUMNS = ["review_id", "app_key", "app_name", "store", "country", "la
 
 def prepare(corpus: pd.DataFrame, app_names: dict[str, str],
             excluded_app_keys: frozenset[str] = frozenset()) -> pd.DataFrame:
-    """Drop non-competitor apps and add the columns every table needs."""
-    reviews = corpus[~corpus["app_key"].isin(excluded_app_keys)].copy()
+    """Drop non-competitor apps (see etl/review_filters.py) and add the columns every table needs."""
+    app_name = corpus["app_key"].map(app_names).fillna(corpus["app_key"])
+    is_excluded = corpus["app_key"].isin(excluded_app_keys) | app_name.map(is_general_ai_assistant_name)
+    reviews = corpus[~is_excluded].copy()
     reviews["sentiment"] = sentiment_from_ratings(reviews["rating"])
-    reviews["app_name"] = reviews["app_key"].map(app_names).fillna(reviews["app_key"])
+    reviews["app_name"] = app_name[~is_excluded]
     reviews["reviewed_at"] = pd.to_datetime(reviews["at"], errors="coerce", utc=True)
     return reviews
 

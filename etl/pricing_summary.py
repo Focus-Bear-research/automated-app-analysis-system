@@ -12,10 +12,12 @@ publishes a price range with no names.
 from __future__ import annotations
 
 import re
+from collections.abc import Collection
 from pathlib import Path
 
 import pandas as pd
 
+from etl.review_filters import load_excluded_app_keys
 from llm.app_taxonomy import COL_APP_TYPE, COL_IN_SCOPE
 
 CURATED_DIR = Path("data/curated")
@@ -63,15 +65,20 @@ def period_prices(purchases: object) -> dict[str, float]:
     return {f"{period}_price": float(pd.Series(amounts).median()) for period, amounts in by_period.items()}
 
 
-def pricing_apps(pricing: pd.DataFrame, apps: pd.DataFrame, taxonomy: pd.DataFrame, complaints: pd.DataFrame) -> pd.DataFrame:
-    """One row per relevant app: type, rating, pricing model, prices by period, share of bad reviews about pricing."""
+def pricing_apps(pricing: pd.DataFrame, apps: pd.DataFrame, taxonomy: pd.DataFrame, complaints: pd.DataFrame,
+                 excluded_app_keys: Collection[str] = frozenset()) -> pd.DataFrame:
+    """One row per relevant app: type, rating, pricing model, prices by period, share of bad reviews about pricing.
+
+    `excluded_app_keys` (etl/review_filters.py) also drops apps excluded by hand, which the taxonomy can call in scope.
+    """
     periods = pd.DataFrame([period_prices(purchases) for purchases in pricing["purchases"]], index=pricing.index)
     periods = periods.reindex(columns=[f"{period}_price" for period in PERIODS])
     pricing_complaints = complaints[complaints["theme"] == PRICING_COMPLAINT_THEME].set_index(COL_APP_KEY)["share"]
     table = (pd.concat([pricing.drop(columns=["store", "error"]), periods], axis=1)
              .merge(apps, on=COL_APP_KEY).merge(taxonomy[[COL_APP_KEY, COL_APP_TYPE, COL_IN_SCOPE]], on=COL_APP_KEY))
     table["pricing_complaint_share"] = table[COL_APP_KEY].map(pricing_complaints)
-    return table[table[COL_IN_SCOPE] == 1].drop(columns=[COL_IN_SCOPE])
+    is_relevant = (table[COL_IN_SCOPE] == 1) & ~table[COL_APP_KEY].isin(excluded_app_keys)
+    return table[is_relevant].drop(columns=[COL_IN_SCOPE])
 
 
 def pricing_by_type(table: pd.DataFrame) -> pd.DataFrame:
@@ -100,7 +107,7 @@ def main() -> None:
     apps = pd.concat([pd.read_csv(APPS_CSV, usecols=listing_columns).assign(**{COL_IS_FOCUS_BEAR: False}),
                       pd.read_csv(OWN_APPS_CSV, usecols=listing_columns).assign(**{COL_IS_FOCUS_BEAR: True})])
     taxonomy = pd.concat([pd.read_csv(path) for path in TAXONOMY_CSVS])
-    table = pricing_apps(pd.read_csv(PRICING_CSV), apps, taxonomy, pd.read_csv(COMPLAINTS_CSV))
+    table = pricing_apps(pd.read_csv(PRICING_CSV), apps, taxonomy, pd.read_csv(COMPLAINTS_CSV), load_excluded_app_keys())
     DASHBOARD_DIR.mkdir(parents=True, exist_ok=True)
     table.round(4).to_csv(PRICING_APPS_CSV, index=False)
     pricing_by_type(table).round(4).to_csv(PRICING_BY_TYPE_CSV, index=False)

@@ -12,6 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 from etl.review_corpus import COL_APP_KEY, COL_SPECIAL_REVIEWS, load_review_corpus
+from etl.review_filters import load_excluded_app_keys
 
 DEFAULT_MIN_ND_RATE = 0.05
 # Below this an app's rate is noise: 1 ND review out of 4 is not a "25% ND app".
@@ -40,7 +41,9 @@ def main() -> None:
     parser.add_argument("--out", type=Path, help="save the list to this CSV")
     args = parser.parse_args()
 
-    targets = high_nd_apps(load_review_corpus(include_text=False), args.min_nd_rate, args.min_reviews)
+    reviews = load_review_corpus(include_text=False)
+    in_scope = reviews[~reviews[COL_APP_KEY].isin(load_excluded_app_keys())]
+    targets = high_nd_apps(in_scope, args.min_nd_rate, args.min_reviews)
     print(f"High-ND apps: {len(targets)}")
     for row in targets.itertuples(index=False):
         print(f"  {row.app_key:<50} {row.nd_rate:6.1%}  ({row.nd_reviews}/{row.total_reviews})")

@@ -15,7 +15,6 @@ play:co.thefab.tm,free with in-app purchases,0.0,True,,7.99,89.99,$7.99 - $89.99
 play:co.thefabulous.app,free with in-app purchases,0.0,True,,3.99,299.99,$3.99 - $299.99 per item,,,,,playstore,Fabulous Daily Routine Planner,4.1,581000,False,habit_routine,0.754
 play:co.zeitic.focusmeter,free with in-app purchases,0.0,True,,2.49,22.99,$2.49 - $22.99 per item,,,,,playstore,Focusmeter: Pomodoro Timer,4.6,3620,False,focus_timer,0.037
 play:com.Meditation.app,free with in-app purchases,0.0,True,,12.99,379.99,$12.99 - $379.99 per item,,,,,playstore,Breethe - Sleep & Meditation,4.6,6900,False,meditation_wellbeing,
-play:com.abdula.pranabreath,free with in-app purchases,0.0,True,,0.99,49.99,$0.99 - $49.99 per item,,,,,playstore,Prana Breath: Calm & Meditate,4.8,96500,False,meditation_wellbeing,
 play:com.akiliinteractive.t01a,free with in-app purchases,0.0,True,,15.0,129.99,$15.00 - $129.99 per item,,,,,playstore,EndeavorOTC®: Outplay ADHD,3.3,385,False,adhd,
 play:com.alarmclock.xtreme.free,free with in-app purchases,0.0,True,,0.99,29.99,$0.99 - $29.99 per item,,,,,playstore,Alarm Clock Xtreme & Timer,4.5,1210000,False,other,
 play:com.alt.goodmorning,free with in-app purchases,0.0,True,,0.99,72.0,$0.99 - $72.00 per item,,,,,playstore,"Routine Planner, Habit Tracker",4.4,16100,False,habit_routine,0.289
@@ -29,10 +28,8 @@ play:com.boostedproductivity.app,free with in-app purchases,0.0,True,,1.99,9.99,
 play:com.calm.android,free with in-app purchases,0.0,True,,0.99,399.99,$0.99 - $399.99 per item,,,,,playstore,"Calm - Sleep, Meditate, Relax",4.5,601000,False,meditation_wellbeing,
 play:com.camhart.pornblocker,free with in-app purchases,0.0,True,,4.99,49.99,$4.99 - $49.99 per item,,,,,playstore,Truple Porn Filter / Blocker,4.4,2500,False,app_blocker,
 play:com.canopy.vpn.filter.parent,free with in-app purchases,0.0,True,,7.99,119.99,$7.99 - $119.99 per item,,,,,playstore,Canopy - Parental Control App,4.1,1070,False,parental_control,
-play:com.changecollective.tenpercenthappier,free with in-app purchases,0.0,True,,4.99,129.99,$4.99 - $129.99 per item,,,,,playstore,Happier Meditation,4.8,18500,False,meditation_wellbeing,
 play:com.chois.soulspace,free with in-app purchases,0.0,True,,3.99,149.0,$3.99 - $149.00 per item,,,,,playstore,Soulspace Prayer & Meditation,4.8,5920,False,meditation_wellbeing,
 play:com.chorefocus.app,free with in-app purchases,0.0,True,,1.49,39.99,$1.49 - $39.99 per item,,,,,playstore,Chore Focus: ADHD Task Manager,4.0,137,False,adhd,0.296
-play:com.codeorigin.timer.stopwatch.app.custom.timerapp.countdowntimer.stopwatchlaps.sports.gym.track.time.stopwatchapp.laps.clock.progress,free with in-app purchases,0.0,True,,0.99,99.99,$0.99 - $99.99 per item,,,,,playstore,Timer Stopwatch App - Sound,4.4,4720,False,other,
 play:com.digitalchemy.timerplus,free with in-app purchases,0.0,True,,0.69,14.99,$0.69 - $14.99 per item,,,,,playstore,Multi Timer: Timer + Stopwatch,4.6,21100,False,other,
 play:com.disneydigitalbooks.DisneyMagicBrushTimer_goo,free with in-app purchases,0.0,True,,0.99,3.99,$0.99 - $3.99 per item,,,,,playstore,Disney Magic Timer by Oral-B,4.2,59000,False,habit_routine,
 play:com.donutdog,free with in-app purchases,0.0,True,,1.49,34.99,$1.49 - $34.99 per item,,,,,playstore,Focus Dog: Productivity Timer,4.5,2120,False,focus_timer,0.444
@@ -64,14 +61,12 @@ play:com.kidslox.app,free with in-app purchases,0.0,True,,0.99,129.99,$0.99 - $1
 play:com.kompanion.habit.android,free with in-app purchases,0.0,True,,6.99,71.99,$6.99 - $71.99 per item,,,,,playstore,Dear Me: Daily Routine Tracker,4.7,154000,False,habit_routine,0.302
 play:com.lifetech_balance,free with in-app purchases,0.0,True,,5.49,46.99,$5.49 - $46.99 per item,,,,,playstore,ScreenCoach - Parental Control,4.4,61,False,parental_control,
 play:com.llamaapp,free with in-app purchases,0.0,True,,5.99,38.99,$5.99 - $38.99 per item,,,,,playstore,Llama Life ADHD Routine & Task,4.0,110,False,adhd,0.778
-play:com.meditation.elevenminute,free with in-app purchases,0.0,True,,2.49,99.99,$2.49 - $99.99 per item,,,,,playstore,Let's Meditate: Relax & Sleep,4.7,68100,False,meditation_wellbeing,
 play:com.meditationmoments.meditationmoments,free with in-app purchases,0.0,True,,5.99,56.99,$5.99 - $56.99 per item,,,,,playstore,Meditation Moments,4.4,19300,False,meditation_wellbeing,
 play:com.mindefy.phoneaddiction.mobilepe,free with in-app purchases,0.0,True,,0.99,9.99,$0.99 - $9.99 per item,,,,,playstore,YourHour - ScreenTime App,4.3,76700,False,app_blocker,0.047
 play:com.mindfulness.android,free with in-app purchases,0.0,True,,14.99,399.0,$14.99 - $399.00 per item,,,,,playstore,Mindfulness.com Meditation App,4.7,4360,False,meditation_wellbeing,
 play:com.minding.myroutine,free with in-app purchases,0.0,True,,2.99,79.99,$2.99 - $79.99 per item,,,,,playstore,MyRoutine: Routine Habit Goal,3.9,12000,False,habit_routine,0.345
 play:com.mmguardian.parentapp,free with in-app purchases,0.0,True,,1.99,99.99,$1.99 - $99.99 per item,,,,,playstore,MMGuardian Parental Control,4.2,26500,False,parental_control,
 play:com.motivated.app,free with in-app purchases,0.0,True,,2.99,50.0,$2.99 - $50.00 per item,,,,,playstore,Motivated: Habit Tracker,4.3,4810,False,habit_routine,0.439
-play:com.motorola.spaces,free,0.0,False,,,,,,,,,playstore,Family Space,3.6,15100,False,parental_control,
 play:com.msw.pornblocker,free with in-app purchases,0.0,True,,1.99,20.99,$1.99 - $20.99 per item,,,,,playstore,PureWeb: Porn Blocker,4.1,6960,False,app_blocker,
 play:com.newswarajya.noswipe.reelshortblocker,free with in-app purchases,0.0,True,,0.99,49.0,$0.99 - $49.00 per item,,,,,playstore,NoScroll: Block Reels & Shorts,4.3,24300,False,app_blocker,0.033
 play:com.omf.android,free with in-app purchases,0.0,True,,7.99,79.99,$7.99 - $79.99 per item,,,,,playstore,Oxford Mindfulness,3.6,0,False,meditation_wellbeing,
@@ -93,7 +88,6 @@ play:com.sentryapplications.alarmclock,free with in-app purchases,0.0,True,,2.99
 play:com.shikudo.focus.google,free with in-app purchases,0.0,True,,0.99,99.99,$0.99 - $99.99 per item,,,,,playstore,Focus Plant: Pomodoro Forest,4.4,51600,False,focus_timer,0.053
 play:com.shikudo.focus.study.forest.pomodoro.productivity.hero.rpg.android,free with in-app purchases,0.0,True,,0.99,99.99,$0.99 - $99.99 per item,,,,,playstore,Focus Quest: Pomodoro adhd app,4.4,6200,False,focus_timer,0.048
 play:com.shikudo.focusapp.google,free with in-app purchases,0.0,True,,1.99,19.99,$1.99 - $19.99 per item,,,,,playstore,Striving: Pomodoro study timer,4.6,8480,False,focus_timer,0.065
-play:com.simplehabit.simplehabitapp,free with in-app purchases,0.0,True,,4.99,131.99,$4.99 - $131.99 per item,,,,,playstore,Simple Habit: Meditation,4.6,45200,False,meditation_wellbeing,
 play:com.skillfoxapps.qhabit,free with in-app purchases,0.0,True,,1.49,27.99,$1.49 - $27.99 per item,,,,,playstore,Qhabit: Daily habit tracker,4.3,224,False,habit_routine,
 play:com.smilingmind.app,free,0.0,False,,,,,,,,,playstore,Smiling Mind: Mental Wellbeing,4.2,9150,False,meditation_wellbeing,
 play:com.spotlightsix.zentimerlite2,free with in-app purchases,0.0,True,,1.99,199.99,$1.99 - $199.99 per item,,,,,playstore,Insight Timer - Meditation App,4.7,248000,False,meditation_wellbeing,
@@ -131,22 +125,18 @@ play:io.unorderly.structured,free with in-app purchases,0.0,True,,5.99,99.99,$5.
 play:io.zario,free with in-app purchases,0.0,True,,1.99,299.99,$1.99 - $299.99 per item,,,,,playstore,Zario: Track & Limit App Usage,4.1,359,False,app_blocker,
 play:ipnossoft.rma.free,free with in-app purchases,0.0,True,,1.0,299.99,$1.00 - $299.99 per item,,,,,playstore,BetterSleep: Sleep tracker,4.5,393000,False,meditation_wellbeing,
 play:kz.sirius.kidssecurity,free with in-app purchases,0.0,True,,1.99,399.99,$1.99 - $399.99 per item,,,,,playstore,Parental Control App Blocker,4.3,72600,False,parental_control,
-play:meditofoundation.medito,free,0.0,False,,,,,,,,,playstore,Medito: Meditation & Sleep,4.9,37400,False,meditation_wellbeing,
 play:milki.focus.timer,free with in-app purchases,0.0,True,,11.99,59.99,$11.99 - $59.99 per item,,,,,playstore,Milki - Pomodoro Study Timer,4.6,13000,False,focus_timer,0.307
 play:mobicip.com.safeBrowserff,free with in-app purchases,0.0,True,,0.99,94.99,$0.99 - $94.99 per item,,,,,playstore,Parental Control App: Mobicip,2.4,2380,False,parental_control,
 play:net.sarasarasa.lifeup,paid download with in-app purchases,4.99,True,,2.99,2.99,$2.99 per item,,,,,playstore,LifeUp: Gamified To Do List,4.6,6220,False,planner_todo,
-play:notion.id,free with in-app purchases,0.0,True,,11.99,239.99,$11.99 - $239.99 per item,,,,,playstore,"Notion: Notes, Tasks, AI",4.7,298000,False,planner_todo,
 play:org.atmana.appblocker,free with in-app purchases,0.0,True,,3.99,34.99,$3.99 - $34.99 per item,,,,,playstore,App Blocker- Block Apps,3.7,297,False,app_blocker,
 play:org.atmana.contentblocker,unknown,,,,,,,,,,,playstore,Content Blocker - I am blocked,4.4,0,False,app_blocker,
 play:org.atmana.websiteblocker,free with in-app purchases,0.0,True,,1.99,139.99,$1.99 - $139.99 per item,,,,,playstore,Website Blocker- Block Sites,4.3,3110,False,app_blocker,0.486
 play:org.findmykids.app,free with in-app purchases,0.0,True,,0.39,999.99,$0.39 - $999.99 per item,,,,,playstore,Findmykids: Kids GPS Tracker,4.6,1900000,False,parental_control,
 play:org.leadmenot,free with in-app purchases,0.0,True,,4.99,899.99,$4.99 - $899.99 per item,,,,,playstore,LeadMeNot: App & Porn Blocker,4.0,625,False,app_blocker,0.575
 play:org.name.shimmerapp,free with in-app purchases,0.0,True,,139.99,344.99,$139.99 - $344.99 per item,,,,,playstore,Shimmer: ADHD Coaching,4.3,61,False,adhd,0.5
-play:org.wakingup.android,free with in-app purchases,0.0,True,,7.99,209.99,$7.99 - $209.99 per item,,,,,playstore,Waking Up: Meditation & Wisdom,4.7,41300,False,meditation_wellbeing,
 play:phosphorus.app.usage.screen.time,free with in-app purchases,0.0,True,,4.49,4.49,$4.49 per item,,,,,playstore,Screen Time & Limits: Digitox,4.5,13100,False,app_blocker,
 play:pony.tothemoon.focusguard,free with in-app purchases,0.0,True,,0.99,99.99,$0.99 - $99.99 per item,,,,,playstore,DetoxLock: cold turkey blocker,4.3,6600,False,app_blocker,0.089
 play:pps.android.yoodoo,free with in-app purchases,0.0,True,,2.49,149.99,$2.49 - $149.99 per item,,,,,playstore,Yoodoo: ADHD Daily Planner,4.1,308,False,adhd,
-play:se.lichtenstein.mind.en,free with in-app purchases,0.0,True,,4.99,299.99,$4.99 - $299.99 per item,,,,,playstore,The Mindfulness App,4.3,20400,False,meditation_wellbeing,
 play:tech.miidii.offscreen_android,free with in-app purchases,0.0,True,,2.99,2.99,$2.99 per item,,,,,playstore,OffScreen - Less Screen Time,3.4,555,False,app_blocker,0.185
 play:to.freedom.android2,free with in-app purchases,0.0,True,,12.99,199.99,$12.99 - $199.99 per item,,,,,playstore,Freedom: App & Website Blocker,4.1,6940,False,app_blocker,0.267
 play:ua.com.tim_berners.parental_control,free with in-app purchases,0.0,True,,0.99,39.99,$0.99 - $39.99 per item,,,,,playstore,Parental Control - Kroha,4.5,24900,False,parental_control,

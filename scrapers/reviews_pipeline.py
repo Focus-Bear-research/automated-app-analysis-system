@@ -28,7 +28,7 @@ import pandas as pd
 import requests
 
 from etl.nd_detection import get_nd_categories, is_special_review
-from etl.review_filters import load_excluded_app_keys
+from etl.review_filters import is_excluded_app, load_excluded_app_keys
 from scrapers.common import (
     APP_KEY_SEPARATOR,
     SORT_MOST_RECENT,
@@ -222,7 +222,7 @@ def _candidates_from_csv(path: Path) -> list[Row]:
 
 
 def load_candidates_from_dump(dump_path: Path) -> list[Row]:
-    """Unique {store, id, title} apps to scrape, minus seeds.yml's exclude_app_keys."""
+    """Unique {store, id, title} apps to scrape, minus excluded apps (etl/review_filters.py)."""
     if not dump_path.exists():
         raise FileNotFoundError(f"App list not found: {dump_path}")
     is_jsonl = dump_path.suffix.lower() == ".jsonl"
@@ -237,12 +237,12 @@ def load_candidates_from_dump(dump_path: Path) -> list[Row]:
         if key in seen:
             continue
         seen.add(key)
-        if compute_app_key(item["store"], item["id"]) in excluded:
+        if is_excluded_app(compute_app_key(item["store"], item["id"]), item.get("title"), excluded):
             skipped += 1
             continue
         unique.append(item)
     if skipped:
-        print(f"[reviews] skipped {skipped} excluded apps (exclude_app_keys in scrapers/seeds.yml)")
+        print(f"[reviews] skipped {skipped} excluded apps (see etl/review_filters.py)")
     return unique
 
 

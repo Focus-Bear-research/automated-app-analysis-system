@@ -116,3 +116,14 @@ def test_candidate_cap_is_applied_per_store():
     assert len(per_store["ChromeWS"]) == 4
     # iOS used to get only the room Play and CWS left under one shared cap.
     assert len(per_store["AppStore"]) == 5
+
+
+def test_excluded_apps_are_dropped_even_from_the_seeds(filter_terms):
+    include_terms, exclude_terms = filter_terms
+    rows = [{"id": "seed.app", "app_key": "play:seed.app", "title": "Focus Timer", "description": ""},
+            {"id": "listed.app", "app_key": "play:listed.app", "title": "ADHD Focus Timer", "description": ""},
+            {"id": "chat.app", "app_key": "play:chat.app", "title": "Grok • Smartest AI Advisor",
+             "description": "Focus on your productivity."}]
+    kept = prefilter_rows(rows, include_terms, exclude_terms, protected_ids={"seed.app", "chat.app"},
+                          excluded_app_keys={"play:listed.app"})
+    assert [row["id"] for row in kept] == ["seed.app"]

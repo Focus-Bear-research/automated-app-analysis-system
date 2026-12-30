@@ -123,3 +123,16 @@ def test_most_helpful_rows_stay_out_of_ratings_but_not_out_of_the_review_table(r
 def test_prepare_drops_excluded_apps():
     kept = prepare(corpus_fixture(), {}, excluded_app_keys=frozenset({APP_WITHOUT_ND}))
     assert set(kept["app_key"]) == {APP_WITH_ND}
+
+
+def test_prepare_drops_a_general_ai_assistant_by_name_when_its_id_is_not_listed():
+    kept = prepare(corpus_fixture(), {APP_WITH_ND: "Focus App", APP_WITHOUT_ND: "ChatGPT"})
+    assert set(kept["app_key"]) == {APP_WITH_ND}
+    assert kept["app_name"].tolist() == ["Focus App"] * 4
+
+
+def test_the_per_app_tables_leave_out_excluded_apps():
+    reviews = prepare(corpus_fixture(), {APP_WITH_ND: "Focus App"}, excluded_app_keys=frozenset({APP_WITHOUT_ND}))
+    groups = pd.DataFrame({"app_key": [APP_WITH_ND, APP_WITHOUT_ND], "group": "app_blocker"})
+    assert set(app_review_stats(reviews, groups)["app_key"]) == {APP_WITH_ND}
+    assert set(nd_review_table(reviews)["app_key"]) == {APP_WITH_ND}
