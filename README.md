@@ -55,6 +55,12 @@ flags reviews that mention an ND condition (`etl/nd_detection.py`); and detects 
 Reviews that only Apple's "most helpful" feed returned are marked `is_helpful_only`. They are not a random
 sample, so use `representative_reviews()` for rating shares, averages and trends.
 
+ND-rates use the App Store's `mostrecent` rows only, never the `is_helpful_only` ones: `make_target_list.py`
+and `verify_nd_count.py` go through `rate_sample()`, and the dashboard's per-app ND share through
+`representative_reviews()`, the same filter. Apple ranks the "most helpful" feed by votes, and we fetch it
+only for apps at the 500-review RSS cap, so counting it would skew exactly those apps' rates. Both
+scripts take `--include-helpful-only` to put them back, for comparison. Play reviews are unaffected.
+
 ## How far to trust each number
 
 | Measure | Method | Check | Write-up |
