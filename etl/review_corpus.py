@@ -30,6 +30,7 @@ from scrapers.common import (
     APP_KEY_PREFIX_IOS,
     APP_KEY_PREFIX_PLAY,
     APP_KEY_SEPARATOR,
+    COL_SORT,
     IOS_ID_PREFIX,
     SORT_MOST_HELPFUL,
     STORE_IOS,
@@ -69,8 +70,7 @@ COL_TITLE_IS_JUNK: Final = "title_is_junk"
 # random sample, so leave them out of rating shares and trends (see
 # `representative_reviews`); they are fine for reading and complaint mining.
 COL_IS_HELPFUL_ONLY: Final = "is_helpful_only"
-# Which App Store feed a row came from. Only ios_reviews.csv.gz has it.
-_COL_SORT: Final = "sort"
+INCLUDE_HELPFUL_ONLY_OPTION: Final = "--include-helpful-only"
 # Working column, dropped before the corpus is returned.
 _COL_STORE_WAS_MISSING: Final = "_store_was_missing"
 
@@ -164,7 +164,7 @@ def _read_source(path: Path) -> pd.DataFrame:
     missing = [column for column in SOURCE_COLUMNS if column not in frame.columns]
     if missing:
         raise ReviewCorpusError(f"{path} is missing expected columns: {missing}")
-    return frame.reindex(columns=[*SOURCE_COLUMNS, _COL_SORT])
+    return frame.reindex(columns=[*SOURCE_COLUMNS, COL_SORT])
 
 
 def _read_all_sources() -> pd.DataFrame:
@@ -251,7 +251,7 @@ def flag_helpful_only(reviews: pd.DataFrame) -> pd.Series:
     Call it before de-duplicating: a review that another file also holds is part
     of the ordinary sample, whichever copy survives.
     """
-    from_other_feed = reviews[_COL_SORT].ne(SORT_MOST_HELPFUL)
+    from_other_feed = reviews[COL_SORT].ne(SORT_MOST_HELPFUL)
     is_elsewhere = from_other_feed.groupby([reviews[COL_STORE], reviews[COL_REVIEW_ID]], dropna=False).transform("any")
     return ~from_other_feed & ~is_elsewhere
 
@@ -259,6 +259,24 @@ def flag_helpful_only(reviews: pd.DataFrame) -> pd.Series:
 def representative_reviews(reviews: pd.DataFrame) -> pd.DataFrame:
     """The reviews to use for rating shares, averages and trends."""
     return reviews[~reviews[COL_IS_HELPFUL_ONLY]]
+
+
+def rate_sample(reviews: pd.DataFrame, include_helpful_only: bool = False) -> pd.DataFrame:
+    """The reviews an ND-rate or other per-app rate is computed over.
+
+    Apple ranks its "most helpful" feed by votes, so those rows over-represent
+    whatever readers upvote, and only apps that hit the 500-review cap get them.
+    Leaving them out leaves each app's newest-500 window: a different time span
+    per app, but not vote-ranked. `include_helpful_only` keeps them, to compare.
+    """
+    return reviews if include_helpful_only else representative_reviews(reviews)
+
+
+def add_include_helpful_only_option(parser: argparse.ArgumentParser) -> None:
+    """The one command-line switch every rate script offers for `rate_sample`."""
+    parser.add_argument(INCLUDE_HELPFUL_ONLY_OPTION, action="store_true",
+                        help='also count App Store reviews only the vote-ranked "most helpful" feed returned '
+                             "(biased; for comparison only)")
 
 
 def _drop_duplicate_ids(reviews: pd.DataFrame) -> pd.DataFrame:
@@ -397,7 +415,7 @@ def _load_with_language_cache(include_text: bool) -> tuple[pd.DataFrame, dict[st
         reviews[column] = reviews[column].fillna("")
     reviews = repair_store_and_app_key(reviews)
     reviews[COL_IS_HELPFUL_ONLY] = flag_helpful_only(reviews)
-    reviews = _drop_duplicate_ids(reviews.drop(columns=[_COL_SORT]))
+    reviews = _drop_duplicate_ids(reviews.drop(columns=[COL_SORT]))
     reviews[COL_TITLE_IS_JUNK] = flag_junk_titles(reviews)
     reviews = _drop_duplicate_idless_text(reviews)
     reviews = add_nd_columns(reviews)

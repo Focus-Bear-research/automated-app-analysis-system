@@ -39,7 +39,14 @@ from typing import Any
 import pandas as pd
 
 from etl.nd_detection import is_special_review
-from scrapers.common import SORT_MOST_HELPFUL, SORT_MOST_RECENT, STORE_IOS, compute_app_key, norm_ios_id
+from scrapers.common import (
+    COL_SORT,
+    SORT_MOST_HELPFUL,
+    SORT_MOST_RECENT,
+    STORE_IOS,
+    compute_app_key,
+    norm_ios_id,
+)
 from scrapers.reviews_pipeline import (
     CSV_COLS,
     DEFAULT_MAX_CONSECUTIVE_FAILURES,
@@ -64,7 +71,6 @@ APIFY_PRICE_PER_REVIEW = 0.0001
 # English speaking storefronts first, then other big markets
 DEFAULT_COUNTRIES = "us,gb,ca,au,nz,ie,in,sg,za,de,fr,nl,se,es,it,br,mx,jp"
 
-COL_SORT = "sort"
 IOS_CSV_COLS = [*CSV_COLS, COL_SORT]
 
 # Apple sometimes returns an empty page (HTTP 200, no entries) where there are reviews.

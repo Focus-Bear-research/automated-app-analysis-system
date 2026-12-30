@@ -18,6 +18,8 @@ IOS_ID_PREFIX: Final = "id"
 
 # The two sort orders of Apple's review feed, as they appear in its URL and in
 # the `sort` column. Each has its own cap, so together they reach more reviews.
+# The scraper writes the column and the corpus loader reads it, so both use this name.
+COL_SORT: Final = "sort"
 SORT_MOST_RECENT: Final = "mostrecent"
 SORT_MOST_HELPFUL: Final = "mosthelpful"
 

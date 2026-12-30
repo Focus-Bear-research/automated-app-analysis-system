@@ -1,8 +1,11 @@
+import argparse
+
 import pandas as pd
 import pytest
 
 from etl import review_corpus as rc
-from scrapers.common import SORT_MOST_HELPFUL, SORT_MOST_RECENT, STORE_IOS, STORE_PLAY
+from scrapers.common import COL_SORT, SORT_MOST_HELPFUL, SORT_MOST_RECENT, STORE_IOS, STORE_PLAY
+from scrapers.ios_reviews import IOS_CSV_COLS
 
 UUID_1 = "27f2a90a-b4ea-4aa9-b573-ebc443ef1422"
 UUID_2 = "e7a1dfb7-1714-4424-87e3-14fa1bee7a39"
@@ -315,6 +318,31 @@ def test_representative_reviews_leave_out_helpful_only_rows(corpus_with_helpful_
     assert rc.corpus_summary(corpus_with_helpful_rows)["helpful_only_reviews"] == 1
 
 
+def test_rates_leave_out_helpful_only_rows_unless_asked(corpus_with_helpful_rows):
+    assert "helpful" not in set(rc.rate_sample(corpus_with_helpful_rows)[rc.COL_REVIEW_ID])
+    everything = rc.rate_sample(corpus_with_helpful_rows, include_helpful_only=True)
+    assert len(everything) == len(corpus_with_helpful_rows)
+
+
+@pytest.mark.parametrize(("argv", "expected"), [([], False), ([rc.INCLUDE_HELPFUL_ONLY_OPTION], True)])
+def test_the_include_helpful_only_switch_is_off_by_default(argv, expected):
+    parser = argparse.ArgumentParser()
+    rc.add_include_helpful_only_option(parser)
+    assert parser.parse_args(argv).include_helpful_only is expected
+
+
+def test_the_loader_reads_the_feed_column_the_ios_scraper_writes(corpus_files, tmp_path):
+    # Written with the scraper's own column list: if the scraper renamed the column, the
+    # loader would read every row as "not helpful-only" and the rates would be biased again.
+    assert COL_SORT in IOS_CSV_COLS
+    rows = [ios_row(review_id="recent", sort=SORT_MOST_RECENT),
+            ios_row(review_id="helpful", body="Upvoted", sort=SORT_MOST_HELPFUL)]
+    paths = corpus_files(main=[source_row()])
+    pd.DataFrame(rows).reindex(columns=IOS_CSV_COLS).to_csv(paths["ios"], index=False)
+    reviews = rc.load_review_corpus().set_index(rc.COL_REVIEW_ID)
+    assert reviews.index[reviews[rc.COL_IS_HELPFUL_ONLY]].tolist() == ["helpful"]
+
+
 # ------------------ the real corpus ------------------
 
 @pytest.fixture(scope="module")
@@ -334,3 +362,11 @@ def test_real_corpus_invariants(real_corpus):
     assert real_corpus[rc.COL_APP_KEY].str.match(r"^(play:[\w.]+|ios:id\d+)$").all()
     assert real_corpus[rc.COL_LANGUAGE].notna().all()
     assert len(real_corpus) > 900_000
+
+
+@pytest.mark.corpus
+def test_real_ios_file_labels_each_row_with_a_known_feed(real_corpus):
+    feeds = pd.read_csv(rc.IOS_REVIEWS_PATH, usecols=[COL_SORT], dtype=str)[COL_SORT]
+    assert set(feeds.dropna().unique()) <= {SORT_MOST_RECENT, SORT_MOST_HELPFUL}
+    assert feeds.eq(SORT_MOST_HELPFUL).any()
+    assert real_corpus[rc.COL_IS_HELPFUL_ONLY].any()
