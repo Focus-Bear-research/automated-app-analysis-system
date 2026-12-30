@@ -1,21 +1,25 @@
 {
-  "reviews": 832069,
+  "reviews": 867539,
   "apps_with_reviews": 647,
   "reviews_by_store": {
-    "PlayStore": 626852,
+    "PlayStore": 662322,
     "AppStore": 205217
   },
-  "nd_reviews": 11114,
-  "adhd_reviews": 9842,
-  "autism_reviews": 1015,
-  "other_nd_reviews": 1287,
-  "non_english_reviews": 57344,
+  "nd_reviews": 11257,
+  "adhd_reviews": 9971,
+  "autism_reviews": 1033,
+  "other_nd_reviews": 1300,
+  "non_english_reviews": 58346,
   "sentiment_shares": {
-    "positive": 0.7412,
-    "negative": 0.2015,
-    "neutral": 0.0573
+    "positive": 0.7404,
+    "negative": 0.2027,
+    "neutral": 0.0569
   },
-  "mean_rating": 4.015,
+  "mean_rating": 4.011,
   "first_review_date": "2009-10-05",
-  "last_review_date": "2026-12-25"
+  "last_review_date": "2026-12-29",
+  "last_review_date_by_store": {
+    "AppStore": "2026-12-25",
+    "PlayStore": "2026-12-29"
+  }
 }
