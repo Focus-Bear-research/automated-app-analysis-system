@@ -28,6 +28,8 @@ APPS_DROPPED_CSV = CURATED_DIR / "apps_dropped.csv"
 WEBSITES_CSV = CURATED_DIR / "websites.csv"
 # The fresh scrape; etl/review_corpus.py merges it into the committed corpus.
 REVIEWS_LATEST_CSV = CURATED_DIR / "reviews_latest.csv"
+# Play reviews newer than the archive, added to by every play-reviews step.
+PLAY_REVIEWS_CSV = CURATED_DIR / "play_reviews.csv.gz"
 FEATURES_LLM_CSV = CURATED_DIR / "features_llm.csv"
 FEATURES_LYNGS_CODER_CSV = CURATED_DIR / "features_lyngs_coder.csv"
 APP_TAXONOMY_CSV = CURATED_DIR / "app_taxonomy.csv"
@@ -41,6 +43,7 @@ STEP_APP_SCOPE = "app-scope"
 STEP_WEBSITES = "websites"
 STEP_SCREENSHOTS = "screenshots"
 STEP_REVIEWS = "reviews"
+STEP_PLAY_REVIEWS = "play-reviews"
 STEP_FEATURES = "features"
 STEP_FEATURES_LLM = "features-llm"
 STEP_FEATURES_LYNGS_CODER = "features-lyngs-coder"
@@ -57,6 +60,11 @@ STEP_FINE_FEATURE_OUTCOMES = "fine-feature-outcomes"
 DEFAULT_STORES = "play,ios"
 DEFAULT_COUNTRIES = "au,us"
 DEFAULT_LANGS = "en"
+PLAY_UPDATE_STORE = "play"
+# Every Play review in the archive came from the AU storefront in English; asking
+# other storefronts mostly returns the same reviews again.
+PLAY_UPDATE_COUNTRY = "au"
+PLAY_UPDATE_LANG = "en"
 DEFAULT_MAX_REVIEWS_PER_APP = 2000
 # 0 keeps every review; a positive value silently discards older ones.
 KEEP_ALL_REVIEWS = 0
@@ -106,6 +114,10 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
             "scrapers.reviews_pipeline", "all", "--in", APPS_CLEAN_CSV, "--out-csv", REVIEWS_LATEST_CSV,
             "--stores", args.stores, "--countries", args.countries, "--langs", args.langs,
             "--max-per-app", args.max_per_app, "--since-days", KEEP_ALL_REVIEWS)),
+        Step(STEP_PLAY_REVIEWS, python_module(
+            "scrapers.reviews_pipeline", "all", "--only-new", "--stores", PLAY_UPDATE_STORE,
+            "--in", APPS_CLEAN_CSV, "--out-csv", PLAY_REVIEWS_CSV, "--countries", PLAY_UPDATE_COUNTRY, "--langs", PLAY_UPDATE_LANG,
+            "--max-per-app", args.max_per_app)),
         Step(STEP_FEATURES, python_module("llm.feature_flags", "--feature", "all", "--apps", APPS_CLEAN_CSV,
                                           "--web", WEBSITES_CSV, "--out-dir", CURATED_DIR)),
     ]

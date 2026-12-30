@@ -1,4 +1,6 @@
 """Offline tests for scrapers/reviews_pipeline.py - every store call is faked."""
+from datetime import UTC, datetime
+
 import pandas as pd
 import pytest
 import requests
@@ -254,7 +256,7 @@ def run_pipeline(tmp_path, monkeypatch):
     def run(results_by_app, flush_every=2, **kwargs):
         pd.DataFrame({"app_key": [f"play:{app}" for app in results_by_app], "title": "x"}).to_csv(apps_csv, index=False)
 
-        def fake_play(app_id, lang, country, max_per_app):
+        def fake_play(app_id, lang, country, max_per_app, stop_at=None):
             result = results_by_app[app_id]
             if isinstance(result, Exception):
                 raise result
@@ -371,7 +373,7 @@ def run_with_chrome(tmp_path, monkeypatch):
         app_keys = [f"play:{app}" for app in play_results_by_app] + [f"cws:{app}" for app in chrome_apps]
         pd.DataFrame({"app_key": app_keys, "title": "x"}).to_csv(apps_csv, index=False)
 
-        def fake_play(app_id, lang, country, max_per_app):
+        def fake_play(app_id, lang, country, max_per_app, stop_at=None):
             result = play_results_by_app[app_id]
             if isinstance(result, Exception):
                 raise result
@@ -463,7 +465,7 @@ def run_stores(tmp_path, monkeypatch, sleeps):
                 raise results[app_id]
             return results[app_id]
 
-        monkeypatch.setattr(rp, "fetch_play_reviews", lambda app_id, *_args: answer(app_id))
+        monkeypatch.setattr(rp, "fetch_play_reviews", lambda app_id, *_args, **_kwargs: answer(app_id))
         monkeypatch.setattr(rp, "fetch_ios_reviews", lambda app_id, *_args: answer(app_id))
         report = rp.run_reviews_to_csv(
             str(apps_csv), str(tmp_path / "reviews.csv"), ["play", "ios"], list(countries), ["en"], max_per_app=100,
@@ -547,3 +549,123 @@ def test_country_scope_keeps_the_same_review_per_country():
     assert deduper.add(review)
     assert deduper.add({**review, "country": "us"})
     assert not deduper.add(review)
+
+
+# ------------------ --only-new: bringing saved Play reviews up to date ------------------
+
+def dated_review(app_id, day):
+    review = make_review(f"{app_id}-{day}", app_id=app_id)
+    review["at"] = f"2026-01-{day:02d}T00:00:00Z"
+    return review
+
+
+def play_page(day):
+    """One review as google_play_scraper.reviews returns it (naive local time, like the library)."""
+    local_at = datetime(2026, 1, day, 12, tzinfo=UTC).astimezone().replace(tzinfo=None)
+    return {"reviewId": f"r{day}", "userName": "u", "score": 4, "content": f"day {day}",
+            "reviewCreatedVersion": "1.0", "at": local_at}
+
+
+def test_play_paging_stops_at_the_first_page_that_reaches_the_saved_review(monkeypatch):
+    import google_play_scraper
+
+    pages = [[play_page(30), play_page(29)], [play_page(20), play_page(10)], [play_page(5)]]
+    calls = []
+
+    def fake_reviews(app_id, continuation_token=None, **_kwargs):
+        calls.append(continuation_token)
+        return pages[len(calls) - 1], f"token{len(calls)}"
+
+    monkeypatch.setattr(google_play_scraper, "reviews", fake_reviews)
+    monkeypatch.setattr(rp.time, "sleep", lambda _seconds: None)
+    saved_until = datetime(2026, 1, 15, tzinfo=UTC)
+    rows = rp.fetch_play_reviews(APP_ID, "en", "au", 100, stop_at=saved_until)
+    assert len(calls) == 2
+    # The boundary page comes back whole; the writer drops what is already saved.
+    assert [row["review_id"] for row in rows] == ["r30", "r29", "r20", "r10"]
+    assert rows[0]["at"] == "2026-01-30T12:00:00Z"
+
+
+@pytest.fixture
+def run_update(tmp_path, monkeypatch):
+    """run(results_by_app, listed_apps, saved_rows) -> (report, written, stop_at by app) for --only-new."""
+    apps_csv = tmp_path / "apps.csv"
+    out_csv = tmp_path / "play_reviews.csv.gz"
+    saved_csv = tmp_path / "archive.csv.gz"
+    monkeypatch.setattr(rp, "load_excluded_app_keys", lambda: {"play:excluded"})
+    monkeypatch.setattr(rp.time, "sleep", lambda _seconds: None)
+
+    def run(results_by_app, listed_apps, saved_rows, max_per_app=100):
+        pd.DataFrame({"app_key": [f"play:{app}" for app in listed_apps], "title": "x"}).to_csv(apps_csv, index=False)
+        pd.DataFrame(saved_rows, columns=rp.CSV_COLS).to_csv(saved_csv, index=False)
+        stop_at_by_app = {}
+
+        def fake_play(app_id, lang, country, max_per_app, stop_at=None):
+            stop_at_by_app[app_id] = stop_at
+            return results_by_app[app_id]
+
+        monkeypatch.setattr(rp, "fetch_play_reviews", fake_play)
+        report = rp.run_reviews_to_csv(
+            str(apps_csv), str(out_csv), ["play"], ["au"], ["en"], max_per_app=max_per_app, since_days=0,
+            flush_every=2, retry_wait=0, skip_report=str(tmp_path / "skipped.csv"),
+            only_newer_than_saved_in=[saved_csv],
+        )
+        written = pd.read_csv(out_csv, dtype=str) if out_csv.exists() else pd.DataFrame(columns=rp.CSV_COLS)
+        return report, written, stop_at_by_app
+
+    return run
+
+
+def test_only_new_writes_just_the_reviews_after_the_newest_saved_one(run_update):
+    saved = [dated_review("app0", 1), dated_review("app0", 5)]
+    fetched = [dated_review("app0", day) for day in (9, 7, 5, 3)]
+    report, written, stop_at_by_app = run_update({"app0": fetched}, ["app0"], saved)
+    assert sorted(written["review_id"]) == ["app0-7", "app0-9"]
+    assert stop_at_by_app["app0"] == datetime(2026, 1, 5, tzinfo=UTC)
+    assert report.is_complete
+
+
+def test_only_new_also_updates_saved_apps_that_left_the_app_list_but_not_excluded_ones(run_update):
+    saved = [dated_review("listed", 1), dated_review("saved.only", 1), dated_review("excluded", 1)]
+    results = {"listed": [dated_review("listed", 2)], "saved.only": [dated_review("saved.only", 3)],
+               "brand.new": [dated_review("brand.new", 1)]}
+    _, written, stop_at_by_app = run_update(results, ["listed", "brand.new"], saved)
+    assert set(stop_at_by_app) == {"listed", "saved.only", "brand.new"}
+    assert stop_at_by_app["brand.new"] is None
+    assert sorted(written["review_id"]) == ["brand.new-1", "listed-2", "saved.only-3"]
+
+
+def test_an_app_with_nothing_new_is_neither_empty_nor_throttled(run_update):
+    saved = [dated_review(f"app{n}", 5) for n in range(4)]
+    results = {f"app{n}": [dated_review(f"app{n}", 5), dated_review(f"app{n}", 4)] for n in range(4)}
+    report, written, _ = run_update(results, list(results), saved)
+    assert written.empty
+    assert (report.empty_fetches, report.has_suspicious_empties, report.is_complete) == (0, False, True)
+
+
+def test_only_new_reports_an_app_whose_new_reviews_exceed_the_cap(run_update, capsys):
+    saved = [dated_review("busy", 1)]
+    report, written, _ = run_update({"busy": [dated_review("busy", day) for day in (9, 8, 7)]}, ["busy"], saved,
+                                    max_per_app=3)
+    assert len(written) == 3
+    assert [problem["app_id"] for problem in report.capped] == ["busy"]
+    assert report.is_complete
+    assert "1 apps had more new reviews than --max-per-app" in capsys.readouterr().out
+
+
+def test_rerunning_an_update_adds_nothing(run_update):
+    saved = [dated_review("app0", 1)]
+    results = {"app0": [dated_review("app0", 3), dated_review("app0", 2)]}
+    run_update(results, ["app0"], saved)
+    report, written, stop_at_by_app = run_update(results, ["app0"], saved)
+    assert (report.rows_written, len(written)) == (0, 2)
+    # The second run stops at what the first one wrote.
+    assert stop_at_by_app["app0"] == datetime(2026, 1, 3, tzinfo=UTC)
+
+
+def test_only_new_refuses_the_app_store(tmp_path):
+    apps_csv = tmp_path / "apps.csv"
+    pd.DataFrame({"app_key": ["ios:id1"], "title": "x"}).to_csv(apps_csv, index=False)
+    with pytest.raises(ValueError, match="Play only"):
+        rp.run_reviews_to_csv(str(apps_csv), str(tmp_path / "out.csv"), ["ios"], ["us"], ["en"], 10, 0, 10,
+                              only_newer_than_saved_in=[tmp_path / "saved.csv"])

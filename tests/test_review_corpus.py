@@ -26,14 +26,16 @@ def ios_row(**overrides):
 
 @pytest.fixture
 def corpus_files(tmp_path, monkeypatch):
-    """write(main=[...], ios=[...], latest=[...]) creates the source files the loader reads."""
+    """write(main=[...], ios=[...], play=[...], latest=[...]) creates the source files the loader reads."""
     paths = {
         "main": tmp_path / "reviews.csv.gz",
         "ios": tmp_path / "ios_reviews.csv.gz",
+        "play": tmp_path / "play_reviews.csv.gz",
         "latest": tmp_path / "reviews_latest.csv",
     }
     monkeypatch.setattr(rc, "MAIN_REVIEWS_PATH", paths["main"])
     monkeypatch.setattr(rc, "IOS_REVIEWS_PATH", paths["ios"])
+    monkeypatch.setattr(rc, "PLAY_REVIEWS_PATH", paths["play"])
     monkeypatch.setattr(rc, "LATEST_REVIEWS_PATH", paths["latest"])
     monkeypatch.setattr(rc, "LANGUAGE_CACHE_PATH", tmp_path / "review_languages.csv")
 
@@ -150,6 +152,15 @@ def test_latest_scrape_file_is_merged_when_present(corpus_files):
     reviews = rc.load_review_corpus()
     assert len(reviews) == 3
     assert UUID_2 in set(reviews[rc.COL_REVIEW_ID])
+
+
+def test_play_reviews_since_the_archive_are_merged_when_present(corpus_files):
+    corpus_files(ios=[ios_row()], main=[source_row()])
+    newer = source_row(review_id=UUID_2, body="posted after the October scrape", at="2026-12-20T08:00:00Z")
+    corpus_files(play=[newer, source_row()])
+    reviews = rc.load_review_corpus()
+    assert len(reviews) == 3
+    assert reviews.loc[reviews[rc.COL_REVIEW_ID] == UUID_2, rc.COL_AT].iloc[0] == pd.Timestamp("2026-12-20T08:00:00Z")
 
 
 # ------------------ junk titles and ND columns ------------------

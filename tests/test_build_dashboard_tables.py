@@ -58,6 +58,7 @@ def test_corpus_summary(reviews):
     assert summary["reviews_by_store"] == {"PlayStore": 4, "AppStore": 1}
     assert summary["sentiment_shares"]["positive"] == pytest.approx(0.4)
     assert (summary["first_review_date"], summary["last_review_date"]) == ("2026-01-10", "2026-02-01")
+    assert summary["last_review_date_by_store"] == {"PlayStore": "2026-02-01", "AppStore": "2026-01-20"}
 
 
 def test_app_review_stats(reviews):

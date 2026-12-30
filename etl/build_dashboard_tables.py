@@ -82,6 +82,10 @@ def corpus_summary(reviews: pd.DataFrame) -> dict[str, object]:
         "mean_rating": round(float(representative["rating"].mean()), 3),
         "first_review_date": reviews["reviewed_at"].min().strftime(DATE_FORMAT),
         "last_review_date": reviews["reviewed_at"].max().strftime(DATE_FORMAT),
+        "last_review_date_by_store": {
+            store: newest.strftime(DATE_FORMAT)
+            for store, newest in reviews.groupby("store")["reviewed_at"].max().dropna().items()
+        },
     }
 
 

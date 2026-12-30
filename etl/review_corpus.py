@@ -40,6 +40,8 @@ PROJECT_ROOT: Final = Path(__file__).resolve().parents[1]
 CURATED_DIR: Final = PROJECT_ROOT / "data" / "curated"
 MAIN_REVIEWS_PATH: Final = CURATED_DIR / "reviews.csv.gz"
 IOS_REVIEWS_PATH: Final = CURATED_DIR / "ios_reviews.csv.gz"
+# Play reviews added after the archive by `scrapers.reviews_pipeline all --only-new`.
+PLAY_REVIEWS_PATH: Final = CURATED_DIR / "play_reviews.csv.gz"
 # Output of a fresh scripts/refresh_all.py scrape. Optional: merged in when present.
 LATEST_REVIEWS_PATH: Final = CURATED_DIR / "reviews_latest.csv"
 # Plain .csv on purpose: .gitattributes sends data/curated/*.csv.gz to Git LFS,
@@ -172,8 +174,7 @@ def _read_all_sources() -> pd.DataFrame:
     # iOS file and a fresh scrape carry complete rows (app_key, country, date)
     # where the big archive's copy of the same review may not.
     sources = [_read_source(IOS_REVIEWS_PATH)]
-    if LATEST_REVIEWS_PATH.exists():
-        sources.append(_read_source(LATEST_REVIEWS_PATH))
+    sources += [_read_source(path) for path in (PLAY_REVIEWS_PATH, LATEST_REVIEWS_PATH) if path.exists()]
     sources.append(_read_source(MAIN_REVIEWS_PATH))
     return pd.concat(sources, ignore_index=True)
 

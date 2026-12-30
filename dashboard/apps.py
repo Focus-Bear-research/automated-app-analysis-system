@@ -5,9 +5,8 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from dashboard.data import APP_TAXONOMY_CSV, APPS_CSV, load_csv
+from dashboard.data import APP_TAXONOMY_CSV, APPS_CSV, STORE_DISPLAY_NAMES, load_csv
 
-STORE_DISPLAY_NAMES = {"playstore": "Google Play", "appstore": "App Store", "chromews": "Chrome Web Store"}
 GROUP_DISPLAY_NAMES = {
     "app_blocker": "App & site blockers",
     "focus_timer": "Focus timers",

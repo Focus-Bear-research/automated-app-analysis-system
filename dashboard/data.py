@@ -69,13 +69,24 @@ def require(path: Path, how_to_create: str = REBUILD_COMMAND) -> None:
 
 STATUS_CHECKED_AT_COLUMN = "status_checked_at"
 DATE_LENGTH = len("2026-01-01")
+STORE_DISPLAY_NAMES = {"playstore": "Google Play", "appstore": "App Store", "chromews": "Chrome Web Store"}
+
+
+def reviews_as_of(summary: dict) -> str:
+    """Newest review per store: one overall date hid Google Play stopping two months before the App Store."""
+    by_store = summary.get("last_review_date_by_store")
+    if not by_store:
+        return f"Reviews up to {summary['last_review_date']}"
+    dates = ", ".join(f"{STORE_DISPLAY_NAMES.get(store.lower(), store)} {date}"
+                      for store, date in sorted(by_store.items()))
+    return f"Reviews up to {dates}"
 
 
 def data_as_of() -> str:
     """When the data behind the dashboard was last gathered, for the sidebar."""
     parts = []
     if CORPUS_SUMMARY_JSON.exists():
-        parts.append(f"Reviews up to {load_json(CORPUS_SUMMARY_JSON)['last_review_date']}")
+        parts.append(reviews_as_of(load_json(CORPUS_SUMMARY_JSON)))
     if SURVIVORSHIP_CSV.exists():
         checked = load_csv(SURVIVORSHIP_CSV).get(STATUS_CHECKED_AT_COLUMN)
         if checked is not None and checked.notna().any():

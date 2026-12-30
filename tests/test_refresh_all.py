@@ -9,6 +9,7 @@ from scripts.refresh_all import (
     STEP_FEATURES_FINE,
     STEP_FEATURES_LLM,
     STEP_FINE_FEATURE_OUTCOMES,
+    STEP_PLAY_REVIEWS,
     STEP_PRICING,
     STEP_PRICING_SUMMARY,
     STEP_SCRAPE,
@@ -51,6 +52,14 @@ def test_only_runs_just_those_steps():
 def test_unknown_step_is_rejected():
     with pytest.raises(SystemExit):
         step_names("--only", "sentiment")
+
+
+def test_play_review_update_only_fetches_what_is_new_and_never_overwrites():
+    command = {step.name: step.command for step in build_steps(parse_args([]))}[STEP_PLAY_REVIEWS]
+    assert "--only-new" in command
+    assert "--overwrite" not in command
+    assert command[command.index("--stores") + 1] == "play"
+    assert str(command[command.index("--out-csv") + 1]).endswith("play_reviews.csv.gz")
 
 
 def test_discover_reaches_the_scraper():
